@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-11-29T20:37:02Z",
+  "generated_at": "2026-11-30T08:33:21Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,35 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Bound Entanglement with Negative Partial Transpose Exists",
-          "url": "https://arxiv.org/abs/2611.34921v1",
-          "published": "2026-11-25T18:58:48Z",
-          "summary": "We show that the Werner state $ρ= (23 I - 3\\,\\mathrm{SWAP})/1448$ on $\\mathbb{C}^8 \\otimes \\mathbb{C}^8$ has a negative partial transpose and is bound entangled: no LOCC protocol can distill entanglement from any number of copies of $ρ$, and even with separable operations the fidelity of a two-qubit output with a Bell",
+          "title": "Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors",
+          "url": "https://arxiv.org/abs/2611.37796v1",
+          "published": "2026-11-27T17:30:12Z",
+          "summary": "A weighted graph $(G,w)$ defines a multilinear contraction tensor over a fixed field $F$ with one factor per vertex and edge dimensions growing as $2^{\\lfloor t w_e\\rfloor}$. Grouping vertices into at most three blocks restricts it to rectangular matrix multiplication (exponent $U$), giving a lower bound $L_3(G,w)$ on",
           "authors": [
-            "Islam Faisal"
+            "Zhengyang Wang",
+            "Yichuan Cao",
+            "Hongbo Li"
           ],
           "tags": [
-            "quant-ph",
-            "cond-mat.other",
-            "cs.CC",
-            "cs.IT"
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Computing Normal-Form Correlated Equilibria in Extensive-Form Games is in PPAD",
-          "url": "https://arxiv.org/abs/2611.34897v1",
-          "published": "2026-11-25T18:48:36Z",
-          "summary": "We study the computational complexity of finding any normal-form correlated equilibria (NFCE for short) in the succinct games of extensive-form with perfect recall, which is considered as a major open problem in algorithmic game theory. Our main results place this problem in PPAD for an arbitrary numbers of players. Ou",
+          "title": "Constant-Query PCPs of length O(n log n) for Circuit-SAT via Code-to-PCP Holography",
+          "url": "https://arxiv.org/abs/2611.37771v1",
+          "published": "2026-11-27T17:11:20Z",
+          "summary": "We construct constant-query PCPs for Circuit-SAT of length $O(n\\log n)$ bits, where $n$ is the number of gates and wires of the circuit, reducing the previously known polylogarithmic overhead to a single logarithmic factor. Our PCPs have perfect completeness, constant soundness error, and logarithmic randomness (and li",
           "authors": [
-            "Vincent Cheval",
-            "Florian Horn",
-            "Soumyajit Paul"
+            "William Gay",
+            "Fernando Granha Jeronimo"
           ],
           "tags": [
-            "cs.GT",
-            "cs.CC"
+            "cs.CC",
+            "cs.IT"
           ],
           "kind": "paper"
         }
@@ -105,29 +103,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "A consequence of the classical Lindelöf Hypothesis for the density of zeros of general Dirichlet series",
-          "url": "https://arxiv.org/abs/2611.34587v1",
-          "published": "2026-11-25T15:46:50Z",
-          "summary": "Supposing the Lindelöf Hypothesis for the Riemann zeta function we prove that the density hypothesis holds for Res>3/4 for a large class of Dirichlet series. The first result of similar type was reached by Gábor Halász and Paul Turán in 1969.",
+          "title": "An evaluation of spectral zeta functions of metric graphs at any integer argument",
+          "url": "https://arxiv.org/abs/2611.37890v1",
+          "published": "2026-11-27T18:37:32Z",
+          "summary": "Let $Γ$ be any finite metric graph, possibly with loops and multiple edges, with underlying combinatorial graph $G_{0}$, and let $ζ_Γ$ be the spectral zeta function of the Laplacian on $Γ$ with standard vertex conditions. Then for every positive integer $n$ we prove an exact, closed form evaluation of $ζ_Γ(n)$ as a rat",
           "authors": [
-            "János Pintz"
+            "Jay Jorgenson",
+            "Anders Karlsson",
+            "Lejla Smajlović"
           ],
           "tags": [
-            "math.NT"
+            "math.SP",
+            "math.CO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Simple zeros of the Riemann zeta-function: a local multiplicity test and long mixed moments",
-          "url": "https://arxiv.org/abs/2611.34546v1",
-          "published": "2026-11-25T15:24:28Z",
-          "summary": "Assuming the Riemann Hypothesis, we show that at least 71.274066\\% of the nontrivial zeros of $ζ(s)$ are simple, and at least 85.368230% are distinct. The previous bounds were 19/27 $\\approx$ 70.37%, due to Conrey, Ghosh and Gonek and to Bui and Heath-Brown (2013), and 84.77\\%, due to Chirre, Gonçalves and de Laat (202",
+          "title": "$\\mathcal{N}=2^*$ Partition Function on $\\mathbb{S}^4$ and Gauss-deformed Zeta functions",
+          "url": "https://arxiv.org/abs/2611.37723v1",
+          "published": "2026-11-27T16:39:38Z",
+          "summary": "Using localisation techniques, the partition function of $\\mathcal{N}=2^*$ Super-Yang-Mills theory on $\\mathbb{S}^4$ with gauge group $U(2)$, can be computed explicitly in integral form. At any fixed order in the mass expansion, its contributions take the form of asymptotic series in the gauge coupling, with vanishing",
           "authors": [
-            "Yuanda Xu"
+            "Timothé Alezraa",
+            "Stefan Hohenegger",
+            "Taro Kimura"
           ],
           "tags": [
-            "math.NT"
+            "hep-th",
+            "math-ph"
           ],
           "kind": "paper"
         }
@@ -184,12 +188,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Local Reynolds number criteria for the regularity of the three-dimensional Navier-Stokes equations, and their consistency with forced finite-time blow-up",
-          "url": "https://arxiv.org/abs/2611.31565v1",
-          "published": "2026-11-23T21:10:18Z",
-          "summary": "We give four regularity criteria for the forced Navier-Stokes equations in $\\mathbb{R}^3$. The first is an $\\dot H^1$ estimate: a strong solution cannot blow up while the local Reynolds number $|v|^2/(ν|ω|)$ stays below $4/(3\\sqrt3)$ wherever the vorticity exceeds a threshold $M(t)$ with $\\int M^{6/5}\\,dt<\\infty$. It r",
+          "title": "Nonlinear stability of viscous shock waves for the one-dimensional isentropic model of viscous gas with singular density-dependent viscosity",
+          "url": "https://arxiv.org/abs/2611.36919v1",
+          "published": "2026-11-27T05:30:36Z",
+          "summary": "We study the nonlinear stability of viscous shock waves for the one-dimensional isentropic Navier--Stokes equations with density-dependent viscosity $μ(v)=av^{-m}$, where the viscous coefficient $av^{-(m+1)}$ with $a>0$ and $m>0$ possesses the strong singularity at $v=0$. Our main purpose is to establish the existence,",
           "authors": [
-            "Ali Bouzekri"
+            "Guanghan Zhao",
+            "Changchun Liu"
           ],
           "tags": [
             "math.AP"
@@ -198,18 +203,15 @@
         },
         {
           "source": "arxiv",
-          "title": "Transferable, Time-Parallel Graph Dynamics via Space-Time Factorization",
-          "url": "https://arxiv.org/abs/2611.31479v1",
-          "published": "2026-11-23T19:50:40Z",
-          "summary": "Time-parallel neural operators (FNO and successors) have transformed PDE surrogates on regular grids. Mesh-based operators (MeshGraphNets, Transolver) extend operator learning to irregular geometries, but jointly learning across diverse topologies while retaining non-recurrent temporal evaluation remains challenging. W",
+          "title": "Two Regimes, One Equation: The Spalart-Allmaras with Autogenous Inception (SA-AI) Transition-Aware RANS Model",
+          "url": "https://arxiv.org/abs/2611.36113v1",
+          "published": "2026-11-26T13:59:09Z",
+          "summary": "The envelope e-to-the-N method predicts natural transition from three inputs: the shape of the boundary-layer profile, the momentum-thickness Reynolds number, and the freestream turbulence intensity. The first two are integrals across the boundary layer, and the amplification factor N is an integral along it. An unstru",
           "authors": [
-            "Wencong Yang",
-            "Chaopeng Shen",
-            "Abdolmehdi Behroozi"
+            "Qiqi Wang"
           ],
           "tags": [
-            "cs.LG",
-            "physics.geo-ph"
+            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
