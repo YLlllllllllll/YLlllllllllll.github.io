@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-11-30T08:33:21Z",
+  "generated_at": "2026-12-01T02:20:38Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1430
+      "count": 1433
     },
     "clay": {
       "ok": true,
@@ -60,33 +60,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Three-Block Bounds for the Asymptotic Rank of Weighted Graph Tensors",
-          "url": "https://arxiv.org/abs/2611.37796v1",
-          "published": "2026-11-27T17:30:12Z",
-          "summary": "A weighted graph $(G,w)$ defines a multilinear contraction tensor over a fixed field $F$ with one factor per vertex and edge dimensions growing as $2^{\\lfloor t w_e\\rfloor}$. Grouping vertices into at most three blocks restricts it to rectangular matrix multiplication (exponent $U$), giving a lower bound $L_3(G,w)$ on",
+          "title": "Asymptotic Spectral Geometry and the Complexity of Tensors",
+          "url": "https://arxiv.org/abs/2611.38525v1",
+          "published": "2026-11-28T04:55:31Z",
+          "summary": "We develop asymptotic spectral geometry over arbitrary fields. At a fixed spectral point, general and graph format capacities are geometric-median and fractional-matching optima; equality for all budgets admits a three-site real-tree criterion. Geometric relocation gives spectral points, local deformation retractions a",
           "authors": [
-            "Zhengyang Wang",
-            "Yichuan Cao",
-            "Hongbo Li"
+            "Huanyi Zhou"
           ],
           "tags": [
-            "cs.CC"
+            "cs.CC",
+            "cs.DM",
+            "math.CO",
+            "math.MG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Constant-Query PCPs of length O(n log n) for Circuit-SAT via Code-to-PCP Holography",
-          "url": "https://arxiv.org/abs/2611.37771v1",
-          "published": "2026-11-27T17:11:20Z",
-          "summary": "We construct constant-query PCPs for Circuit-SAT of length $O(n\\log n)$ bits, where $n$ is the number of gates and wires of the circuit, reducing the previously known polylogarithmic overhead to a single logarithmic factor. Our PCPs have perfect completeness, constant soundness error, and logarithmic randomness (and li",
+          "title": "No polynomial-time $\\frac78$-approximation algorithm for MAX SAT, assuming UGC and $\\mathsf{P} \\neq \\mathsf{NP}$",
+          "url": "https://arxiv.org/abs/2611.38240v1",
+          "published": "2026-11-27T19:57:52Z",
+          "summary": "We show that the integrality ratio of the standard SDP relaxation of the MAX $k$-SAT problem, where clauses can have up to $k$ variables, is strictly below $\\frac78$ for every $k\\ge 5$. Using a result of Raghavendra, and assuming the Unique Games Conjecture (UGC) and that $\\mathsf{P} \\neq \\mathsf{NP}$, this implies tha",
           "authors": [
-            "William Gay",
-            "Fernando Granha Jeronimo"
+            "Joshua Brakensiek",
+            "Neng Huang",
+            "Aaron Potechin"
           ],
           "tags": [
-            "cs.CC",
-            "cs.IT"
+            "cs.DS",
+            "cs.CC"
           ],
           "kind": "paper"
         }
@@ -103,35 +105,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "An evaluation of spectral zeta functions of metric graphs at any integer argument",
-          "url": "https://arxiv.org/abs/2611.37890v1",
-          "published": "2026-11-27T18:37:32Z",
-          "summary": "Let $Γ$ be any finite metric graph, possibly with loops and multiple edges, with underlying combinatorial graph $G_{0}$, and let $ζ_Γ$ be the spectral zeta function of the Laplacian on $Γ$ with standard vertex conditions. Then for every positive integer $n$ we prove an exact, closed form evaluation of $ζ_Γ(n)$ as a rat",
+          "title": "The Referee Was Right, and So Was Lean: Proof, Peer Review, and the Machine, 1665--2026",
+          "url": "https://arxiv.org/abs/2611.38553v1",
+          "published": "2026-11-28T05:56:29Z",
+          "summary": "Mathematics has repeatedly rebuilt the way it decides that a proof is correct: by correspondence and public challenge, by academies and journals, by refereeing, and by the slow consensus of a community. On 20 November 2026 a proof of the Riemann Hypothesis was released as seventeen million lines of Lean, written by Lev",
           "authors": [
-            "Jay Jorgenson",
-            "Anders Karlsson",
-            "Lejla Smajlović"
+            "Hiroki Fukui"
           ],
           "tags": [
-            "math.SP",
-            "math.CO"
+            "cs.CY",
+            "cs.LO",
+            "math.HO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "$\\mathcal{N}=2^*$ Partition Function on $\\mathbb{S}^4$ and Gauss-deformed Zeta functions",
-          "url": "https://arxiv.org/abs/2611.37723v1",
-          "published": "2026-11-27T16:39:38Z",
-          "summary": "Using localisation techniques, the partition function of $\\mathcal{N}=2^*$ Super-Yang-Mills theory on $\\mathbb{S}^4$ with gauge group $U(2)$, can be computed explicitly in integral form. At any fixed order in the mass expansion, its contributions take the form of asymptotic series in the gauge coupling, with vanishing",
+          "title": "The Variance of Isobaric Automorphic Coefficients in Arithmetic Progressions",
+          "url": "https://arxiv.org/abs/2611.38530v1",
+          "published": "2026-11-28T05:07:28Z",
+          "summary": "Let $π$ be a fixed isobaric representation of $\\mathrm{GL}_m(\\mathbb A_{\\mathbb Q})$ whose $r$ unitary cuspidal constituents have degree at least two and are pairwise inequivalent up to twists by $|\\det|^{it}$, $t\\in\\mathbb R$. For normalized smooth weights $Φ,Ψ$, the variance of the coefficients $λ_π(n)$ in reduced re",
           "authors": [
-            "Timothé Alezraa",
-            "Stefan Hohenegger",
-            "Taro Kimura"
+            "Qingfeng Sun",
+            "Qizhi Zhang"
           ],
           "tags": [
-            "hep-th",
-            "math-ph"
+            "math.NT"
           ],
           "kind": "paper"
         }
@@ -188,6 +187,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Validity of Steady Prandtl-Type Expansion in the Half-Plane with Strong Suction",
+          "url": "https://arxiv.org/abs/2611.38309v1",
+          "published": "2026-11-27T21:50:27Z",
+          "summary": "In this paper, a Prandtl-type expansion is justified and the vanishing viscosity limit is established for the two-dimensional steady incompressible Navier-Stokes equations in the half-plane with strong suction. Previous results on the Prandtl expansion with impermeable boundaries are valid for finite tangential length",
+          "authors": [
+            "Anna L. Mazzucato",
+            "Dehua Wang",
+            "Weiqiang Wang"
+          ],
+          "tags": [
+            "math.AP"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Nonlinear stability of viscous shock waves for the one-dimensional isentropic model of viscous gas with singular density-dependent viscosity",
           "url": "https://arxiv.org/abs/2611.36919v1",
           "published": "2026-11-27T05:30:36Z",
@@ -198,20 +213,6 @@
           ],
           "tags": [
             "math.AP"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Two Regimes, One Equation: The Spalart-Allmaras with Autogenous Inception (SA-AI) Transition-Aware RANS Model",
-          "url": "https://arxiv.org/abs/2611.36113v1",
-          "published": "2026-11-26T13:59:09Z",
-          "summary": "The envelope e-to-the-N method predicts natural transition from three inputs: the shape of the boundary-layer profile, the momentum-thickness Reynolds number, and the freestream turbulence intensity. The first two are integrals across the boundary layer, and the amplification factor N is an integral along it. An unstru",
-          "authors": [
-            "Qiqi Wang"
-          ],
-          "tags": [
-            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
@@ -290,13 +291,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "On the equivariant Heegner point main conjecture and refined conjectures of Birch-Swinnerton-Dyer type",
-          "url": "https://arxiv.org/abs/2611.34704v1",
-          "published": "2026-11-25T17:00:02Z",
-          "summary": "In 1992, Darmon formulated refined conjectures of Birch and Swinnerton-Dyer type for Heegner points, and proved the ``order of vanishing'' part of his conjectures by a development of Kolyvagin's Euler system arguments. In this paper, for good ordinary primes split in the underlying imaginary quadratic field, we prove t",
+          "title": "The $p$-primary Tate-Shafarevich groups of the rank-two CM elliptic curve $y^2=x^3+39x$ for primes $p<30000$",
+          "url": "https://arxiv.org/abs/2611.38422v1",
+          "published": "2026-11-28T01:48:36Z",
+          "summary": "Let $E$ be the elliptic curve $y^2=x^3+39x$, which has rank two and complex multiplication by $\\mathbb{Z}[i]$. For each of the $1632$ primes $p\\equiv 3\\pmod{4}$ with $7\\le p<30000$, the good supersingular primes in this range, we prove with computer assistance that $\\mathrm{Sha}(E/\\mathbb{Q})[p^\\infty]=0$. The proof co",
           "authors": [
-            "Francesc Castella",
-            "Takamichi Sano"
+            "Xinrui Chang",
+            "Yuhang Xiao"
           ],
           "tags": [
             "math.NT"
@@ -305,14 +306,13 @@
         },
         {
           "source": "arxiv",
-          "title": "The Birch and Swinnerton-Dyer formula for CM elliptic curves of analytic rank one",
-          "url": "https://arxiv.org/abs/2611.29641v1",
-          "published": "2026-11-22T17:40:30Z",
-          "summary": "In this article, we prove the Birch and Swinnerton-Dyer formula for elliptic curves over the field of rational numbers with complex multiplication and analytic rank one.",
+          "title": "On the equivariant Heegner point main conjecture and refined conjectures of Birch-Swinnerton-Dyer type",
+          "url": "https://arxiv.org/abs/2611.34704v1",
+          "published": "2026-11-25T17:00:02Z",
+          "summary": "In 1992, Darmon formulated refined conjectures of Birch and Swinnerton-Dyer type for Heegner points, and proved the ``order of vanishing'' part of his conjectures by a development of Kolyvagin's Euler system arguments. In this paper, for good ordinary primes split in the underlying imaginary quadratic field, we prove t",
           "authors": [
-            "Xin Wan",
-            "Zerui Xiang",
-            "Ruichen Xu"
+            "Francesc Castella",
+            "Takamichi Sano"
           ],
           "tags": [
             "math.NT"
