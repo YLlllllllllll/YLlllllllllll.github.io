@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-02T02:47:09Z",
+  "generated_at": "2026-12-03T07:35:21Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1434
+      "count": 1441
     },
     "clay": {
       "ok": true,
@@ -13,26 +13,7 @@
     },
     "arxiv": {
       "ok": true,
-      "count": 14,
-      "partial": true,
-      "failures": [
-        "pnp: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22P+vs+NP%22+OR+all%3A%22P+versus+NP%22+OR+all%3A",
-        "riemann: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Riemann+hypothesis%22+OR+all%3A%22Riemann+zeta+",
-        "yangmills: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Yang-Mills%22+AND+all%3A%22mass+gap%22&sortBy=s",
-        "navier: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Navier-Stokes%22+AND+%28all%3Aregularity+OR+all",
-        "hodge: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Hodge+conjecture%22&sortBy=submittedDate&sortOr",
-        "bsd: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Birch-Swinnerton-Dyer%22+OR+all%3A%22Birch+and+",
-        "poincare: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Poincare+conjecture%22+OR+all%3A%22Poincar%C3%A"
-      ],
-      "reused_from_previous": [
-        "pnp",
-        "riemann",
-        "yangmills",
-        "navier",
-        "hodge",
-        "bsd",
-        "poincare"
-      ]
+      "count": 14
     }
   },
   "wire": [
@@ -79,35 +60,31 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Asymptotic Spectral Geometry and the Complexity of Tensors",
-          "url": "https://arxiv.org/abs/2611.38525v1",
-          "published": "2026-11-28T04:55:31Z",
-          "summary": "We develop asymptotic spectral geometry over arbitrary fields. At a fixed spectral point, general and graph format capacities are geometric-median and fractional-matching optima; equality for all budgets admits a three-site real-tree criterion. Geometric relocation gives spectral points, local deformation retractions a",
+          "title": "Deterministic vs. randomized query complexity",
+          "url": "https://arxiv.org/abs/2612.04325v1",
+          "published": "2026-12-02T18:48:48Z",
+          "summary": "In 1989, Nisan proved that every total Boolean function f satisfies D(f) = O(R(f)^3), where D(f) and R(f) denote its deterministic and bounded-error randomized query complexities, respectively. We improve this upper bound to D(f) = O(R(f)^2.943). We obtain this from the degree bound deg(f) = O(R(f)^1.943), where deg(f)",
           "authors": [
-            "Huanyi Zhou"
+            "Robin Kothari"
           ],
           "tags": [
-            "cs.CC",
-            "cs.DM",
-            "math.CO",
-            "math.MG"
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "No polynomial-time $\\frac78$-approximation algorithm for MAX SAT, assuming UGC and $\\mathsf{P} \\neq \\mathsf{NP}$",
-          "url": "https://arxiv.org/abs/2611.38240v1",
-          "published": "2026-11-27T19:57:52Z",
-          "summary": "We show that the integrality ratio of the standard SDP relaxation of the MAX $k$-SAT problem, where clauses can have up to $k$ variables, is strictly below $\\frac78$ for every $k\\ge 5$. Using a result of Raghavendra, and assuming the Unique Games Conjecture (UGC) and that $\\mathsf{P} \\neq \\mathsf{NP}$, this implies tha",
+          "title": "Catalytic P systems with one catalyst are computationally complete",
+          "url": "https://arxiv.org/abs/2612.04280v1",
+          "published": "2026-12-02T18:20:52Z",
+          "summary": "We show that catalytic P systems with one membrane and a single catalyst, working in the maximally parallel mode and taking results from halting computations, generate every recursively enumerable set of vectors of natural numbers. This settles a question that has been open since two catalysts were shown to suffice, an",
           "authors": [
-            "Joshua Brakensiek",
-            "Neng Huang",
-            "Aaron Potechin"
+            "Petr Sosík"
           ],
           "tags": [
-            "cs.DS",
-            "cs.CC"
+            "cs.CL",
+            "cs.CC",
+            "cs.FL"
           ],
           "kind": "paper"
         }
@@ -124,29 +101,27 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The Referee Was Right, and So Was Lean: Proof, Peer Review, and the Machine, 1665--2026",
-          "url": "https://arxiv.org/abs/2611.38553v1",
-          "published": "2026-11-28T05:56:29Z",
-          "summary": "Mathematics has repeatedly rebuilt the way it decides that a proof is correct: by correspondence and public challenge, by academies and journals, by refereeing, and by the slow consensus of a community. On 20 November 2026 a proof of the Riemann Hypothesis was released as seventeen million lines of Lean, written by Lev",
+          "title": "Primes between consecutive real powers under the Riemann hypothesis",
+          "url": "https://arxiv.org/abs/2612.04283v1",
+          "published": "2026-12-02T18:22:51Z",
+          "summary": "Assume the Riemann hypothesis. We prove that, for every real $x \\ge 1$ and every $α\\ge 2.2158$, the interval $[x^α,(x+1)^α]$ contains a prime. To our knowledge, this improves the best previously established exponent for all real $x \\ge 1$, namely $2.25$, due to Chamberland and Straub, and their indicated refinement $2.",
           "authors": [
-            "Hiroki Fukui"
+            "Balakrishnan Varadarajan"
           ],
           "tags": [
-            "cs.CY",
-            "cs.LO",
-            "math.HO"
+            "math.NT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The Variance of Isobaric Automorphic Coefficients in Arithmetic Progressions",
-          "url": "https://arxiv.org/abs/2611.38530v1",
-          "published": "2026-11-28T05:07:28Z",
-          "summary": "Let $π$ be a fixed isobaric representation of $\\mathrm{GL}_m(\\mathbb A_{\\mathbb Q})$ whose $r$ unitary cuspidal constituents have degree at least two and are pairwise inequivalent up to twists by $|\\det|^{it}$, $t\\in\\mathbb R$. For normalized smooth weights $Φ,Ψ$, the variance of the coefficients $λ_π(n)$ in reduced re",
+          "title": "Normalizations and recursions in the Lean proof of GRH",
+          "url": "https://arxiv.org/abs/2612.04205v1",
+          "published": "2026-12-02T17:29:13Z",
+          "summary": "In previous studies on the moment conjectures of the Riemann zeta function, the following has been observed: these conjectures take a simpler form when the Hardy phase is used, which corresponds to a normalization at the infinite places respectful of a global norm equal to 1; and lower order terms of the moments can be",
           "authors": [
-            "Qingfeng Sun",
-            "Qizhi Zhang"
+            "Paul-Olivier Dehaye",
+            "Marcel Fröhlich"
           ],
           "tags": [
             "math.NT"
@@ -166,30 +141,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The Wilson-loop formulation of Yang-Mills at finite mode truncation: a Level-Two structural bypass of the Gribov ambiguity",
-          "url": "https://arxiv.org/abs/2611.32690v1",
-          "published": "2026-11-24T14:26:09Z",
-          "summary": "The unfixed real-time Henstock-Kurzweil functional integral for truncated Yang-Mills removes the choice of a gauge surface, but gauge orbits remain objects of the formulation: that is a Level-One bypass of the Gribov ambiguity. This paper carries out a Level-Two bypass at finite mode truncation: the Wilson loops W(C) a",
+          "title": "Infrared TQFT and Boundary Phases of Confining $(SU(4)/\\mathbb{Z}_2)_0$ Yang-Mills Theory",
+          "url": "https://arxiv.org/abs/2612.01496v1",
+          "published": "2026-12-01T10:37:25Z",
+          "summary": "Pure $SU(4)$ Yang-Mills theory with the $\\mathbb{Z}_2$ subgroup of its center gauged has two $\\mathbb{Z}_2$ one-form symmetries $\\mathbb{Z}_2^e\\times\\mathbb{Z}_2^m$. The theory is known to exhibit a mixed 't Hooft anomaly of Bockstein type. Assuming confinement with a mass gap, the anomaly forbids a trivially gapped va",
           "authors": [
-            "Yu. N. Berdinsky"
+            "Jin Chen",
+            "Zhihao Duan",
+            "Qiang Jia"
           ],
           "tags": [
-            "hep-th",
-            "math-ph"
+            "hep-th"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Curvature-Orbit Quantization of Gauge-Related Connections and a Radon--Nikodym Route to Lattice Yang--Mills Theory",
-          "url": "https://arxiv.org/abs/2611.31309v1",
-          "published": "2026-11-22T13:40:59Z",
-          "summary": "We study a four-dimensional gauge construction in which two gauge-related non-abelian connections, $A=B^g$, interact only through the squared difference of their curvatures. Independent kinetic term is absent. The action is an ultralocal functional on a curvature orbit. Its Hessian is a pointwise positive-semidefinite",
+          "title": "Glueball bound state and mass gap at weak coupling in SU(2) lattice gauge theory on $\\mathbb R^2 \\times T^2$ with 't Hooft flux",
+          "url": "https://arxiv.org/abs/2612.00849v1",
+          "published": "2026-12-01T03:34:44Z",
+          "summary": "We prove the existence of a glueball as a two-particle bound state at weak coupling in pure SU(2) Wilson lattice gauge theory on $\\mathbb R^2 \\times T^2$ with one unit of magnetic 't Hooft flux, for a fixed number $N$ of sites in each compact direction. The torus size is $L=aN$, where $a$ is the lattice spacing. The fl",
           "authors": [
-            "Victor Atanasov"
+            "Tatsuhiro Misumi"
           ],
           "tags": [
-            "physics.gen-ph"
+            "hep-lat",
+            "hep-th",
+            "math-ph"
           ],
           "kind": "paper"
         }
@@ -206,29 +184,31 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Validity of Steady Prandtl-Type Expansion in the Half-Plane with Strong Suction",
-          "url": "https://arxiv.org/abs/2611.38309v1",
-          "published": "2026-11-27T21:50:27Z",
-          "summary": "In this paper, a Prandtl-type expansion is justified and the vanishing viscosity limit is established for the two-dimensional steady incompressible Navier-Stokes equations in the half-plane with strong suction. Previous results on the Prandtl expansion with impermeable boundaries are valid for finite tangential length",
+          "title": "Statistical priors and dynamical constraints in the backward reconstruction of decaying turbulence",
+          "url": "https://arxiv.org/abs/2612.02890v1",
+          "published": "2026-12-01T23:24:21Z",
+          "summary": "Reconstructing an earlier state of a turbulent flow from a later observation is ill-posed: viscosity erases the small scales of the past, and the nonlinear dynamics amplify errors at the energetic scales. We examine two sources of the missing information in twin experiments of freely decaying two-dimensional turbulence",
           "authors": [
-            "Anna L. Mazzucato",
-            "Dehua Wang",
-            "Weiqiang Wang"
+            "Yexiao He",
+            "Hongyi Ke",
+            "Junhao Zhao"
           ],
           "tags": [
-            "math.AP"
+            "physics.flu-dyn",
+            "cs.LG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Nonlinear stability of viscous shock waves for the one-dimensional isentropic model of viscous gas with singular density-dependent viscosity",
-          "url": "https://arxiv.org/abs/2611.36919v1",
-          "published": "2026-11-27T05:30:36Z",
-          "summary": "We study the nonlinear stability of viscous shock waves for the one-dimensional isentropic Navier--Stokes equations with density-dependent viscosity $μ(v)=av^{-m}$, where the viscous coefficient $av^{-(m+1)}$ with $a>0$ and $m>0$ possesses the strong singularity at $v=0$. Our main purpose is to establish the existence,",
+          "title": "Lebesgue norm inflation for the three-dimensional Euler and Navier--Stokes",
+          "url": "https://arxiv.org/abs/2612.01622v1",
+          "published": "2026-12-01T11:56:31Z",
+          "summary": "We prove velocity norm inflation in $L^p(\\R^3)$ for the three-dimensional incompressible Euler equations when $1 2$, the growth comes from radial expansion of a vortex core. We prescribe a vortex core with circular cross-section at the final time and recover the initial velocity by time reversal. When $1<p<2$, two near",
           "authors": [
-            "Guanghan Zhao",
-            "Changchun Liu"
+            "Maotuo Guo",
+            "Shiyang Xiong",
+            "Chuankai Zhao"
           ],
           "tags": [
             "math.AP"
@@ -268,6 +248,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "On the Hodge conjecture for hyper-Kähler varieties of $\\mathrm{Kum}^n$-type of $n$ odd case",
+          "url": "https://arxiv.org/abs/2612.01140v1",
+          "published": "2026-12-01T07:01:48Z",
+          "summary": "Recently, Floccari and Fu proved the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of the dimension divisible by four. Using equivariant localization, we generalize Floccari's construction of algebraic classes in the six-dimensional case to the remaining dimensions. Combining this construction",
+          "authors": [
+            "Xueqing Wen",
+            "Yaoxiong Wen"
+          ],
+          "tags": [
+            "math.AG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "The Tate conjecture for abelian fourfolds",
           "url": "https://arxiv.org/abs/2611.30237v1",
           "published": "2026-11-23T08:04:31Z",
@@ -279,21 +274,6 @@
           "tags": [
             "math.AG",
             "math.NT"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Hodge cycles of Klein hypersurfaces",
-          "url": "https://arxiv.org/abs/2611.29763v1",
-          "published": "2026-11-22T20:52:29Z",
-          "summary": "We study the space of Hodge cycles on Klein varieties. Relating it to the Hodge characters in a covering Fermat variety, we decompose the space of Hodge characters into a part generated by classes of rational subvarieties, and a non-trivial part which we call exceptional. Using Dirichlet characters we show that the exc",
-          "authors": [
-            "Mario Pastrana",
-            "Roberto Villaflor"
-          ],
-          "tags": [
-            "math.AG"
           ],
           "kind": "paper"
         }
@@ -310,13 +290,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The $p$-primary Tate-Shafarevich groups of the rank-two CM elliptic curve $y^2=x^3+39x$ for primes $p<30000$",
-          "url": "https://arxiv.org/abs/2611.38422v1",
-          "published": "2026-11-28T01:48:36Z",
-          "summary": "Let $E$ be the elliptic curve $y^2=x^3+39x$, which has rank two and complex multiplication by $\\mathbb{Z}[i]$. For each of the $1632$ primes $p\\equiv 3\\pmod{4}$ with $7\\le p<30000$, the good supersingular primes in this range, we prove with computer assistance that $\\mathrm{Sha}(E/\\mathbb{Q})[p^\\infty]=0$. The proof co",
+          "title": "Hasse principles from BSD for small Selmer corank",
+          "url": "https://arxiv.org/abs/2612.02859v1",
+          "published": "2026-12-01T22:32:53Z",
+          "summary": "We discuss conditional results on the Hasse principle obtained by Swinnerton-Dyer's method that became unconditional after the proof by OpenAI of the Birch and Swinnerton-Dyer conjecture for elliptic curves over Q of Selmer corank at most 1. The Hasse principle with the Brauer--Manin obstruction is established for expl",
           "authors": [
-            "Xinrui Chang",
-            "Yuhang Xiao"
+            "Jean-Louis Colliot-Thélène",
+            "Alexei N. Skorobogatov"
           ],
           "tags": [
             "math.NT"
@@ -325,13 +305,13 @@
         },
         {
           "source": "arxiv",
-          "title": "On the equivariant Heegner point main conjecture and refined conjectures of Birch-Swinnerton-Dyer type",
-          "url": "https://arxiv.org/abs/2611.34704v1",
-          "published": "2026-11-25T17:00:02Z",
-          "summary": "In 1992, Darmon formulated refined conjectures of Birch and Swinnerton-Dyer type for Heegner points, and proved the ``order of vanishing'' part of his conjectures by a development of Kolyvagin's Euler system arguments. In this paper, for good ordinary primes split in the underlying imaginary quadratic field, we prove t",
+          "title": "The $p$-primary Tate-Shafarevich groups of the rank-two CM elliptic curve $y^2=x^3+39x$ for primes $p<30000$",
+          "url": "https://arxiv.org/abs/2611.38422v1",
+          "published": "2026-11-28T01:48:36Z",
+          "summary": "Let $E$ be the elliptic curve $y^2=x^3+39x$, which has rank two and complex multiplication by $\\mathbb{Z}[i]$. For each of the $1632$ primes $p\\equiv 3\\pmod{4}$ with $7\\le p<30000$, the good supersingular primes in this range, we prove with computer assistance that $\\mathrm{Sha}(E/\\mathbb{Q})[p^\\infty]=0$. The proof co",
           "authors": [
-            "Francesc Castella",
-            "Takamichi Sano"
+            "Xinrui Chang",
+            "Yuhang Xiao"
           ],
           "tags": [
             "math.NT"
@@ -351,6 +331,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Brody Hyperbolicity, Canonical Ampleness, and Subvarieties of General Type",
+          "url": "https://arxiv.org/abs/2611.41453v1",
+          "published": "2026-11-30T15:50:19Z",
+          "summary": "Let \\(X\\) be a compact Brody-hyperbolic complex manifold of positive dimension. We prove that its canonical bundle \\(K_X\\) is ample. It follows that \\(X\\) is projective, which answers Kobayashi's question on the projectivity of compact hyperbolic manifolds. We also consider a generically finite holomorphic map \\(g\\colo",
+          "authors": [
+            "Xiangsen Qin",
+            "Yuanhong Tian"
+          ],
+          "tags": [
+            "math.CV",
+            "math.DG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "The Yau Geometric Conjecture for Isolated Hypersurface Singularities",
           "url": "https://arxiv.org/abs/2610.24636v2",
           "published": "2026-10-17T11:26:11Z",
@@ -362,22 +358,6 @@
           ],
           "tags": [
             "math.AG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "A Lean Formalization of the Hamilton--Perelman Proof of Thurston's Geometrization Conjecture",
-          "url": "https://arxiv.org/abs/2610.13897v1",
-          "published": "2026-10-09T17:43:01Z",
-          "summary": "We formalize the Hamilton--Perelman Ricci-flow proof of Thurston's geometrization conjecture. The public Lean declaration is reproduced in this paper. Its geometric interpretation follows, and verification is recorded in 4.",
-          "authors": [
-            "Yuan Liao",
-            "Ziyang Qin",
-            "Jui-Hui Chung"
-          ],
-          "tags": [
-            "math.DG"
           ],
           "kind": "paper"
         }
