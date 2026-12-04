@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-04T07:58:49Z",
+  "generated_at": "2026-12-04T20:55:28Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1444
+      "count": 1445
     },
     "clay": {
       "ok": true,
@@ -13,26 +13,7 @@
     },
     "arxiv": {
       "ok": true,
-      "count": 14,
-      "partial": true,
-      "failures": [
-        "pnp: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22P+vs+NP%22+OR+all%3A%22P+versus+NP%22+OR+all%3A",
-        "riemann: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Riemann+hypothesis%22+OR+all%3A%22Riemann+zeta+",
-        "yangmills: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Yang-Mills%22+AND+all%3A%22mass+gap%22&sortBy=s",
-        "navier: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Navier-Stokes%22+AND+%28all%3Aregularity+OR+all",
-        "hodge: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Hodge+conjecture%22&sortBy=submittedDate&sortOr",
-        "bsd: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Birch-Swinnerton-Dyer%22+OR+all%3A%22Birch+and+",
-        "poincare: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Poincare+conjecture%22+OR+all%3A%22Poincar%C3%A"
-      ],
-      "reused_from_previous": [
-        "pnp",
-        "riemann",
-        "yangmills",
-        "navier",
-        "hodge",
-        "bsd",
-        "poincare"
-      ]
+      "count": 14
     }
   },
   "wire": [
@@ -79,31 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Deterministic vs. randomized query complexity",
-          "url": "https://arxiv.org/abs/2612.04325v1",
-          "published": "2026-12-02T18:48:48Z",
-          "summary": "In 1989, Nisan proved that every total Boolean function f satisfies D(f) = O(R(f)^3), where D(f) and R(f) denote its deterministic and bounded-error randomized query complexities, respectively. We improve this upper bound to D(f) = O(R(f)^2.943). We obtain this from the degree bound deg(f) = O(R(f)^1.943), where deg(f)",
+          "title": "Shallow quantum circuits beat prime modular circuits",
+          "url": "https://arxiv.org/abs/2612.06204v1",
+          "published": "2026-12-03T18:18:10Z",
+          "summary": "Constant-depth quantum circuits can exhibit remarkable computational power on tasks with many output bits, despite using only a few layers of gates. This makes them both a natural model for near-term quantum hardware and a setting for studying what quantum computation can achieve with limited resources. Yet it remains",
           "authors": [
-            "Robin Kothari"
+            "Michael de Oliveira",
+            "Min-Hsiu Hsieh"
           ],
           "tags": [
+            "quant-ph",
             "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Catalytic P systems with one catalyst are computationally complete",
-          "url": "https://arxiv.org/abs/2612.04280v1",
-          "published": "2026-12-02T18:20:52Z",
-          "summary": "We show that catalytic P systems with one membrane and a single catalyst, working in the maximally parallel mode and taking results from halting computations, generate every recursively enumerable set of vectors of natural numbers. This settles a question that has been open since two catalysts were shown to suffice, an",
+          "title": "Uniform Subexponential $\\mathsf{TC}^0$-Frege Refutations of CNFs",
+          "url": "https://arxiv.org/abs/2612.06123v1",
+          "published": "2026-12-03T17:30:51Z",
+          "summary": "We give a deterministic algorithm that writes a bounded-depth threshold Frege ($\\mathsf{TC}^0$-Frege) refutation of every unsatisfiable CNF in subexponential time. Up to polynomial factors in the input length, both the running time and the proof size are $2^{o(n)}$ for fixed-width CNFs on $n$ variables and $2^{O(m/\\log",
           "authors": [
-            "Petr Sosík"
+            "Yuya Uezato",
+            "Sho Sonoda"
           ],
           "tags": [
-            "cs.CL",
-            "cs.CC",
-            "cs.FL"
+            "cs.LO",
+            "cs.CC"
           ],
           "kind": "paper"
         }
@@ -119,6 +102,29 @@
       "name": "Riemann Hypothesis",
       "items": [
         {
+          "source": "clay",
+          "title": "Millennium Prize Problems Update",
+          "url": "https://www.claymath.org/news/millennium-prize-problems-update/",
+          "published": "2026-12-04T09:23:01Z",
+          "summary": "The Millennium Prize Problems were unveiled by the Clay Mathematics Institute (CMI) at a meeting in Paris in 2000 to celebrate “The Universality of Mathematical Thought”. The Riemann Hypothesis was the most classical and compelling of these challenges. The announcement by Levent Alpöge on 20 November 2026 that a proof of the Riemann Hypothesis had […] The po",
+          "tags": [],
+          "kind": "official"
+        },
+        {
+          "source": "arxiv",
+          "title": "A Restricted Primorial Criterion Equivalent to the Riemann Hypothesis",
+          "url": "https://arxiv.org/abs/2612.05104v1",
+          "published": "2026-12-03T06:54:51Z",
+          "summary": "Let $p_1=2 e^{γ_k}\\log\\log N_j^{(k)}\\qquad(j\\ge1). \\] The proof defines a restricted comparison function and obtains an exact identity expressing it as Nicolas's classical comparison function multiplied by a finite-factor correction. The logarithm of this correction is asymptotic to $-\\log N_k/(x\\log x)$. Under the fai",
+          "authors": [
+            "Abdelhai Doukali"
+          ],
+          "tags": [
+            "math.NT"
+          ],
+          "kind": "paper"
+        },
+        {
           "source": "arxiv",
           "title": "Primes between consecutive real powers under the Riemann hypothesis",
           "url": "https://arxiv.org/abs/2612.04283v1",
@@ -131,26 +137,11 @@
             "math.NT"
           ],
           "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Normalizations and recursions in the Lean proof of GRH",
-          "url": "https://arxiv.org/abs/2612.04205v1",
-          "published": "2026-12-02T17:29:13Z",
-          "summary": "In previous studies on the moment conjectures of the Riemann zeta function, the following has been observed: these conjectures take a simpler form when the Hardy phase is used, which corresponds to a normalization at the infinite places respectful of a global norm equal to 1; and lower order terms of the moments can be",
-          "authors": [
-            "Paul-Olivier Dehaye",
-            "Marcel Fröhlich"
-          ],
-          "tags": [
-            "math.NT"
-          ],
-          "kind": "paper"
         }
       ],
       "source_counts": {
         "openai": 0,
-        "clay": 0,
+        "clay": 1,
         "arxiv": 2
       },
       "openai_exact": false
@@ -203,34 +194,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Statistical priors and dynamical constraints in the backward reconstruction of decaying turbulence",
-          "url": "https://arxiv.org/abs/2612.02890v1",
-          "published": "2026-12-01T23:24:21Z",
-          "summary": "Reconstructing an earlier state of a turbulent flow from a later observation is ill-posed: viscosity erases the small scales of the past, and the nonlinear dynamics amplify errors at the energetic scales. We examine two sources of the missing information in twin experiments of freely decaying two-dimensional turbulence",
+          "title": "Blow-up criteria for the three-dimensional compressible Navier-Stokes/Cahn-Hilliard system with vacuum",
+          "url": "https://arxiv.org/abs/2612.05584v1",
+          "published": "2026-12-03T12:33:49Z",
+          "summary": "We investigate finite-time blow-up criteria for strong solutions to the three-dimensional compressible Navier-Stokes/Cahn-Hilliard system in a bounded smooth domain, allowing the initial density to vanish. The main difficulty lies in recovering the phase field regularity needed for continuation, since the phase field e",
           "authors": [
-            "Yexiao He",
-            "Hongyi Ke",
-            "Junhao Zhao"
+            "Yinghua Li",
+            "Jingxue Yin",
+            "Haoran Zheng"
           ],
           "tags": [
-            "physics.flu-dyn",
-            "cs.LG"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Lebesgue norm inflation for the three-dimensional Euler and Navier--Stokes",
-          "url": "https://arxiv.org/abs/2612.01622v1",
-          "published": "2026-12-01T11:56:31Z",
-          "summary": "We prove velocity norm inflation in $L^p(\\R^3)$ for the three-dimensional incompressible Euler equations when $1 2$, the growth comes from radial expansion of a vortex core. We prescribe a vortex core with circular cross-section at the final time and recover the initial velocity by time reversal. When $1<p<2$, two near",
+          "title": "Artificial compressibility for the Navier--Stokes equations: parameter-robust estimates and divergence compatible POD pressure evolution",
+          "url": "https://arxiv.org/abs/2612.04821v1",
+          "published": "2026-12-03T02:00:48Z",
+          "summary": "We derive parameter-robust energy estimates for a grad-div stabilized artificial compressibility discretization of the Navier--Stokes equations and its proper orthogonal decomposition (POD) model. With Stokes-projected initial data and the stated regularity and resolution conditions, the full-order energy error is $O(h",
           "authors": [
-            "Maotuo Guo",
-            "Shiyang Xiong",
-            "Chuankai Zhao"
+            "Rihui Lan",
+            "Junyue Wang",
+            "Jorge Reyes"
           ],
           "tags": [
-            "math.AP"
+            "math.NA"
           ],
           "kind": "paper"
         },
