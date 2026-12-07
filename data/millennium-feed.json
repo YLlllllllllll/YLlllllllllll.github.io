@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-06T20:37:19Z",
+  "generated_at": "2026-12-07T08:23:21Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,33 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Shallow quantum circuits beat prime modular circuits",
-          "url": "https://arxiv.org/abs/2612.06204v1",
-          "published": "2026-12-03T18:18:10Z",
-          "summary": "Constant-depth quantum circuits can exhibit remarkable computational power on tasks with many output bits, despite using only a few layers of gates. This makes them both a natural model for near-term quantum hardware and a setting for studying what quantum computation can achieve with limited resources. Yet it remains",
+          "title": "Optimal Bilinear Complexity for Thin Rectangular Matrix Multiplication",
+          "url": "https://arxiv.org/abs/2612.07975v1",
+          "published": "2026-12-04T18:58:18Z",
+          "summary": "We prove that multiplying an $N\\times N$ matrix by an $N\\times\\lfloor N^α\\rfloor$ matrix has bilinear rank $Θ_α(N^2)$ over any field, for any fixed $0\\leα 0$. For any fixed $0\\leα<α_0$, we remove Coppersmith's $\\log^2 N$ factor at width $\\lfloor N^α\\rfloor$, matching the $N^2$ lower bound from matrix--vector multiplica",
           "authors": [
-            "Michael de Oliveira",
-            "Min-Hsiu Hsieh"
+            "Keewoo Lee"
           ],
           "tags": [
-            "quant-ph",
             "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Uniform Subexponential $\\mathsf{TC}^0$-Frege Refutations of CNFs",
-          "url": "https://arxiv.org/abs/2612.06123v1",
-          "published": "2026-12-03T17:30:51Z",
-          "summary": "We give a deterministic algorithm that writes a bounded-depth threshold Frege ($\\mathsf{TC}^0$-Frege) refutation of every unsatisfiable CNF in subexponential time. Up to polynomial factors in the input length, both the running time and the proof size are $2^{o(n)}$ for fixed-width CNFs on $n$ variables and $2^{O(m/\\log",
+          "title": "Nonlocal Sampling Games and Classical Verification of Quantum Sampling",
+          "url": "https://arxiv.org/abs/2612.07873v1",
+          "published": "2026-12-04T17:46:56Z",
+          "summary": "We introduce and study nonlocal sampling games, a variant of nonlocal games in which a classical verifier extracts a sample from a target distribution, rather than only an accept/reject bit. We define sampling self-tests, which certify that every sufficiently successful strategy induces an output distribution close in",
           "authors": [
-            "Yuya Uezato",
-            "Sho Sonoda"
+            "Alexander Kulpe",
+            "Giulio Malavolta",
+            "Simon Schmidt"
           ],
           "tags": [
-            "cs.LO",
-            "cs.CC"
+            "quant-ph",
+            "cs.CC",
+            "cs.CR"
           ],
           "kind": "paper"
         }
@@ -101,6 +101,20 @@
     "riemann": {
       "name": "Riemann Hypothesis",
       "items": [
+        {
+          "source": "arxiv",
+          "title": "Goldbach-Linnik and binary Hua-Goldbach problems with almost equal primes under GRH",
+          "url": "https://arxiv.org/abs/2612.07562v1",
+          "published": "2026-12-04T14:37:25Z",
+          "summary": "We study two sparse approximations to the binary Goldbach problem with almost equal primes: $2N = p_1 + p_2 + 2^{ν_1} + \\dots + 2^{ν_K}$ (Linnik's problem) and $2N = p_1 + p_2 + (2p_3)^k$ (a binary Hua-Goldbach problem), with $|p_i - N| \\le N^θ$ for $i = 1, 2$, where $1/2 < θ\\le 1$. We assume the Generalized Riemann Hy",
+          "authors": [
+            "Hao Yu"
+          ],
+          "tags": [
+            "math.NT"
+          ],
+          "kind": "paper"
+        },
         {
           "source": "clay",
           "title": "Millennium Prize Problems Update",
@@ -118,20 +132,6 @@
           "summary": "Let $p_1=2 e^{γ_k}\\log\\log N_j^{(k)}\\qquad(j\\ge1). \\] The proof defines a restricted comparison function and obtains an exact identity expressing it as Nicolas's classical comparison function multiplied by a finite-factor correction. The logarithm of this correction is asymptotic to $-\\log N_k/(x\\log x)$. Under the fai",
           "authors": [
             "Abdelhai Doukali"
-          ],
-          "tags": [
-            "math.NT"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Primes between consecutive real powers under the Riemann hypothesis",
-          "url": "https://arxiv.org/abs/2612.04283v1",
-          "published": "2026-12-02T18:22:51Z",
-          "summary": "Assume the Riemann hypothesis. We prove that, for every real $x \\ge 1$ and every $α\\ge 2.2158$, the interval $[x^α,(x+1)^α]$ contains a prime. To our knowledge, this improves the best previously established exponent for all real $x \\ge 1$, namely $2.25$, due to Chamberland and Straub, and their indicated refinement $2.",
-          "authors": [
-            "Balakrishnan Varadarajan"
           ],
           "tags": [
             "math.NT"
@@ -194,33 +194,31 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Blow-up criteria for the three-dimensional compressible Navier-Stokes/Cahn-Hilliard system with vacuum",
-          "url": "https://arxiv.org/abs/2612.05584v1",
-          "published": "2026-12-03T12:33:49Z",
-          "summary": "We investigate finite-time blow-up criteria for strong solutions to the three-dimensional compressible Navier-Stokes/Cahn-Hilliard system in a bounded smooth domain, allowing the initial density to vanish. The main difficulty lies in recovering the phase field regularity needed for continuation, since the phase field e",
+          "title": "Toward turbulence closure without Reynolds decomposition: momentum transport by vortical disturbances in plane Couette flow",
+          "url": "https://arxiv.org/abs/2612.07947v1",
+          "published": "2026-12-04T18:42:42Z",
+          "summary": "Can a velocity field built from vortical elements reproduce the mean profile and drag of turbulent plane Couette flow? The plates have separation H and relative speed U. With fluid kinematic viscosity nu, the Reynolds number is Re = (U H)/nu. Four hairpin-shaped elements and a wavy spanwise tube form a divergence-free",
           "authors": [
-            "Yinghua Li",
-            "Jingxue Yin",
-            "Haoran Zheng"
+            "Tsung-Chow Su"
           ],
           "tags": [
-            "math.AP"
+            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Artificial compressibility for the Navier--Stokes equations: parameter-robust estimates and divergence compatible POD pressure evolution",
-          "url": "https://arxiv.org/abs/2612.04821v1",
-          "published": "2026-12-03T02:00:48Z",
-          "summary": "We derive parameter-robust energy estimates for a grad-div stabilized artificial compressibility discretization of the Navier--Stokes equations and its proper orthogonal decomposition (POD) model. With Stokes-projected initial data and the stated regularity and resolution conditions, the full-order energy error is $O(h",
+          "title": "Chromatic Gibbs Sampling for Long-Range Data Assimilation",
+          "url": "https://arxiv.org/abs/2612.07667v1",
+          "published": "2026-12-04T15:35:59Z",
+          "summary": "Estimating the state of an evolving system from intermittent, noisy observations is a central scientific problem known as data assimilation (DA). For long-range DA, such as atmosphere or ocean state estimation, training generative models directly can be prohibitively expensive. The standard alternative is to compose mo",
           "authors": [
-            "Rihui Lan",
-            "Junyue Wang",
-            "Jorge Reyes"
+            "Fanny Bodart",
+            "Gérôme Andry",
+            "François Rozet"
           ],
           "tags": [
-            "math.NA"
+            "cs.LG"
           ],
           "kind": "paper"
         },
