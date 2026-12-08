@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-07T08:23:21Z",
+  "generated_at": "2026-12-08T02:10:01Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,33 +60,37 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Optimal Bilinear Complexity for Thin Rectangular Matrix Multiplication",
-          "url": "https://arxiv.org/abs/2612.07975v1",
-          "published": "2026-12-04T18:58:18Z",
-          "summary": "We prove that multiplying an $N\\times N$ matrix by an $N\\times\\lfloor N^α\\rfloor$ matrix has bilinear rank $Θ_α(N^2)$ over any field, for any fixed $0\\leα 0$. For any fixed $0\\leα<α_0$, we remove Coppersmith's $\\log^2 N$ factor at width $\\lfloor N^α\\rfloor$, matching the $N^2$ lower bound from matrix--vector multiplica",
+          "title": "Computationally Indistinguishable Learnig",
+          "url": "https://arxiv.org/abs/2612.08432v1",
+          "published": "2026-12-04T23:51:09Z",
+          "summary": "Standard distribution learning and probably approximately correct (PAC) learning impose information-theoretic requirements on the learner's output. Both requirements can be equivalently expressed by comparing an experiment containing a genuine output of the unknown target with an experiment containing the learner's out",
           "authors": [
-            "Keewoo Lee"
+            "Matthew Gray",
+            "Taiga Hiroka",
+            "Min-Hsiu Hsieh"
           ],
           "tags": [
-            "cs.CC"
+            "cs.LG",
+            "cs.AI",
+            "cs.CC",
+            "cs.CR"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Nonlocal Sampling Games and Classical Verification of Quantum Sampling",
-          "url": "https://arxiv.org/abs/2612.07873v1",
-          "published": "2026-12-04T17:46:56Z",
-          "summary": "We introduce and study nonlocal sampling games, a variant of nonlocal games in which a classical verifier extracts a sample from a target distribution, rather than only an accept/reject bit. We define sampling self-tests, which certify that every sufficiently successful strategy induces an output distribution close in",
+          "title": "Physically Motivated Gaussian Processes for Stellar Variability I: A Starspot Kernel with Differential Rotation",
+          "url": "https://arxiv.org/abs/2612.08333v1",
+          "published": "2026-12-04T21:32:31Z",
+          "summary": "We present a novel, physically motivated Gaussian process (GP) kernel designed to model starspot variability from photometric lightcurves. Using an analytic flux model, we derive a kernel function that describes the temporal correlations induced by rotating starspots as a function of spot properties and stellar rotatio",
           "authors": [
-            "Alexander Kulpe",
-            "Giulio Malavolta",
-            "Simon Schmidt"
+            "Jessica Birky",
+            "Eric Agol",
+            "Rory Barnes"
           ],
           "tags": [
-            "quant-ph",
-            "cs.CC",
-            "cs.CR"
+            "astro-ph.SR",
+            "astro-ph.IM"
           ],
           "kind": "paper"
         }
@@ -101,6 +105,20 @@
     "riemann": {
       "name": "Riemann Hypothesis",
       "items": [
+        {
+          "source": "arxiv",
+          "title": "The Riemann Proof Atlas: organising a distributed human audit of a Lean 4 development that targets Mathlib's Riemann hypothesis",
+          "url": "https://arxiv.org/abs/2612.08225v1",
+          "published": "2026-12-04T19:18:41Z",
+          "summary": "In November 2026 Levent Alpöge announced a proof of the Riemann hypothesis found with Claude, with a Lean formalisation of about 17.4 million lines. Luke Sernau and colleagues at Anthropic have since released a readable rewrite whose Lean text was written by Claude: about 300,000 lines of code that compile against Math",
+          "authors": [
+            "Ahmad B. Hassanat"
+          ],
+          "tags": [
+            "cs.AI"
+          ],
+          "kind": "paper"
+        },
         {
           "source": "arxiv",
           "title": "Goldbach-Linnik and binary Hua-Goldbach problems with almost equal primes under GRH",
@@ -123,20 +141,6 @@
           "summary": "The Millennium Prize Problems were unveiled by the Clay Mathematics Institute (CMI) at a meeting in Paris in 2000 to celebrate “The Universality of Mathematical Thought”. The Riemann Hypothesis was the most classical and compelling of these challenges. The announcement by Levent Alpöge on 20 November 2026 that a proof of the Riemann Hypothesis had […] The po",
           "tags": [],
           "kind": "official"
-        },
-        {
-          "source": "arxiv",
-          "title": "A Restricted Primorial Criterion Equivalent to the Riemann Hypothesis",
-          "url": "https://arxiv.org/abs/2612.05104v1",
-          "published": "2026-12-03T06:54:51Z",
-          "summary": "Let $p_1=2 e^{γ_k}\\log\\log N_j^{(k)}\\qquad(j\\ge1). \\] The proof defines a restricted comparison function and obtains an exact identity expressing it as Nicolas's classical comparison function multiplied by a finite-factor correction. The logarithm of this correction is asymptotic to $-\\log N_k/(x\\log x)$. Under the fai",
-          "authors": [
-            "Abdelhai Doukali"
-          ],
-          "tags": [
-            "math.NT"
-          ],
-          "kind": "paper"
         }
       ],
       "source_counts": {
@@ -194,31 +198,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Toward turbulence closure without Reynolds decomposition: momentum transport by vortical disturbances in plane Couette flow",
-          "url": "https://arxiv.org/abs/2612.07947v1",
-          "published": "2026-12-04T18:42:42Z",
-          "summary": "Can a velocity field built from vortical elements reproduce the mean profile and drag of turbulent plane Couette flow? The plates have separation H and relative speed U. With fluid kinematic viscosity nu, the Reynolds number is Re = (U H)/nu. Four hairpin-shaped elements and a wavy spanwise tube form a divergence-free",
+          "title": "On the inviscid limit for incompressible axisymmetric flow in the exterior of a cylinder",
+          "url": "https://arxiv.org/abs/2612.08532v1",
+          "published": "2026-12-05T03:57:47Z",
+          "summary": "In this paper, we study the vanishing viscosity limit of the three-dimensional incompressible Navier-Stokes equations in the exterior of a cylinder with axisymmetric swirl data and Navier-slip boundary conditions of friction coefficient $α\\geq 0$. We prove that, as the viscosity tends to zero, the Navier-Stokes solutio",
           "authors": [
-            "Tsung-Chow Su"
+            "Jitao Liu",
+            "Yunxiao Zhao"
           ],
           "tags": [
-            "physics.flu-dyn"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Chromatic Gibbs Sampling for Long-Range Data Assimilation",
-          "url": "https://arxiv.org/abs/2612.07667v1",
-          "published": "2026-12-04T15:35:59Z",
-          "summary": "Estimating the state of an evolving system from intermittent, noisy observations is a central scientific problem known as data assimilation (DA). For long-range DA, such as atmosphere or ocean state estimation, training generative models directly can be prohibitively expensive. The standard alternative is to compose mo",
+          "title": "Morphology of Three-Dimensional Wedge and Cone-induced Hydrogen-Air Oblique Detonation Waves",
+          "url": "https://arxiv.org/abs/2612.08497v1",
+          "published": "2026-12-05T02:37:06Z",
+          "summary": "We present high-resolution three-dimensional (3D) viscous reacting Navier--Stokes simulations of wedge- and cone-induced oblique detonation waves (ODWs) in stoichiometric H$_2$/air using AMReX-Combustion PeleC with adaptive mesh refinement and detailed 9-species, 21-reaction chemistry. Under identical inflow conditions",
           "authors": [
-            "Fanny Bodart",
-            "Gérôme Andry",
-            "François Rozet"
+            "Suryanarayan Ramachandran",
+            "Suo Yang"
           ],
           "tags": [
-            "cs.LG"
+            "physics.flu-dyn",
+            "physics.comp-ph"
           ],
           "kind": "paper"
         },
