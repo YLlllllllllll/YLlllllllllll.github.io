@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-08T18:38:22Z",
+  "generated_at": "2026-12-09T11:33:57Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1449
+      "count": 1450
     },
     "clay": {
       "ok": true,
@@ -60,32 +60,31 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Monotone Boolean Duality Testing in $N^{O(\\sqrt{\\log N/\\log\\log N})}$ Time",
-          "url": "https://arxiv.org/abs/2612.11633v1",
-          "published": "2026-12-07T18:28:23Z",
-          "summary": "Two Boolean functions $f,g$ are monotone duals if $f(x)=1-g(\\bar x)$ for every assignment $x$, where $\\bar x$ complements every bit. We consider the problem of testing this identity for monotone functions supplied by explicit irredundant positive conjunctive normal forms. For input incidence size $N$, we give a determi",
+          "title": "Polynomial Equivalence of DRAT and Deletion Substitution Redundancy Without New Variables",
+          "url": "https://arxiv.org/abs/2612.13640v1",
+          "published": "2026-12-08T18:25:52Z",
+          "summary": "Clausal proof systems without new variables capture what SAT solvers can certify on the input alphabet. Buss and Thapen (2021) showed that, with clause deletion, DRAT$^-$, DSPR$^-$ and DPR$^-$ are polynomially equivalent, and singled out the relative strength of DPR$^-$ and deletion substitution redundancy (DSR$^-$) as",
           "authors": [
-            "Khaled Elbassioni",
-            "Rishikesh Gajjala",
-            "Saurabh Ray"
+            "Shu Chi"
           ],
           "tags": [
-            "cs.CC",
-            "cs.DM",
-            "cs.DS"
+            "cs.LO",
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The monotone polynomial-time hierarchy",
-          "url": "https://arxiv.org/abs/2612.11558v1",
-          "published": "2026-12-07T17:39:39Z",
-          "summary": "The monotone polynomial-time hierarchy $\\textbf{mPH}$ is the monotone analogue of the polynomial-time hierarchy $\\textbf{PH}$. In this paper, we introduce three characterizations of $\\textbf{mPH}$, based on logical operators, on alternating Turing machines and on oracle Turing machines. As it turns out, a natural const",
+          "title": "The Source of the Power and Limitations of QAC$^0$",
+          "url": "https://arxiv.org/abs/2612.13584v1",
+          "published": "2026-12-08T17:44:54Z",
+          "summary": "OpenAI recently proved that Parity $\\not \\in$ QAC$^0$. Although they left it as an implicit bound, their proof yields a $Ω(\\log \\log \\log n)$ lower bound for parity for both QAC$^0$ and QAC$^0[\\mathrm{QRAM}]$ (i.e. with an Indexing oracle) with polynomially many ancillae. We present some new independent results that bo",
           "authors": [
-            "Eduardo Skapinakis"
+            "Lucas Gretta",
+            "Malvika Raj Joshi"
           ],
           "tags": [
+            "quant-ph",
             "cs.CC"
           ],
           "kind": "paper"
@@ -103,29 +102,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "A mean-square lower bound for the Ford-circle density",
-          "url": "https://arxiv.org/abs/2612.09915v1",
-          "published": "2026-12-06T17:49:58Z",
-          "summary": "This note is motivated by the author's earlier work on boxes in the unit tangent bundle of the modular orbifold, where the exponent $1/2$ was shown to be optimal for indicator functions whose boundary is transverse to the closed horocycles. Here we treat the cusp region, whose boundary is tangent to them. Let $L(y)$ be",
+          "title": "Compressing Lean Proofs into Faithful and Concise Human Mathematical Language: A Case Study on the Riemann Hypothesis",
+          "url": "https://arxiv.org/abs/2612.13303v1",
+          "published": "2026-12-08T14:45:09Z",
+          "summary": "Levent Alpoge's Lean proof of the Riemann Hypothesis, written with Claude, is a breakthrough that a computer has checked, yet no person can read it: about 71k lines of code and 30k declarations. We want mathematicians to grasp how it proves the Riemann Hypothesis, its key ideas and how they fit together, while still be",
           "authors": [
-            "Alberto Verjovsky"
+            "Zhou Ziheng",
+            "Demetri Terzopoulos",
+            "Ying Nian Wu"
           ],
           "tags": [
-            "math.NT"
+            "cs.AI"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The Alpöge-Claude proof of the Riemann hypothesis",
-          "url": "https://arxiv.org/abs/2612.09198v1",
-          "published": "2026-12-05T21:50:04Z",
-          "summary": "This paper is an expository account of the Alpöge-Claude proof, formalized in Lean, of the Riemann hypothesis for Dirichlet L-functions.",
+          "title": "OpticsLab: Can LLM Agents Run Laboratory Experiments?",
+          "url": "https://arxiv.org/abs/2612.13082v1",
+          "published": "2026-12-08T12:34:48Z",
+          "summary": "Rapid advances in reasoning and agentic capabilities are pushing large language models (LLMs) across the frontiers of science, even prompting claims of AI-assisted solutions to Millennium Prize Problems such as Navier-Stokes and the Riemann Hypothesis. Yet in experimental science a sound argument is not enough: answers",
           "authors": [
-            "William D. Banks"
+            "Hongjin Qian",
+            "Jingsong Gao",
+            "Lei Xiong"
           ],
           "tags": [
-            "math.NT"
+            "cs.AI",
+            "cs.CE",
+            "cs.CL"
           ],
           "kind": "paper"
         },
@@ -194,34 +199,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Kolmogorov-Arnold networks for RANS turbulence modeling: A posteriori training for closed-form corrections",
-          "url": "https://arxiv.org/abs/2612.10832v1",
-          "published": "2026-12-07T10:57:34Z",
-          "summary": "Data-driven corrections to Reynolds-Averaged Navier-Stokes (RANS) turbulence models can be trained $\\textit{a posteriori}$ using adjoint gradients, but this approach has largely been limited to black-box models such as Neural Networks (NNs). We propose a framework that combines $\\textit{a posteriori}$ training of a Kol",
+          "title": "On the sharp $L^2$ threshold and non-uniqueness in subcritical Besov spaces for the 1-D compressible Navier-Stokes equations",
+          "url": "https://arxiv.org/abs/2612.13007v1",
+          "published": "2026-12-08T11:49:15Z",
+          "summary": "We prove the non-uniqueness of weak solutions $ (ρ,m)\\in C\\bigl([0,T];C^α(\\mathbb T)\\bigr) \\times C\\bigl([0,T];B^{-θ}_{\\infty,1}(\\mathbb T)\\bigr) \\cap C\\bigl([0,T];L^{2-ζ}_x(\\mathbb T)\\bigr) $ to the one-dimensional compressible Navier--Stokes equations in subcritical Besov spaces with $0<α,θ, ζ<1$ . By employing Littl",
           "authors": [
-            "Kherlen Jigjid",
-            "Nguyen Anh Khoa Doan",
-            "Richard P. Dwight"
+            "Haobin Li",
+            "Peng Qu",
+            "Mingxin Zhang"
           ],
           "tags": [
-            "physics.flu-dyn",
-            "cs.LG"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Viscous Asymptotic Profiles and Global Dynamics of Piston-Driven Spherical Shocks",
-          "url": "https://arxiv.org/abs/2612.10397v1",
-          "published": "2026-12-07T05:59:01Z",
-          "summary": "We study spherical shocks driven by a uniformly expanding, thermally insulated piston in a viscous, heat-conducting ideal gas. For each prescribed piston speed and sufficiently large initial radius, we construct a smooth approximation to the Navier--Stokes--Fourier flow with fixed viscosity and thermal conductivity. We",
+          "title": "Resolvent-memory learning for neural operators",
+          "url": "https://arxiv.org/abs/2612.12568v1",
+          "published": "2026-12-08T06:46:43Z",
+          "summary": "Neural operators accelerate scientific simulation, yet heterogeneous coefficients, long-horizon prediction and unseen dynamical regimes challenge reliability because solution-map fitting leaves the generating response structure implicit. We introduce resolvent-memory learning (RML), which turns learned spatial generato",
           "authors": [
-            "Feimin Huang",
-            "Xiaochun Wu",
-            "Qian Yuan"
+            "Zhizhong Zhang",
+            "Xianan Zhu",
+            "Fenglin Zhu"
           ],
           "tags": [
-            "math.AP"
+            "cs.LG",
+            "cs.AI"
           ],
           "kind": "paper"
         },
@@ -258,10 +263,10 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "On the Hodge conjecture for hyper-Kähler varieties of $\\mathrm{Kum}^n$-type of $n$ odd case",
-          "url": "https://arxiv.org/abs/2612.01140v1",
+          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type: the remaining cases",
+          "url": "https://arxiv.org/abs/2612.01140v2",
           "published": "2026-12-01T07:01:48Z",
-          "summary": "Recently, Floccari and Fu proved the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of the dimension divisible by four. Using equivariant localization, we generalize Floccari's construction of algebraic classes in the six-dimensional case to the remaining dimensions. Combining this construction",
+          "summary": "Recently, Floccari and Fu proved the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type whose dimension is divisible by four. For the remaining dimensions $2n$ with $n\\geq 3$ being odd, building on Floccari's geometric constructions, we compute intersection numbers via equivariant localization and t",
           "authors": [
             "Xueqing Wen",
             "Yaoxiong Wen"
