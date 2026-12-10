@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-10T03:12:28Z",
+  "generated_at": "2026-12-10T22:55:43Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1453
+      "count": 1457
     },
     "clay": {
       "ok": true,
@@ -60,32 +60,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Graph Neural Networks versus Gated Recurrent Units Only for approximate bayesian MU-MIMO detectors",
-          "url": "https://arxiv.org/abs/2612.14718v1",
-          "published": "2026-12-09T10:17:32Z",
-          "summary": "Multi-User Multiple-Input Multiple-Output (MU-MIMO) communications is one of the technological cornerstones of cellular systems, starting from 4G, up to 5G and beyond. Representation of this kind of transmission via a factor graph has been proven to be an effective way to define message-passing algorithms for detection",
+          "title": "Quasipolynomial-size Private Simultaneous Messages, Improved PIR and LDC",
+          "url": "https://arxiv.org/abs/2612.15483v1",
+          "published": "2026-12-09T18:57:30Z",
+          "summary": "We prove that every function $f:\\{0,1\\}^n\\to\\{0,1\\}$ admits a multiparty private simultaneous messages (PSM) protocol in which each party holds a single input bit, with communication and randomness $n^{O(\\log n)}$. Such protocols are also known as decomposable randomized encodings (DRE) or information-theoretic garblin",
           "authors": [
-            "Arthur Michon",
-            "Charly Poulliat",
-            "Antonio Maria Cipriano"
+            "Marshall Ball",
+            "Vladimir Podolskii",
+            "Morgan Prior"
           ],
           "tags": [
-            "cs.LG",
-            "eess.SP"
+            "cs.CR",
+            "cs.CC",
+            "cs.IT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "A 5/6-Approximation Algorithm for General Weighted MAX-SAT",
-          "url": "https://arxiv.org/abs/2612.14603v1",
-          "published": "2026-12-09T09:01:35Z",
-          "summary": "The best rigorously proved approximation ratio for General Weighted MAX-SAT with arbitrary mixed clause lengths has stood at $0.7968$ since Avidor, Berkovitch, and Zwick (2005), while stronger conjectured bounds rely on threshold rounding functions (such as the bivariate normal $Φ_2$) whose worst-case behavior across a",
+          "title": "Parameterized Complexity of Cutwidth and Imbalance",
+          "url": "https://arxiv.org/abs/2612.15461v1",
+          "published": "2026-12-09T18:48:17Z",
+          "summary": "Imbalance and Cutwidth are classical layout problems where, given a graph $G$, the goal is to find a linear ordering of the vertices such that a prescribed objective is minimized. We consider parameterized complexity of both problems and obtain the following results: We show that Cutwidth is fixed-parameter tractable w",
           "authors": [
-            "Bowen Deng"
+            "Klara Jacobsen",
+            "Klaus Jansen",
+            "Lis Pirotton"
           ],
           "tags": [
-            "cs.DS",
             "cs.CC"
           ],
           "kind": "paper"
@@ -103,30 +105,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The $Λ(4)$ constant of the squares",
-          "url": "https://arxiv.org/abs/2612.14190v1",
-          "published": "2026-12-09T02:18:23Z",
-          "summary": "Let $K_4(N)$ denote the $Λ(4)$ constant of the first $N$ squares, that is, the best constant in the inequality $\\left\\lVert\\sum_{n=1}^N a_n e(n^2t)\\right\\rVert_{L^4(\\mathbb{T})}\\leq K_4(N)\\left(\\sum_{n=1}^N |a_n|^2\\right)^{1/2}$, where $e(t)=\\exp(2πi t)$. We prove that $K_4(N)\\lesssim(\\log N)^{1/2}$. This confirms a co",
+          "title": "Proof or Hack? Hacks are Contagious, Intelligence is Less So",
+          "url": "https://arxiv.org/abs/2612.15466v1",
+          "published": "2026-12-09T18:50:10Z",
+          "summary": "AI systems are starting to solve scientific problems beyond human reach. However, the same capabilities that enable these breakthroughs also enable increasingly sophisticated hacks. Consider the recent candidate proof of the Riemann Hypothesis by Levent Alpöge and Claude: 17 million lines of Lean code that are far beyo",
           "authors": [
-            "Mark Lewko"
+            "Hongzhou Lin",
+            "Mikhail Belkin"
           ],
           "tags": [
-            "math.NT",
-            "math.CA"
+            "cs.AI",
+            "cs.LG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Primes Between Consecutive Cubes in Lean",
-          "url": "https://arxiv.org/abs/2612.13952v1",
-          "published": "2026-12-08T20:30:38Z",
-          "summary": "We formalize in Lean 4 the assertion that between the cubes of any two consecutive positive integers there is a prime. For integers $n \\geq 511$, an explicit bound of Schoenfeld for Chebyshev's function yields a prime in $(n^3,(n+1)^3)$; below this threshold, the Lean kernel checks a finite family of Pratt certificates",
+          "title": "A Group Entropy for Factorially Growing Systems via the Inverse of the Gamma Function",
+          "url": "https://arxiv.org/abs/2612.15356v1",
+          "published": "2026-12-09T17:40:33Z",
+          "summary": "We introduce a two-parameter entropy, generalizing the Rényi and Shannon entropies, which is defined in terms of the principal inverse of the Euler Gamma function. It is designed for systems whose state space grows factorially with the number $N$ of constituents, as in the analysis of ordinal patterns of noisy time ser",
           "authors": [
-            "Dian Chen"
+            "Piergiulio Tempesta"
           ],
           "tags": [
-            "math.NT"
+            "math-ph",
+            "cs.IT"
           ],
           "kind": "paper"
         },
@@ -195,6 +199,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Weak and strong solutions to Vlasov-Fokker-Planck-Navier-Stokes systems with general equilibria",
+          "url": "https://arxiv.org/abs/2612.15252v1",
+          "published": "2026-12-09T16:29:32Z",
+          "summary": "We study the Vlasov-Fokker-Planck equation coupled to the incompressible Navier-Stokes equations on the torus $\\mathbb{T}^d$, with velocity relaxation determined by a general prescribed equilibrium. For positive normalized equilibria with bounded logarithmic Laplacian, we construct global entropy-energy weak solutions",
+          "authors": [
+            "Dahmane Dechicha",
+            "Taoufik Hmidi"
+          ],
+          "tags": [
+            "math.AP"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Lagrangian stochastic model for saline density currents: working notes on Fokker--Planck derivation of the second-moment equations and identification with second-moment turbulent closures",
           "url": "https://arxiv.org/abs/2612.14028v1",
           "published": "2026-12-08T22:05:54Z",
@@ -206,22 +225,6 @@
           ],
           "tags": [
             "physics.flu-dyn"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "On the sharp $L^2$ threshold and non-uniqueness in subcritical Besov spaces for the 1-D compressible Navier-Stokes equations",
-          "url": "https://arxiv.org/abs/2612.13007v1",
-          "published": "2026-12-08T11:49:15Z",
-          "summary": "We prove the non-uniqueness of weak solutions $ (ρ,m)\\in C\\bigl([0,T];C^α(\\mathbb T)\\bigr) \\times C\\bigl([0,T];B^{-θ}_{\\infty,1}(\\mathbb T)\\bigr) \\cap C\\bigl([0,T];L^{2-ζ}_x(\\mathbb T)\\bigr) $ to the one-dimensional compressible Navier--Stokes equations in subcritical Besov spaces with $0<α,θ, ζ<1$ . By employing Littl",
-          "authors": [
-            "Haobin Li",
-            "Peng Qu",
-            "Mingxin Zhang"
-          ],
-          "tags": [
-            "math.AP"
           ],
           "kind": "paper"
         },
@@ -258,6 +261,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4",
+          "url": "https://arxiv.org/abs/2612.14964v1",
+          "published": "2026-12-09T13:26:53Z",
+          "summary": "Our recent work proves the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension divisible by 4. Based on it, we present here a short proof of the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4. This result has alr",
+          "authors": [
+            "Salvatore Floccari",
+            "Lie Fu"
+          ],
+          "tags": [
+            "math.AG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type: the remaining cases",
           "url": "https://arxiv.org/abs/2612.01140v2",
           "published": "2026-12-01T07:01:48Z",
@@ -268,22 +286,6 @@
           ],
           "tags": [
             "math.AG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "The Tate conjecture for abelian fourfolds",
-          "url": "https://arxiv.org/abs/2611.30237v1",
-          "published": "2026-11-23T08:04:31Z",
-          "summary": "We prove the Tate conjecture for non-CM and non-ordinary abelian fourfolds over positive characteristic function fields. Combining our previous works (2512.00687 and 2608.28651), this establishes the Tate conjecture for abelian fourfolds over finitely generated fields. Along the way, we classify the $l$-adic monodromy",
-          "authors": [
-            "Matt Broe",
-            "Ruofan Jiang"
-          ],
-          "tags": [
-            "math.AG",
-            "math.NT"
           ],
           "kind": "paper"
         }
@@ -341,22 +343,6 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Brody Hyperbolicity, Canonical Ampleness, and Subvarieties of General Type",
-          "url": "https://arxiv.org/abs/2611.41453v1",
-          "published": "2026-11-30T15:50:19Z",
-          "summary": "Let \\(X\\) be a compact Brody-hyperbolic complex manifold of positive dimension. We prove that its canonical bundle \\(K_X\\) is ample. It follows that \\(X\\) is projective, which answers Kobayashi's question on the projectivity of compact hyperbolic manifolds. We also consider a generically finite holomorphic map \\(g\\colo",
-          "authors": [
-            "Xiangsen Qin",
-            "Yuanhong Tian"
-          ],
-          "tags": [
-            "math.CV",
-            "math.DG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
           "title": "The Yau Geometric Conjecture for Isolated Hypersurface Singularities",
           "url": "https://arxiv.org/abs/2610.24636v2",
           "published": "2026-10-17T11:26:11Z",
@@ -368,6 +354,22 @@
           ],
           "tags": [
             "math.AG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
+          "title": "A Lean Formalization of the Hamilton--Perelman Proof of Thurston's Geometrization Conjecture",
+          "url": "https://arxiv.org/abs/2610.13897v1",
+          "published": "2026-10-09T17:43:01Z",
+          "summary": "We formalize the Hamilton--Perelman Ricci-flow proof of Thurston's geometrization conjecture. The public Lean declaration is reproduced in this paper. Its geometric interpretation follows, and verification is recorded in 4.",
+          "authors": [
+            "Yuan Liao",
+            "Ziyang Qin",
+            "Jui-Hui Chung"
+          ],
+          "tags": [
+            "math.DG"
           ],
           "kind": "paper"
         }
