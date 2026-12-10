@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-09T11:33:57Z",
+  "generated_at": "2026-12-10T03:12:28Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1450
+      "count": 1453
     },
     "clay": {
       "ok": true,
@@ -60,31 +60,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Polynomial Equivalence of DRAT and Deletion Substitution Redundancy Without New Variables",
-          "url": "https://arxiv.org/abs/2612.13640v1",
-          "published": "2026-12-08T18:25:52Z",
-          "summary": "Clausal proof systems without new variables capture what SAT solvers can certify on the input alphabet. Buss and Thapen (2021) showed that, with clause deletion, DRAT$^-$, DSPR$^-$ and DPR$^-$ are polynomially equivalent, and singled out the relative strength of DPR$^-$ and deletion substitution redundancy (DSR$^-$) as",
+          "title": "Graph Neural Networks versus Gated Recurrent Units Only for approximate bayesian MU-MIMO detectors",
+          "url": "https://arxiv.org/abs/2612.14718v1",
+          "published": "2026-12-09T10:17:32Z",
+          "summary": "Multi-User Multiple-Input Multiple-Output (MU-MIMO) communications is one of the technological cornerstones of cellular systems, starting from 4G, up to 5G and beyond. Representation of this kind of transmission via a factor graph has been proven to be an effective way to define message-passing algorithms for detection",
           "authors": [
-            "Shu Chi"
+            "Arthur Michon",
+            "Charly Poulliat",
+            "Antonio Maria Cipriano"
           ],
           "tags": [
-            "cs.LO",
-            "cs.CC"
+            "cs.LG",
+            "eess.SP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The Source of the Power and Limitations of QAC$^0$",
-          "url": "https://arxiv.org/abs/2612.13584v1",
-          "published": "2026-12-08T17:44:54Z",
-          "summary": "OpenAI recently proved that Parity $\\not \\in$ QAC$^0$. Although they left it as an implicit bound, their proof yields a $Ω(\\log \\log \\log n)$ lower bound for parity for both QAC$^0$ and QAC$^0[\\mathrm{QRAM}]$ (i.e. with an Indexing oracle) with polynomially many ancillae. We present some new independent results that bo",
+          "title": "A 5/6-Approximation Algorithm for General Weighted MAX-SAT",
+          "url": "https://arxiv.org/abs/2612.14603v1",
+          "published": "2026-12-09T09:01:35Z",
+          "summary": "The best rigorously proved approximation ratio for General Weighted MAX-SAT with arbitrary mixed clause lengths has stood at $0.7968$ since Avidor, Berkovitch, and Zwick (2005), while stronger conjectured bounds rely on threshold rounding functions (such as the bivariate normal $Φ_2$) whose worst-case behavior across a",
           "authors": [
-            "Lucas Gretta",
-            "Malvika Raj Joshi"
+            "Bowen Deng"
           ],
           "tags": [
-            "quant-ph",
+            "cs.DS",
             "cs.CC"
           ],
           "kind": "paper"
@@ -102,35 +103,30 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Compressing Lean Proofs into Faithful and Concise Human Mathematical Language: A Case Study on the Riemann Hypothesis",
-          "url": "https://arxiv.org/abs/2612.13303v1",
-          "published": "2026-12-08T14:45:09Z",
-          "summary": "Levent Alpoge's Lean proof of the Riemann Hypothesis, written with Claude, is a breakthrough that a computer has checked, yet no person can read it: about 71k lines of code and 30k declarations. We want mathematicians to grasp how it proves the Riemann Hypothesis, its key ideas and how they fit together, while still be",
+          "title": "The $Λ(4)$ constant of the squares",
+          "url": "https://arxiv.org/abs/2612.14190v1",
+          "published": "2026-12-09T02:18:23Z",
+          "summary": "Let $K_4(N)$ denote the $Λ(4)$ constant of the first $N$ squares, that is, the best constant in the inequality $\\left\\lVert\\sum_{n=1}^N a_n e(n^2t)\\right\\rVert_{L^4(\\mathbb{T})}\\leq K_4(N)\\left(\\sum_{n=1}^N |a_n|^2\\right)^{1/2}$, where $e(t)=\\exp(2πi t)$. We prove that $K_4(N)\\lesssim(\\log N)^{1/2}$. This confirms a co",
           "authors": [
-            "Zhou Ziheng",
-            "Demetri Terzopoulos",
-            "Ying Nian Wu"
+            "Mark Lewko"
           ],
           "tags": [
-            "cs.AI"
+            "math.NT",
+            "math.CA"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "OpticsLab: Can LLM Agents Run Laboratory Experiments?",
-          "url": "https://arxiv.org/abs/2612.13082v1",
-          "published": "2026-12-08T12:34:48Z",
-          "summary": "Rapid advances in reasoning and agentic capabilities are pushing large language models (LLMs) across the frontiers of science, even prompting claims of AI-assisted solutions to Millennium Prize Problems such as Navier-Stokes and the Riemann Hypothesis. Yet in experimental science a sound argument is not enough: answers",
+          "title": "Primes Between Consecutive Cubes in Lean",
+          "url": "https://arxiv.org/abs/2612.13952v1",
+          "published": "2026-12-08T20:30:38Z",
+          "summary": "We formalize in Lean 4 the assertion that between the cubes of any two consecutive positive integers there is a prime. For integers $n \\geq 511$, an explicit bound of Schoenfeld for Chebyshev's function yields a prime in $(n^3,(n+1)^3)$; below this threshold, the Lean kernel checks a finite family of Pratt certificates",
           "authors": [
-            "Hongjin Qian",
-            "Jingsong Gao",
-            "Lei Xiong"
+            "Dian Chen"
           ],
           "tags": [
-            "cs.AI",
-            "cs.CE",
-            "cs.CL"
+            "math.NT"
           ],
           "kind": "paper"
         },
@@ -199,6 +195,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Lagrangian stochastic model for saline density currents: working notes on Fokker--Planck derivation of the second-moment equations and identification with second-moment turbulent closures",
+          "url": "https://arxiv.org/abs/2612.14028v1",
+          "published": "2026-12-08T22:05:54Z",
+          "summary": "We consider a Lagrangian stochastic model for turbulent density currents in the Boussinesq approximation and at high Reynolds number, in which each fluid particle carries its position, its velocity and its excess fractional density. In the case of interest, the latter is induced by salinity; temperature and atmospheric",
+          "authors": [
+            "Mireille Bossy",
+            "Christophe Henry",
+            "Kerlyns Martínez"
+          ],
+          "tags": [
+            "physics.flu-dyn"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "On the sharp $L^2$ threshold and non-uniqueness in subcritical Besov spaces for the 1-D compressible Navier-Stokes equations",
           "url": "https://arxiv.org/abs/2612.13007v1",
           "published": "2026-12-08T11:49:15Z",
@@ -210,23 +222,6 @@
           ],
           "tags": [
             "math.AP"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Resolvent-memory learning for neural operators",
-          "url": "https://arxiv.org/abs/2612.12568v1",
-          "published": "2026-12-08T06:46:43Z",
-          "summary": "Neural operators accelerate scientific simulation, yet heterogeneous coefficients, long-horizon prediction and unseen dynamical regimes challenge reliability because solution-map fitting leaves the generating response structure implicit. We introduce resolvent-memory learning (RML), which turns learned spatial generato",
-          "authors": [
-            "Zhizhong Zhang",
-            "Xianan Zhu",
-            "Fenglin Zhu"
-          ],
-          "tags": [
-            "cs.LG",
-            "cs.AI"
           ],
           "kind": "paper"
         },
