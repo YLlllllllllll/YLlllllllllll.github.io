@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-10T22:55:43Z",
+  "generated_at": "2026-12-11T15:15:32Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,35 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Quasipolynomial-size Private Simultaneous Messages, Improved PIR and LDC",
-          "url": "https://arxiv.org/abs/2612.15483v1",
-          "published": "2026-12-09T18:57:30Z",
-          "summary": "We prove that every function $f:\\{0,1\\}^n\\to\\{0,1\\}$ admits a multiparty private simultaneous messages (PSM) protocol in which each party holds a single input bit, with communication and randomness $n^{O(\\log n)}$. Such protocols are also known as decomposable randomized encodings (DRE) or information-theoretic garblin",
+          "title": "Optimal Estimator for the Trispectrum Amplitude Given a Model in the Isotropic Basis",
+          "url": "https://arxiv.org/abs/2612.17301v1",
+          "published": "2026-12-10T18:53:36Z",
+          "summary": "In this work, we evaluate the optimal estimator for the trispectrum using the isotropic basis functions, providing a general framework that may be applied to different theoretical trispectrum models. By exploiting the separability of the radial coefficients and the spherical-harmonic representation of the isotropic bas",
           "authors": [
-            "Marshall Ball",
-            "Vladimir Podolskii",
-            "Morgan Prior"
+            "William Ortolá Leonard",
+            "Zachary Slepian"
           ],
           "tags": [
-            "cs.CR",
-            "cs.CC",
-            "cs.IT"
+            "astro-ph.CO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Parameterized Complexity of Cutwidth and Imbalance",
-          "url": "https://arxiv.org/abs/2612.15461v1",
-          "published": "2026-12-09T18:48:17Z",
-          "summary": "Imbalance and Cutwidth are classical layout problems where, given a graph $G$, the goal is to find a linear ordering of the vertices such that a prescribed objective is minimized. We consider parameterized complexity of both problems and obtain the following results: We show that Cutwidth is fixed-parameter tractable w",
+          "title": "Deterministic Primality Testing in Nearly Cubic Time under GRH",
+          "url": "https://arxiv.org/abs/2612.17054v1",
+          "published": "2026-12-10T16:32:57Z",
+          "summary": "Under the generalized Riemann hypothesis for Dirichlet $L$-functions (GRH), Miller's primality test determines whether an $L$-bit integer is prime in $\\tilde{O}(L^4)$ deterministic bit operations, a bound that has stood as the best known for decades. In this note, we present a deterministic primality test assuming only",
           "authors": [
-            "Klara Jacobsen",
-            "Klaus Jansen",
-            "Lis Pirotton"
+            "Chaoyang Qin",
+            "Xiaoming Sun"
           ],
           "tags": [
-            "cs.CC"
+            "cs.CC",
+            "cs.DS",
+            "math.NT"
           ],
           "kind": "paper"
         }
@@ -105,32 +103,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Proof or Hack? Hacks are Contagious, Intelligence is Less So",
-          "url": "https://arxiv.org/abs/2612.15466v1",
-          "published": "2026-12-09T18:50:10Z",
-          "summary": "AI systems are starting to solve scientific problems beyond human reach. However, the same capabilities that enable these breakthroughs also enable increasingly sophisticated hacks. Consider the recent candidate proof of the Riemann Hypothesis by Levent Alpöge and Claude: 17 million lines of Lean code that are far beyo",
+          "title": "The source of the Riemann xi-function",
+          "url": "https://arxiv.org/abs/2612.17242v1",
+          "published": "2026-12-10T18:22:31Z",
+          "summary": "Lagarias (2006) pointed out that, under the Riemann hypothesis and the assumption that the nontrivial zeros are simple, there exists a system of linear ordinary differential equations whose solution gives the Riemann xi-function and its derivative. In this paper, we use Weil's explicit formula to construct this system",
           "authors": [
-            "Hongzhou Lin",
-            "Mikhail Belkin"
+            "Masatoshi Suzuki"
           ],
           "tags": [
-            "cs.AI",
-            "cs.LG"
+            "math.NT",
+            "math.FA"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "A Group Entropy for Factorially Growing Systems via the Inverse of the Gamma Function",
-          "url": "https://arxiv.org/abs/2612.15356v1",
-          "published": "2026-12-09T17:40:33Z",
-          "summary": "We introduce a two-parameter entropy, generalizing the Rényi and Shannon entropies, which is defined in terms of the principal inverse of the Euler Gamma function. It is designed for systems whose state space grows factorially with the number $N$ of constituents, as in the analysis of ordinal patterns of noisy time ser",
+          "title": "Deterministic Primality Testing in Nearly Cubic Time under GRH",
+          "url": "https://arxiv.org/abs/2612.17054v1",
+          "published": "2026-12-10T16:32:57Z",
+          "summary": "Under the generalized Riemann hypothesis for Dirichlet $L$-functions (GRH), Miller's primality test determines whether an $L$-bit integer is prime in $\\tilde{O}(L^4)$ deterministic bit operations, a bound that has stood as the best known for decades. In this note, we present a deterministic primality test assuming only",
           "authors": [
-            "Piergiulio Tempesta"
+            "Chaoyang Qin",
+            "Xiaoming Sun"
           ],
           "tags": [
-            "math-ph",
-            "cs.IT"
+            "cs.CC",
+            "cs.DS",
+            "math.NT"
           ],
           "kind": "paper"
         },
@@ -199,32 +198,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Weak and strong solutions to Vlasov-Fokker-Planck-Navier-Stokes systems with general equilibria",
-          "url": "https://arxiv.org/abs/2612.15252v1",
-          "published": "2026-12-09T16:29:32Z",
-          "summary": "We study the Vlasov-Fokker-Planck equation coupled to the incompressible Navier-Stokes equations on the torus $\\mathbb{T}^d$, with velocity relaxation determined by a general prescribed equilibrium. For positive normalized equilibria with bounded logarithmic Laplacian, we construct global entropy-energy weak solutions",
+          "title": "Non-unique interpretations of turbulence measurements using dynamics-guided diffusion",
+          "url": "https://arxiv.org/abs/2612.17101v1",
+          "published": "2026-12-10T17:00:18Z",
+          "summary": "Data assimilation (DA) seeks to interpret sparse observations of a turbulent flow to estimate all the spatio-temporal scales of motion. However, not all flow structures are observable from limited measurements, so this inverse problem can be ill-posed and may admit non-unique solutions. To identify these unobservable f",
           "authors": [
-            "Dahmane Dechicha",
-            "Taoufik Hmidi"
+            "Andrew Cleary",
+            "Tamer A. Zaki"
           ],
           "tags": [
-            "math.AP"
+            "physics.flu-dyn",
+            "cs.LG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Lagrangian stochastic model for saline density currents: working notes on Fokker--Planck derivation of the second-moment equations and identification with second-moment turbulent closures",
-          "url": "https://arxiv.org/abs/2612.14028v1",
-          "published": "2026-12-08T22:05:54Z",
-          "summary": "We consider a Lagrangian stochastic model for turbulent density currents in the Boussinesq approximation and at high Reynolds number, in which each fluid particle carries its position, its velocity and its excess fractional density. In the case of interest, the latter is induced by salinity; temperature and atmospheric",
+          "title": "Rigidity Results for Leray's Self-Similar Solutions of the Navier-Stokes Equations in Morrey Spaces",
+          "url": "https://arxiv.org/abs/2612.16858v1",
+          "published": "2026-12-10T14:47:21Z",
+          "summary": "We establish Liouville theorems for backward self-similar profiles of the three-dimensional Navier--Stokes equations in homogeneous Morrey spaces. For outer exponents \\(1<q\\le3/2\\), a weak profile in \\(\\Morrey^{q,\\ell}(\\R^3)\\) vanishes whenever \\(1<\\ell\\le q\\). Divergence-free localization and interpolation on spheres",
           "authors": [
-            "Mireille Bossy",
-            "Christophe Henry",
-            "Kerlyns Martínez"
+            "Zhibing Zhang",
+            "Chunyi Zhao"
           ],
           "tags": [
-            "physics.flu-dyn"
+            "math.AP"
           ],
           "kind": "paper"
         },
