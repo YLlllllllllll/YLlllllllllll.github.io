@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-13T21:47:17Z",
+  "generated_at": "2026-12-14T14:18:55Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,33 +60,37 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Optimal Estimator for the Trispectrum Amplitude Given a Model in the Isotropic Basis",
-          "url": "https://arxiv.org/abs/2612.17301v1",
-          "published": "2026-12-10T18:53:36Z",
-          "summary": "In this work, we evaluate the optimal estimator for the trispectrum using the isotropic basis functions, providing a general framework that may be applied to different theoretical trispectrum models. By exploiting the separability of the radial coefficients and the spherical-harmonic representation of the isotropic bas",
+          "title": "Additive Combinatorics and Quantum Information Theory",
+          "url": "https://arxiv.org/abs/2612.18993v1",
+          "published": "2026-12-11T18:48:05Z",
+          "summary": "In recent years, deep connections have emerged between quantum information theory and additive combinatorics, yielding new algorithms and mathematical insights in both fields. We survey these bidirectional connections, highlighting the interplay of structural theorems and higher-order Fourier analysis with quantum test",
           "authors": [
-            "William Ortolá Leonard",
-            "Zachary Slepian"
+            "Jop Briët",
+            "Davi Castro-Silva",
+            "Arkopal Dutt"
           ],
           "tags": [
-            "astro-ph.CO"
+            "quant-ph",
+            "cs.CC",
+            "math.CO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Deterministic Primality Testing in Nearly Cubic Time under GRH",
-          "url": "https://arxiv.org/abs/2612.17054v1",
-          "published": "2026-12-10T16:32:57Z",
-          "summary": "Under the generalized Riemann hypothesis for Dirichlet $L$-functions (GRH), Miller's primality test determines whether an $L$-bit integer is prime in $\\tilde{O}(L^4)$ deterministic bit operations, a bound that has stood as the best known for decades. In this note, we present a deterministic primality test assuming only",
+          "title": "Physics-Based Modeling and Simulation Framework for Variable-Topology Planetary Aerobot Analyses",
+          "url": "https://arxiv.org/abs/2612.18637v1",
+          "published": "2026-12-11T15:01:52Z",
+          "summary": "This paper presents the models and analyses for dynamic modeling and performance evaluation of future Venus aerobot systems at the Jet Propulsion Laboratory. This effort led to a novel flight mechanics simulation capability for scalable engineering analyses and design that captures full flight-chain dynamics, including",
           "authors": [
-            "Chaoyang Qin",
-            "Xiaoming Sun"
+            "Pierluigi Vergari",
+            "Matteo De Matteis",
+            "Riccardo Apa"
           ],
           "tags": [
-            "cs.CC",
-            "cs.DS",
-            "math.NT"
+            "cs.RO",
+            "astro-ph.EP",
+            "astro-ph.IM"
           ],
           "kind": "paper"
         }
@@ -103,33 +107,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The source of the Riemann xi-function",
-          "url": "https://arxiv.org/abs/2612.17242v1",
-          "published": "2026-12-10T18:22:31Z",
-          "summary": "Lagarias (2006) pointed out that, under the Riemann hypothesis and the assumption that the nontrivial zeros are simple, there exists a system of linear ordinary differential equations whose solution gives the Riemann xi-function and its derivative. In this paper, we use Weil's explicit formula to construct this system",
+          "title": "Study GRH via pNB (S'il vous plaît)",
+          "url": "https://arxiv.org/abs/2612.18792v1",
+          "published": "2026-12-11T16:29:55Z",
+          "summary": "First, we make a probabilistic generalization (pNB) of the Nyman-Beurling criterion for the Riemann hypothesis as flexible as possible, with random dilations and random targets. Second, we extend an original strategy of Balazard (2006) to the pNB framework, and ask whether a random model can make it work unconditionall",
           "authors": [
-            "Masatoshi Suzuki"
+            "Sébastien Darses"
           ],
           "tags": [
             "math.NT",
-            "math.FA"
+            "math.PR"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Deterministic Primality Testing in Nearly Cubic Time under GRH",
-          "url": "https://arxiv.org/abs/2612.17054v1",
-          "published": "2026-12-10T16:32:57Z",
-          "summary": "Under the generalized Riemann hypothesis for Dirichlet $L$-functions (GRH), Miller's primality test determines whether an $L$-bit integer is prime in $\\tilde{O}(L^4)$ deterministic bit operations, a bound that has stood as the best known for decades. In this note, we present a deterministic primality test assuming only",
+          "title": "Gleaner: A Searchable Catalogue of What a Large AI-Written Proof Leaves Behind",
+          "url": "https://arxiv.org/abs/2612.18066v1",
+          "published": "2026-12-11T07:06:28Z",
+          "summary": "Artificial intelligence (AI) systems can now produce mathematical proofs millions of lines long, consuming substantial computational resources and energy. When the knowledge generated along the way remains inaccessible, future research risks wasting energy by repeating work that has already been done. The proof of the",
           "authors": [
-            "Chaoyang Qin",
-            "Xiaoming Sun"
+            "Keyao Shen",
+            "Junzhe Shi",
+            "Yuan Gan"
           ],
           "tags": [
-            "cs.CC",
-            "cs.DS",
-            "math.NT"
+            "cs.AI",
+            "cs.DL",
+            "cs.IR",
+            "cs.LO"
           ],
           "kind": "paper"
         },
@@ -198,32 +204,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Non-unique interpretations of turbulence measurements using dynamics-guided diffusion",
-          "url": "https://arxiv.org/abs/2612.17101v1",
-          "published": "2026-12-10T17:00:18Z",
-          "summary": "Data assimilation (DA) seeks to interpret sparse observations of a turbulent flow to estimate all the spatio-temporal scales of motion. However, not all flow structures are observable from limited measurements, so this inverse problem can be ill-posed and may admit non-unique solutions. To identify these unobservable f",
+          "title": "Global well-posedness of classical solutions to the vacuum free boundary problem of the 3D degenerate compressible Navier-Stokes equations",
+          "url": "https://arxiv.org/abs/2612.18132v1",
+          "published": "2026-12-11T08:13:53Z",
+          "summary": "In this paper, we establish the global-in-time well-posedness of classical solutions to the vacuum free boundary problem for the three-dimensional barotropic compressible Navier-Stokes equations with density-dependent viscosities proportional to $ρ^δ$ ($δ>1$). The initial density $ρ_0$ is sufficiently small, and the in",
           "authors": [
-            "Andrew Cleary",
-            "Tamer A. Zaki"
+            "Jiawen Zhang",
+            "Liang Zhao",
+            "Shengguo Zhu"
           ],
           "tags": [
-            "physics.flu-dyn",
-            "cs.LG"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Rigidity Results for Leray's Self-Similar Solutions of the Navier-Stokes Equations in Morrey Spaces",
-          "url": "https://arxiv.org/abs/2612.16858v1",
-          "published": "2026-12-10T14:47:21Z",
-          "summary": "We establish Liouville theorems for backward self-similar profiles of the three-dimensional Navier--Stokes equations in homogeneous Morrey spaces. For outer exponents \\(1<q\\le3/2\\), a weak profile in \\(\\Morrey^{q,\\ell}(\\R^3)\\) vanishes whenever \\(1<\\ell\\le q\\). Divergence-free localization and interpolation on spheres",
+          "title": "Numerical analysis of laminarization in heated turbulent pipe flow with finite compressibility effects",
+          "url": "https://arxiv.org/abs/2612.18121v1",
+          "published": "2026-12-11T08:06:43Z",
+          "summary": "We study the heat-induced laminarization of spatially evolving gaseous turbulent pipe flow at a moderate subsonic bulk Mach number ($M_b$) using direct numerical simulation (DNS). First, we use DNS and the standard $k-ω$ SST Reynolds-averaged Navier--Stokes (RANS) model to simulate two pipe flows with constant wall hea",
           "authors": [
-            "Zhibing Zhang",
-            "Chunyi Zhao"
+            "Vedant Kumar",
+            "Kazuki Maeda"
           ],
           "tags": [
-            "math.AP"
+            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
