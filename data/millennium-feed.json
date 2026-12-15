@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-14T14:18:55Z",
+  "generated_at": "2026-12-15T14:00:15Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1459
+      "count": 1466
     },
     "clay": {
       "ok": true,
@@ -60,37 +60,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Additive Combinatorics and Quantum Information Theory",
-          "url": "https://arxiv.org/abs/2612.18993v1",
-          "published": "2026-12-11T18:48:05Z",
-          "summary": "In recent years, deep connections have emerged between quantum information theory and additive combinatorics, yielding new algorithms and mathematical insights in both fields. We survey these bidirectional connections, highlighting the interplay of structural theorems and higher-order Fourier analysis with quantum test",
+          "title": "Explicit Lower Bounds on Multiplicative Complexity",
+          "url": "https://arxiv.org/abs/2612.22834v1",
+          "published": "2026-12-14T18:11:33Z",
+          "summary": "The multiplicative complexity $C_\\wedge(f)$ of a Boolean function $f \\colon \\mathbb{F}_2^n \\to \\mathbb{F}_2$ is the minimum number of binary AND gates in a circuit over $\\{\\wedge,\\oplus\\}$ with negations on wires computing $f$ (equivalently, the minimum number of nonlinear gates in a circuit over the full binary basis)",
           "authors": [
-            "Jop Briët",
-            "Davi Castro-Silva",
-            "Arkopal Dutt"
+            "Grigorii Braulov",
+            "Nikolai Chukhin",
+            "Alexander S. Kulikov"
           ],
           "tags": [
-            "quant-ph",
-            "cs.CC",
-            "math.CO"
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Physics-Based Modeling and Simulation Framework for Variable-Topology Planetary Aerobot Analyses",
-          "url": "https://arxiv.org/abs/2612.18637v1",
-          "published": "2026-12-11T15:01:52Z",
-          "summary": "This paper presents the models and analyses for dynamic modeling and performance evaluation of future Venus aerobot systems at the Jet Propulsion Laboratory. This effort led to a novel flight mechanics simulation capability for scalable engineering analyses and design that captures full flight-chain dynamics, including",
+          "title": "The Three-Body Problem is Computationally Hard",
+          "url": "https://arxiv.org/abs/2612.22767v1",
+          "published": "2026-12-14T17:40:07Z",
+          "summary": "The three-body problem dates back to Newton and is among the most fundamental questions in physics: Given the masses, initial positions, and velocities of three bodies, predict their future positions under Newtonian gravity. The two-body problem can be solved efficiently using Kepler's laws, but adding a third body mak",
           "authors": [
-            "Pierluigi Vergari",
-            "Matteo De Matteis",
-            "Riccardo Apa"
+            "Ilan Doron-Arad",
+            "Elchanan Mossel"
           ],
           "tags": [
-            "cs.RO",
-            "astro-ph.EP",
-            "astro-ph.IM"
+            "cs.CC",
+            "math-ph",
+            "physics.class-ph"
           ],
           "kind": "paper"
         }
@@ -107,35 +104,31 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Study GRH via pNB (S'il vous plaît)",
-          "url": "https://arxiv.org/abs/2612.18792v1",
-          "published": "2026-12-11T16:29:55Z",
-          "summary": "First, we make a probabilistic generalization (pNB) of the Nyman-Beurling criterion for the Riemann hypothesis as flexible as possible, with random dilations and random targets. Second, we extend an original strategy of Balazard (2006) to the pNB framework, and ask whether a random model can make it work unconditionall",
+          "title": "Arithmetic Tensor Geometry and the Cost of Sharing Information",
+          "url": "https://arxiv.org/abs/2612.21913v1",
+          "published": "2026-12-14T10:24:38Z",
+          "summary": "At the corners of a unit equilateral triangle, three people share information over pairwise wires. Sharing one bit among all three takes two bits of wire capacity. For long strings the cost per bit approaches half the perimeter, $3/2$. In OpenAI's arithmetic tensor geometry, local linear maps cannot raise a tensor's pr",
           "authors": [
-            "Sébastien Darses"
+            "Pengbin Feng"
           ],
           "tags": [
-            "math.NT",
-            "math.PR"
+            "stat.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Gleaner: A Searchable Catalogue of What a Large AI-Written Proof Leaves Behind",
-          "url": "https://arxiv.org/abs/2612.18066v1",
-          "published": "2026-12-11T07:06:28Z",
-          "summary": "Artificial intelligence (AI) systems can now produce mathematical proofs millions of lines long, consuming substantial computational resources and energy. When the knowledge generated along the way remains inaccessible, future research risks wasting energy by repeating work that has already been done. The proof of the",
+          "title": "The Riemann Hypothesis (Theorem) Enforces a Sharp Bound on Wormhole Amplitudes",
+          "url": "https://arxiv.org/abs/2612.21475v1",
+          "published": "2026-12-14T04:39:17Z",
+          "summary": "We derive a sharp bound on arithmetic modes of the connected two-torus amplitude in ensembles of two-dimensional conformal field theories. In a three-dimensional bulk description where disconnected fillings factorize, the bound applies to a projection of the wormhole amplitude. We study two compact bosons and tune a pa",
           "authors": [
-            "Keyao Shen",
-            "Junzhe Shi",
-            "Yuan Gan"
+            "Xingyang Yu"
           ],
           "tags": [
-            "cs.AI",
-            "cs.DL",
-            "cs.IR",
-            "cs.LO"
+            "hep-th",
+            "math-ph",
+            "math.NT"
           ],
           "kind": "paper"
         },
@@ -161,6 +154,20 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "The Chiral Ring and the Mass Gap in Four-Dimensional Super Yang-Mills Theory",
+          "url": "https://arxiv.org/abs/2612.20720v1",
+          "published": "2026-12-13T12:52:41Z",
+          "summary": "In four-dimensional $\\mathcal N=1$ super Yang-Mills theory, the chiral ring determines the possible values of the gluino condensate. Can this information about the vacuum exclude excitations of arbitrarily low energy? We show how it can, assuming a continuum theory with specified local operator identities and short-dis",
+          "authors": [
+            "Kai Xu"
+          ],
+          "tags": [
+            "hep-th"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Infrared TQFT and Boundary Phases of Confining $(SU(4)/\\mathbb{Z}_2)_0$ Yang-Mills Theory",
           "url": "https://arxiv.org/abs/2612.01496v1",
           "published": "2026-12-01T10:37:25Z",
@@ -172,22 +179,6 @@
           ],
           "tags": [
             "hep-th"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Glueball bound state and mass gap at weak coupling in SU(2) lattice gauge theory on $\\mathbb R^2 \\times T^2$ with 't Hooft flux",
-          "url": "https://arxiv.org/abs/2612.00849v1",
-          "published": "2026-12-01T03:34:44Z",
-          "summary": "We prove the existence of a glueball as a two-particle bound state at weak coupling in pure SU(2) Wilson lattice gauge theory on $\\mathbb R^2 \\times T^2$ with one unit of magnetic 't Hooft flux, for a fixed number $N$ of sites in each compact direction. The torus size is $L=aN$, where $a$ is the lattice spacing. The fl",
-          "authors": [
-            "Tatsuhiro Misumi"
-          ],
-          "tags": [
-            "hep-lat",
-            "hep-th",
-            "math-ph"
           ],
           "kind": "paper"
         }
@@ -204,32 +195,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Global well-posedness of classical solutions to the vacuum free boundary problem of the 3D degenerate compressible Navier-Stokes equations",
-          "url": "https://arxiv.org/abs/2612.18132v1",
-          "published": "2026-12-11T08:13:53Z",
-          "summary": "In this paper, we establish the global-in-time well-posedness of classical solutions to the vacuum free boundary problem for the three-dimensional barotropic compressible Navier-Stokes equations with density-dependent viscosities proportional to $ρ^δ$ ($δ>1$). The initial density $ρ_0$ is sufficiently small, and the in",
+          "title": "Second-grade fluids with low-regularity data: measure-valued solutions and singular limits towards Navier-Stokes and Euler equations",
+          "url": "https://arxiv.org/abs/2612.22521v1",
+          "published": "2026-12-14T15:39:35Z",
+          "summary": "We establish the existence of measure-valued solutions to the second-grade fluid equations in bounded domains in both two and three spatial dimensions, subject to homogeneous Dirichlet boundary conditions, with initial data in $H^1$ and forcing terms in $L^2$. These solutions satisfy the energy inequality and obey a we",
           "authors": [
-            "Jiawen Zhang",
-            "Liang Zhao",
-            "Shengguo Zhu"
+            "Yassine Tahraoui"
           ],
           "tags": [
-            "math.AP"
+            "math.AP",
+            "math-ph"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Numerical analysis of laminarization in heated turbulent pipe flow with finite compressibility effects",
-          "url": "https://arxiv.org/abs/2612.18121v1",
-          "published": "2026-12-11T08:06:43Z",
-          "summary": "We study the heat-induced laminarization of spatially evolving gaseous turbulent pipe flow at a moderate subsonic bulk Mach number ($M_b$) using direct numerical simulation (DNS). First, we use DNS and the standard $k-ω$ SST Reynolds-averaged Navier--Stokes (RANS) model to simulate two pipe flows with constant wall hea",
+          "title": "Uniqueness and regularity of global renormalized weak solutions to the three-dimensional compressible Navier--Stokes equations for Hoff-type initial data",
+          "url": "https://arxiv.org/abs/2612.21688v1",
+          "published": "2026-12-14T07:48:33Z",
+          "summary": "The Lions--Feireisl theory provides a natural finite-energy framework for global weak solutions to the compressible Navier--Stokes equations, but uniqueness in this class remains a longstanding open problem in general. Previous studies of uniqueness in the finite-energy class have relied mainly on the weak--strong uniq",
           "authors": [
-            "Vedant Kumar",
-            "Kazuki Maeda"
+            "Guangyi Hong",
+            "Hongyun Peng",
+            "Changjiang Zhu"
           ],
           "tags": [
-            "physics.flu-dyn"
+            "math.AP"
           ],
           "kind": "paper"
         },
@@ -348,6 +339,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "The generalized Yau geometric conjecture in higher dimensions",
+          "url": "https://arxiv.org/abs/2612.21717v1",
+          "published": "2026-12-14T08:08:35Z",
+          "summary": "Let $X$ be an isolated hypersurface singularity of multiplicity $d$ in $\\mathbb C^n$, $n\\ge4$, with Milnor number $μ$ and geometric genus $p_g$. We prove $μ-(d-1)^n\\ge n!\\bigl(p_g-\\binom dn\\bigr)$, with equality if and only if the projectivized tangent cone is smooth as a scheme. We give a lower bound for the differenc",
+          "authors": [
+            "Zhiwen Liu",
+            "Stephen S. -T. Yau",
+            "Mingyi Zhang"
+          ],
+          "tags": [
+            "math.AG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "The Yau Geometric Conjecture for Isolated Hypersurface Singularities",
           "url": "https://arxiv.org/abs/2610.24636v2",
           "published": "2026-10-17T11:26:11Z",
@@ -359,22 +366,6 @@
           ],
           "tags": [
             "math.AG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "A Lean Formalization of the Hamilton--Perelman Proof of Thurston's Geometrization Conjecture",
-          "url": "https://arxiv.org/abs/2610.13897v1",
-          "published": "2026-10-09T17:43:01Z",
-          "summary": "We formalize the Hamilton--Perelman Ricci-flow proof of Thurston's geometrization conjecture. The public Lean declaration is reproduced in this paper. Its geometric interpretation follows, and verification is recorded in 4.",
-          "authors": [
-            "Yuan Liao",
-            "Ziyang Qin",
-            "Jui-Hui Chung"
-          ],
-          "tags": [
-            "math.DG"
           ],
           "kind": "paper"
         }
