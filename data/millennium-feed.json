@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-15T14:00:15Z",
+  "generated_at": "2026-12-16T08:38:55Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1466
+      "count": 1470
     },
     "clay": {
       "ok": true,
@@ -60,34 +60,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Explicit Lower Bounds on Multiplicative Complexity",
-          "url": "https://arxiv.org/abs/2612.22834v1",
-          "published": "2026-12-14T18:11:33Z",
-          "summary": "The multiplicative complexity $C_\\wedge(f)$ of a Boolean function $f \\colon \\mathbb{F}_2^n \\to \\mathbb{F}_2$ is the minimum number of binary AND gates in a circuit over $\\{\\wedge,\\oplus\\}$ with negations on wires computing $f$ (equivalently, the minimum number of nonlinear gates in a circuit over the full binary basis)",
+          "title": "Number of Distinct Trees Displayed by a Tree-Child Network",
+          "url": "https://arxiv.org/abs/2612.25105v1",
+          "published": "2026-12-15T18:48:08Z",
+          "summary": "Let $N$ be a tree-child network and let $S$ be a minimal tree-child sequence that reduces $N$. We show that the tree-child networks on the same leaf set displayed by $N$ are exactly the networks constructed from the subsequences of $S$ that keep every first coordinate. The displayed trees are those obtained by keeping",
           "authors": [
-            "Grigorii Braulov",
-            "Nikolai Chukhin",
-            "Alexander S. Kulikov"
+            "Yukihiro Murakami"
           ],
           "tags": [
-            "cs.CC"
+            "math.CO",
+            "cs.CC",
+            "q-bio.PE"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The Three-Body Problem is Computationally Hard",
-          "url": "https://arxiv.org/abs/2612.22767v1",
-          "published": "2026-12-14T17:40:07Z",
-          "summary": "The three-body problem dates back to Newton and is among the most fundamental questions in physics: Given the masses, initial positions, and velocities of three bodies, predict their future positions under Newtonian gravity. The two-body problem can be solved efficiently using Kepler's laws, but adding a third body mak",
+          "title": "A Calculus of $(k-1)$-ary Relations for $k$-Variable First-Order Queries over Relations of Unbounded Arity: Query Evaluation via $(k-1)$-wise Matrix Products with Conditions",
+          "url": "https://arxiv.org/abs/2612.24969v1",
+          "published": "2026-12-15T17:45:55Z",
+          "summary": "Over binary relations, three-variable first-order ($\\mathsf{FO}^{3}$) queries with at most two free variables can be translated into equivalent terms of Tarski's calculus of relations ($\\mathrm{CoR}$), which yields a fast evaluation algorithm via Boolean matrix multiplication. In this paper, we lift the results to $\\ma",
           "authors": [
-            "Ilan Doron-Arad",
-            "Elchanan Mossel"
+            "Yoshiki Nakamura",
+            "Yuya Uezato"
           ],
           "tags": [
+            "cs.DB",
             "cs.CC",
-            "math-ph",
-            "physics.class-ph"
+            "cs.LO"
           ],
           "kind": "paper"
         }
@@ -104,30 +104,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Arithmetic Tensor Geometry and the Cost of Sharing Information",
-          "url": "https://arxiv.org/abs/2612.21913v1",
-          "published": "2026-12-14T10:24:38Z",
-          "summary": "At the corners of a unit equilateral triangle, three people share information over pairwise wires. Sharing one bit among all three takes two bits of wire capacity. For long strings the cost per bit approaches half the perimeter, $3/2$. In OpenAI's arithmetic tensor geometry, local linear maps cannot raise a tensor's pr",
+          "title": "Proving the Prime Number Theorem via the Euler Beta Function",
+          "url": "https://arxiv.org/abs/2612.25020v1",
+          "published": "2026-12-15T18:12:59Z",
+          "summary": "We prove the following identity: \\[ \\lfloor x\\rfloor = 1+\\sum_{m=1}^{\\infty}\\sum_{N=1}^{\\infty} B(m,ω(N)+1)\\, π\\!\\left(\\left(\\frac{x}{N}\\right)^{1/m}\\right), \\qquad x\\ge 1, \\] where $B$ is the Euler Beta function, $ω(N)$ is the number of distinct prime factors of $N$(with the convention $ω(1)=0$), and $π$ is the prime",
           "authors": [
-            "Pengbin Feng"
+            "Erbin Yan",
+            "Xuexing Lu",
+            "Jiayun Wang"
           ],
           "tags": [
-            "stat.AP"
+            "math.NT",
+            "math.CO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The Riemann Hypothesis (Theorem) Enforces a Sharp Bound on Wormhole Amplitudes",
-          "url": "https://arxiv.org/abs/2612.21475v1",
-          "published": "2026-12-14T04:39:17Z",
-          "summary": "We derive a sharp bound on arithmetic modes of the connected two-torus amplitude in ensembles of two-dimensional conformal field theories. In a three-dimensional bulk description where disconnected fillings factorize, the bound applies to a projection of the wormhole amplitude. We study two compact bosons and tune a pa",
+          "title": "Arithmetic means and Dedekind zeta functions, I",
+          "url": "https://arxiv.org/abs/2612.24952v1",
+          "published": "2026-12-15T17:35:46Z",
+          "summary": "The Generalized Local--Global Averaging Conjecture compares the mean of a product of divisor sums over the first $X$ integers with its Haar mean over the profinite integers. We prove that the conjectured error $O_\\varepsilon(X^{-1/2+\\varepsilon})$ in the open right half-plane transfers to every Taylor coefficient at ze",
           "authors": [
-            "Xingyang Yu"
+            "Kaiqiang Zhang",
+            "Yuanguo Zeng",
+            "Yuyu Wang"
           ],
           "tags": [
-            "hep-th",
-            "math-ph",
             "math.NT"
           ],
           "kind": "paper"
@@ -195,32 +198,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Second-grade fluids with low-regularity data: measure-valued solutions and singular limits towards Navier-Stokes and Euler equations",
-          "url": "https://arxiv.org/abs/2612.22521v1",
-          "published": "2026-12-14T15:39:35Z",
-          "summary": "We establish the existence of measure-valued solutions to the second-grade fluid equations in bounded domains in both two and three spatial dimensions, subject to homogeneous Dirichlet boundary conditions, with initial data in $H^1$ and forcing terms in $L^2$. These solutions satisfy the energy inequality and obey a we",
+          "title": "Investigation of Nonlinear Eddy-Viscosity Models in Transonic Aerodynamics",
+          "url": "https://arxiv.org/abs/2612.24923v1",
+          "published": "2026-12-15T17:20:47Z",
+          "summary": "This study is part of an ongoing validation process of nonlinear eddy-viscosity models in the simulation of aerodynamic flows relevant to the aeronautical industry. The development of this research is driven by the need for a cost-effective approach to improving flow prediction accuracy for industrial aeronautical appl",
           "authors": [
-            "Yassine Tahraoui"
+            "Thamires das Chagas Silva",
+            "Murilo Luiz de Bitencourt",
+            "João Luiz F. Azevedo"
           ],
           "tags": [
-            "math.AP",
-            "math-ph"
+            "physics.flu-dyn",
+            "physics.comp-ph"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Uniqueness and regularity of global renormalized weak solutions to the three-dimensional compressible Navier--Stokes equations for Hoff-type initial data",
-          "url": "https://arxiv.org/abs/2612.21688v1",
-          "published": "2026-12-14T07:48:33Z",
-          "summary": "The Lions--Feireisl theory provides a natural finite-energy framework for global weak solutions to the compressible Navier--Stokes equations, but uniqueness in this class remains a longstanding open problem in general. Previous studies of uniqueness in the finite-energy class have relied mainly on the weak--strong uniq",
+          "title": "Evaluation of Explicit Algebraic Reynolds Stress Models for Turbulent Flow Simulations",
+          "url": "https://arxiv.org/abs/2612.24890v1",
+          "published": "2026-12-15T17:04:49Z",
+          "summary": "Two explicit algebraic Reynolds stress models (EARSMs) are evaluated in the present work to simulate turbulent flows around aeronautical configurations. The paper solves the 3-D Reynolds-averaged Navier-Stokes (RANS) equations, coupled with appropriate turbulence closure models. Equations are discretized using a cell-c",
           "authors": [
-            "Guangyi Hong",
-            "Hongyun Peng",
-            "Changjiang Zhu"
+            "Thamires das Chagas Silva",
+            "João Luiz F. Azevedo"
           ],
           "tags": [
-            "math.AP"
+            "physics.flu-dyn",
+            "physics.comp-ph"
           ],
           "kind": "paper"
         },
@@ -272,13 +277,13 @@
         },
         {
           "source": "arxiv",
-          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type: the remaining cases",
-          "url": "https://arxiv.org/abs/2612.01140v2",
-          "published": "2026-12-01T07:01:48Z",
-          "summary": "Recently, Floccari and Fu proved the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type whose dimension is divisible by four. For the remaining dimensions $2n$ with $n\\geq 3$ being odd, building on Floccari's geometric constructions, we compute intersection numbers via equivariant localization and t",
+          "title": "The integral Lawson cycle map for one-cycles on rational connected varieties",
+          "url": "https://arxiv.org/abs/2612.14622v2",
+          "published": "2026-12-09T09:16:31Z",
+          "summary": "For smooth projective complex varieties separably rationally connected in codimension one, the Lawson cycle map for one-cycles is known to be an isomorphism over \\(\\mathbb{Q}\\). We prove that it is an isomorphism over \\(\\mathbb{Z}\\) in every degree \\(k\\geq2\\).We lift Lawson classes to families of holomorphic maps from",
           "authors": [
-            "Xueqing Wen",
-            "Yaoxiong Wen"
+            "Wenchuan Hu",
+            "Peihan Wu"
           ],
           "tags": [
             "math.AG"
@@ -355,17 +360,19 @@
         },
         {
           "source": "arxiv",
-          "title": "The Yau Geometric Conjecture for Isolated Hypersurface Singularities",
-          "url": "https://arxiv.org/abs/2610.24636v2",
-          "published": "2026-10-17T11:26:11Z",
-          "summary": "This paper presents a proof of the long-standing Yau Geometric Conjecture.",
+          "title": "Absolutely Exotic Stein Domains and the Smooth Four-Dimensional Poincaré Conjecture",
+          "url": "https://arxiv.org/abs/2612.24357v1",
+          "published": "2026-12-13T17:48:04Z",
+          "summary": "Every smooth homotopy four-sphere can be obtained by cutting $S^4$ along an integral homology three-sphere and regluing by a free involution. We choose the two pieces to be $P$ and $-Q$, where $P$ and $Q$ are homeomorphic contractible Stein domains which are nondiffeomorphic in either orientation. More generally, given",
           "authors": [
-            "Siyuan Fu",
-            "Stephen S. -T. Yau",
-            "Huaiqing Zuo"
+            "Selman Akbulut",
+            "Anar Akhmedov",
+            "Eylem Zeliha Yildiz"
           ],
           "tags": [
-            "math.AG"
+            "math.GT",
+            "math.DG",
+            "math.SG"
           ],
           "kind": "paper"
         }
