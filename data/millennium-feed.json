@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-16T21:08:48Z",
+  "generated_at": "2026-12-17T05:59:10Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,34 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Number of Distinct Trees Displayed by a Tree-Child Network",
-          "url": "https://arxiv.org/abs/2612.25105v1",
-          "published": "2026-12-15T18:48:08Z",
-          "summary": "Let $N$ be a tree-child network and let $S$ be a minimal tree-child sequence that reduces $N$. We show that the tree-child networks on the same leaf set displayed by $N$ are exactly the networks constructed from the subsequences of $S$ that keep every first coordinate. The displayed trees are those obtained by keeping",
+          "title": "Depth-Size Tradeoffs for the Walsh-Hadamard Transform",
+          "url": "https://arxiv.org/abs/2612.27217v1",
+          "published": "2026-12-16T18:58:41Z",
+          "summary": "The Walsh-Hadamard transform of order $N=2^n$ is a Kronecker power, and the classical algorithm computes it with $d$ layers of $N^{1+1/d}$ wires each when $d$ divides $n$. We show that linear circuits of depth $d$ need far fewer wires: $d^{O(1)}N^{1+O(1/d^2)}$ suffice, with integer coefficients. Together with the recen",
           "authors": [
-            "Yukihiro Murakami"
+            "Lixi Ye"
           ],
           "tags": [
-            "math.CO",
-            "cs.CC",
-            "q-bio.PE"
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "A Calculus of $(k-1)$-ary Relations for $k$-Variable First-Order Queries over Relations of Unbounded Arity: Query Evaluation via $(k-1)$-wise Matrix Products with Conditions",
-          "url": "https://arxiv.org/abs/2612.24969v1",
-          "published": "2026-12-15T17:45:55Z",
-          "summary": "Over binary relations, three-variable first-order ($\\mathsf{FO}^{3}$) queries with at most two free variables can be translated into equivalent terms of Tarski's calculus of relations ($\\mathrm{CoR}$), which yields a fast evaluation algorithm via Boolean matrix multiplication. In this paper, we lift the results to $\\ma",
+          "title": "Disproving the PPT$^k$ Conjecture for Every $k$: No Fixed Power Breaks Entanglement for All PPT Channels",
+          "url": "https://arxiv.org/abs/2612.27195v1",
+          "published": "2026-12-16T18:52:48Z",
+          "summary": "One iteration of a positive partial transpose (PPT) channel destroys all distillable entanglement. According to the PPT$^k$ conjecture, $k$ iterations destroy all entanglement. The conjecture was posed by Christandl for $k=2$ as the PPT-squared conjecture, and it was recently disproven in that case. We show that the co",
           "authors": [
-            "Yoshiki Nakamura",
-            "Yuya Uezato"
+            "Tomás Correia",
+            "Islam Faisal"
           ],
           "tags": [
-            "cs.DB",
+            "quant-ph",
+            "cond-mat.other",
             "cs.CC",
-            "cs.LO"
+            "cs.IT"
           ],
           "kind": "paper"
         }
@@ -104,31 +103,26 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Proving the Prime Number Theorem via the Euler Beta Function",
-          "url": "https://arxiv.org/abs/2612.25020v1",
-          "published": "2026-12-15T18:12:59Z",
-          "summary": "We prove the following identity: \\[ \\lfloor x\\rfloor = 1+\\sum_{m=1}^{\\infty}\\sum_{N=1}^{\\infty} B(m,ω(N)+1)\\, π\\!\\left(\\left(\\frac{x}{N}\\right)^{1/m}\\right), \\qquad x\\ge 1, \\] where $B$ is the Euler Beta function, $ω(N)$ is the number of distinct prime factors of $N$(with the convention $ω(1)=0$), and $π$ is the prime",
+          "title": "Extreme values of the Riemann zeta function near zeros",
+          "url": "https://arxiv.org/abs/2612.26363v1",
+          "published": "2026-12-16T11:03:43Z",
+          "summary": "Under the Generalised Riemann hypothesis, we show that the Riemann zeta function can attain extreme values very close to its zeros. The proof is self-contained except for classical results, and in particular we make use of the Landau--Gonek formula and an analogous twisted version of this formula. A special case of thi",
           "authors": [
-            "Erbin Yan",
-            "Xuexing Lu",
-            "Jiayun Wang"
+            "Seth Hardy"
           ],
           "tags": [
-            "math.NT",
-            "math.CO"
+            "math.NT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Arithmetic means and Dedekind zeta functions, I",
-          "url": "https://arxiv.org/abs/2612.24952v1",
-          "published": "2026-12-15T17:35:46Z",
-          "summary": "The Generalized Local--Global Averaging Conjecture compares the mean of a product of divisor sums over the first $X$ integers with its Haar mean over the profinite integers. We prove that the conjectured error $O_\\varepsilon(X^{-1/2+\\varepsilon})$ in the open right half-plane transfers to every Taylor coefficient at ze",
+          "title": "Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary",
+          "url": "https://arxiv.org/abs/2612.25953v1",
+          "published": "2026-12-16T05:57:29Z",
+          "summary": "Let $Θ$ denote the supremum of the real parts of the nontrivial zeros of the Riemann zeta function. We construct a signed contour expression for a Gaussian-smoothed Farey arithmetic sum and obtain an unconditional reconstruction error of order $(\\log X)^{-K-1/2}$ for any fixed $K\\ge1$. A holomorphic quadrature theorem",
           "authors": [
-            "Kaiqiang Zhang",
-            "Yuanguo Zeng",
-            "Yuyu Wang"
+            "Josiah Park"
           ],
           "tags": [
             "math.NT"
@@ -198,34 +192,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Investigation of Nonlinear Eddy-Viscosity Models in Transonic Aerodynamics",
-          "url": "https://arxiv.org/abs/2612.24923v1",
-          "published": "2026-12-15T17:20:47Z",
-          "summary": "This study is part of an ongoing validation process of nonlinear eddy-viscosity models in the simulation of aerodynamic flows relevant to the aeronautical industry. The development of this research is driven by the need for a cost-effective approach to improving flow prediction accuracy for industrial aeronautical appl",
+          "title": "One Rule for Every Scale: Recovering Fine Detail with Self-Similarity",
+          "url": "https://arxiv.org/abs/2612.26730v1",
+          "published": "2026-12-16T15:02:04Z",
+          "summary": "Neural networks used for modeling natural signals often correctly learn coarse spatial scales but struggle to resolve fine scales, leading to blur, missing detail, or rollout drift. This attenuation of fine detail has been observed independently across many domains, from image reconstruction to neural PDE solvers. We o",
           "authors": [
-            "Thamires das Chagas Silva",
-            "Murilo Luiz de Bitencourt",
-            "João Luiz F. Azevedo"
+            "Miguel Liu-Schiaffini",
+            "Nikola Kovachki",
+            "Stefano Ermon"
           ],
           "tags": [
-            "physics.flu-dyn",
-            "physics.comp-ph"
+            "cs.LG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Evaluation of Explicit Algebraic Reynolds Stress Models for Turbulent Flow Simulations",
-          "url": "https://arxiv.org/abs/2612.24890v1",
-          "published": "2026-12-15T17:04:49Z",
-          "summary": "Two explicit algebraic Reynolds stress models (EARSMs) are evaluated in the present work to simulate turbulent flows around aeronautical configurations. The paper solves the 3-D Reynolds-averaged Navier-Stokes (RANS) equations, coupled with appropriate turbulence closure models. Equations are discretized using a cell-c",
+          "title": "Efficient Quantum Time Evolution of Burgers' and Navier-Stokes Equations via Tensor Networks",
+          "url": "https://arxiv.org/abs/2612.26683v1",
+          "published": "2026-12-16T14:41:04Z",
+          "summary": "Simulating the nonlinear, non-unitary convection of fluid flow on quantum hardware is fundamentally hindered by exponential state preparation costs and the incompatibility of convective advection with unitary quantum mechanics. We propose an end-to-end quantum algorithmic framework for the incompressible Navier-Stokes",
           "authors": [
-            "Thamires das Chagas Silva",
-            "João Luiz F. Azevedo"
+            "Moshe Inger",
+            "Steven Frankel"
           ],
           "tags": [
-            "physics.flu-dyn",
-            "physics.comp-ph"
+            "quant-ph",
+            "physics.comp-ph",
+            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
