@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-17T22:10:56Z",
+  "generated_at": "2026-12-18T05:29:59Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,31 +60,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Depth-Size Tradeoffs for the Walsh-Hadamard Transform",
-          "url": "https://arxiv.org/abs/2612.27217v1",
-          "published": "2026-12-16T18:58:41Z",
-          "summary": "The Walsh-Hadamard transform of order $N=2^n$ is a Kronecker power, and the classical algorithm computes it with $d$ layers of $N^{1+1/d}$ wires each when $d$ divides $n$. We show that linear circuits of depth $d$ need far fewer wires: $d^{O(1)}N^{1+O(1/d^2)}$ suffice, with integer coefficients. Together with the recen",
+          "title": "Programmable Polynomial Graphs: NP-Completeness of Andreev's Problem and VNP-Completeness of the Full-Length Nisan-Wigderson Family",
+          "url": "https://arxiv.org/abs/2612.29353v1",
+          "published": "2026-12-17T18:39:33Z",
+          "summary": "Given lists $S_x\\subseteq\\mathbb F_q$ for $x\\in\\mathbb F_q$, Andreev's problem asks whether a polynomial $f$ of bounded degree satisfies $f(x)\\in S_x$ for all $x$. We resolve Johnson's 1986 question by proving NP-completeness under deterministic many-one reductions at the strict degree bound $°f<\\frac{1}{2}\\sqrt{q/\\log",
           "authors": [
-            "Lixi Ye"
+            "Alexey Dolotov",
+            "Dmitrii Gorev"
           ],
           "tags": [
-            "cs.CC"
+            "cs.CC",
+            "cs.IT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Disproving the PPT$^k$ Conjecture for Every $k$: No Fixed Power Breaks Entanglement for All PPT Channels",
-          "url": "https://arxiv.org/abs/2612.27195v1",
-          "published": "2026-12-16T18:52:48Z",
-          "summary": "One iteration of a positive partial transpose (PPT) channel destroys all distillable entanglement. According to the PPT$^k$ conjecture, $k$ iterations destroy all entanglement. The conjecture was posed by Christandl for $k=2$ as the PPT-squared conjecture, and it was recently disproven in that case. We show that the co",
+          "title": "Fault-Tolerant Quantum Computation with a Constant Fraction of Adversarial Errors",
+          "url": "https://arxiv.org/abs/2612.29299v1",
+          "published": "2026-12-17T18:12:57Z",
+          "summary": "How much noise can a quantum computer withstand when the noise is chosen by an adversary? We prove that universal quantum computation can tolerate adversarial faults on a constant fraction of all physical qubits at every time step, with constant space overhead. The adversary may choose its targets adaptively, act coher",
           "authors": [
-            "Tomás Correia",
-            "Islam Faisal"
+            "William Gay",
+            "Fernando Granha Jeronimo"
           ],
           "tags": [
             "quant-ph",
-            "cond-mat.other",
             "cs.CC",
             "cs.IT"
           ],
@@ -103,26 +104,29 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Extreme values of the Riemann zeta function near zeros",
-          "url": "https://arxiv.org/abs/2612.26363v1",
-          "published": "2026-12-16T11:03:43Z",
-          "summary": "Under the Generalised Riemann hypothesis, we show that the Riemann zeta function can attain extreme values very close to its zeros. The proof is self-contained except for classical results, and in particular we make use of the Landau--Gonek formula and an analogous twisted version of this formula. A special case of thi",
+          "title": "Twisted Correlations of Zeta Zeros",
+          "url": "https://arxiv.org/abs/2612.29060v1",
+          "published": "2026-12-17T16:20:43Z",
+          "summary": "We consider the $n$-level correlations of the zeros of the Riemann zeta function twisted by $q^{\\frac{i}{n} (γ_1+\\dots+γ_n)}$, for a real twist $q > 0$. Given a test function with restricted Fourier support, we show that the asymptotic behavior of these twisted correlations depends on the arithmetic of $q$. For $q=\\fra",
           "authors": [
-            "Seth Hardy"
+            "Alessandro Fazzari",
+            "Maxim Gerspach"
           ],
           "tags": [
-            "math.NT"
+            "math.NT",
+            "math.PR"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Farey discrepancy, Gaussian smoothing, and sparse sampling of the zeta-zero boundary",
-          "url": "https://arxiv.org/abs/2612.25953v1",
-          "published": "2026-12-16T05:57:29Z",
-          "summary": "Let $Θ$ denote the supremum of the real parts of the nontrivial zeros of the Riemann zeta function. We construct a signed contour expression for a Gaussian-smoothed Farey arithmetic sum and obtain an unconditional reconstruction error of order $(\\log X)^{-K-1/2}$ for any fixed $K\\ge1$. A holomorphic quadrature theorem",
+          "title": "The upper tail of maximal character sums of fixed odd order",
+          "url": "https://arxiv.org/abs/2612.28150v1",
+          "published": "2026-12-17T08:18:45Z",
+          "summary": "For a fixed odd integer $g\\ge3$, let $V_j(Q)$ be the $j$th largest value of \\[ \\frac1{\\sqrt q}\\max_{1\\le t\\le q} \\left|\\sum_{n\\le t}χ(n)\\right| \\] over primitive characters of exact order $g$ and conductor $Q<q\\le2Q$. Write $\\log_k$ for the $k$th iterated logarithm. For $J=\\lfloor Q^{1-1/\\log_2 Q}\\rfloor$, we express $",
           "authors": [
-            "Josiah Park"
+            "Zikang Dong",
+            "Ruihua Wang"
           ],
           "tags": [
             "math.NT"
@@ -151,28 +155,28 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The Chiral Ring and the Mass Gap in Four-Dimensional Super Yang-Mills Theory",
-          "url": "https://arxiv.org/abs/2612.20720v1",
-          "published": "2026-12-13T12:52:41Z",
-          "summary": "In four-dimensional $\\mathcal N=1$ super Yang-Mills theory, the chiral ring determines the possible values of the gluino condensate. Can this information about the vacuum exclude excitations of arbitrarily low energy? We show how it can, assuming a continuum theory with specified local operator identities and short-dis",
+          "title": "The Yang-Mills Mass Gap and Violation of Non-Abelian Bianchi Identity",
+          "url": "https://arxiv.org/abs/2612.28122v1",
+          "published": "2026-12-17T07:53:08Z",
+          "summary": "When the Yang Mills (YM) gauge field contains a line-like singularity of the Dirac type, non-Abelian Bianchi identity is broken and the violation (VNABI) $J_μ(x)$ is found to be equal to Abelian monopole currents $k_μ(x)$ satisfying Abelian conservation conditions. There arise magnetic $(U(1)_m)^3$ kinematical symmetri",
           "authors": [
-            "Kai Xu"
+            "Tsuneo Suzuki"
           ],
           "tags": [
+            "hep-lat",
+            "hep-ph",
             "hep-th"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Infrared TQFT and Boundary Phases of Confining $(SU(4)/\\mathbb{Z}_2)_0$ Yang-Mills Theory",
-          "url": "https://arxiv.org/abs/2612.01496v1",
-          "published": "2026-12-01T10:37:25Z",
-          "summary": "Pure $SU(4)$ Yang-Mills theory with the $\\mathbb{Z}_2$ subgroup of its center gauged has two $\\mathbb{Z}_2$ one-form symmetries $\\mathbb{Z}_2^e\\times\\mathbb{Z}_2^m$. The theory is known to exhibit a mixed 't Hooft anomaly of Bockstein type. Assuming confinement with a mass gap, the anomaly forbids a trivially gapped va",
+          "title": "The Chiral Ring and the Mass Gap in Four-Dimensional Super Yang-Mills Theory",
+          "url": "https://arxiv.org/abs/2612.20720v2",
+          "published": "2026-12-13T12:52:41Z",
+          "summary": "In four-dimensional $\\mathcal N=1$ super Yang-Mills theory, the chiral ring determines the possible values of the gluino condensate. Can this information about the vacuum exclude excitations of arbitrarily low energy? We show how it can, assuming a continuum theory with specified local operator identities and short-dis",
           "authors": [
-            "Jin Chen",
-            "Zhihao Duan",
-            "Qiang Jia"
+            "Kai Xu"
           ],
           "tags": [
             "hep-th"
@@ -192,33 +196,30 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "One Rule for Every Scale: Recovering Fine Detail with Self-Similarity",
-          "url": "https://arxiv.org/abs/2612.26730v1",
-          "published": "2026-12-16T15:02:04Z",
-          "summary": "Neural networks used for modeling natural signals often correctly learn coarse spatial scales but struggle to resolve fine scales, leading to blur, missing detail, or rollout drift. This attenuation of fine detail has been observed independently across many domains, from image reconstruction to neural PDE solvers. We o",
+          "title": "Global Existence and the Long-Wave Limit for Navier--Stokes Films with Order-One Thickness Variations",
+          "url": "https://arxiv.org/abs/2612.28400v1",
+          "published": "2026-12-17T11:04:30Z",
+          "summary": "We prove global existence and justify the thin-film limit for two-dimensional periodic Navier--Stokes films driven solely by surface tension over a no-slip bottom. For sufficiently small aspect ratio $\\varepsilon$, the initial thickness may vary by an amount comparable to its mean. Our assumptions keep the initial kine",
           "authors": [
-            "Miguel Liu-Schiaffini",
-            "Nikola Kovachki",
-            "Stefano Ermon"
+            "Hang Yu"
           ],
           "tags": [
-            "cs.LG"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Efficient Quantum Time Evolution of Burgers' and Navier-Stokes Equations via Tensor Networks",
-          "url": "https://arxiv.org/abs/2612.26683v1",
-          "published": "2026-12-16T14:41:04Z",
-          "summary": "Simulating the nonlinear, non-unitary convection of fluid flow on quantum hardware is fundamentally hindered by exponential state preparation costs and the incompatibility of convective advection with unitary quantum mechanics. We propose an end-to-end quantum algorithmic framework for the incompressible Navier-Stokes",
+          "title": "A heteroclinic connection in Taylor--Green flow from a planar saddle to a stable nonplanar cycle",
+          "url": "https://arxiv.org/abs/2612.28009v1",
+          "published": "2026-12-17T06:24:35Z",
+          "summary": "One proposed description of turbulence is that a trajectory visits a succession of unstable periodic orbits. How much of the subsequent flow can one predict from a single visit? We study one passage in the Navier--Stokes equations on the three-torus with steady planar Taylor--Green forcing at viscosity $1/4$. We give a",
           "authors": [
-            "Moshe Inger",
-            "Steven Frankel"
+            "Bowen Zhao"
           ],
           "tags": [
-            "quant-ph",
-            "physics.comp-ph",
+            "math.AP",
+            "math.DS",
             "physics.flu-dyn"
           ],
           "kind": "paper"
@@ -256,13 +257,12 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4",
-          "url": "https://arxiv.org/abs/2612.14964v1",
-          "published": "2026-12-09T13:26:53Z",
-          "summary": "Our recent work proves the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension divisible by 4. Based on it, we present here a short proof of the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4. This result has alr",
+          "title": "Belyi maps with bounded ramification and universal curves",
+          "url": "https://arxiv.org/abs/2612.27302v1",
+          "published": "2026-12-16T14:46:03Z",
+          "summary": "We prove that every smooth projective connected curve over $\\overline{\\mathbb{Q}}$ admits a Belyi map with ramification indices in $\\{1,2,3,4,6\\}$, answering a question of Bogomolov and Tschinkel. For a curve defined over a number field $K$, we construct a Belyi map over $K$ with index three above $0$ and $1$ and indic",
           "authors": [
-            "Salvatore Floccari",
-            "Lie Fu"
+            "Federico Buonerba"
           ],
           "tags": [
             "math.AG"
@@ -271,13 +271,13 @@
         },
         {
           "source": "arxiv",
-          "title": "The integral Lawson cycle map for one-cycles on rational connected varieties",
-          "url": "https://arxiv.org/abs/2612.14622v2",
-          "published": "2026-12-09T09:16:31Z",
-          "summary": "For smooth projective complex varieties separably rationally connected in codimension one, the Lawson cycle map for one-cycles is known to be an isomorphism over \\(\\mathbb{Q}\\). We prove that it is an isomorphism over \\(\\mathbb{Z}\\) in every degree \\(k\\geq2\\).We lift Lawson classes to families of holomorphic maps from",
+          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4",
+          "url": "https://arxiv.org/abs/2612.14964v1",
+          "published": "2026-12-09T13:26:53Z",
+          "summary": "Our recent work proves the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension divisible by 4. Based on it, we present here a short proof of the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4. This result has alr",
           "authors": [
-            "Wenchuan Hu",
-            "Peihan Wu"
+            "Salvatore Floccari",
+            "Lie Fu"
           ],
           "tags": [
             "math.AG"
