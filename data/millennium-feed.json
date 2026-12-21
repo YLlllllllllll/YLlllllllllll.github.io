@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-20T21:41:46Z",
+  "generated_at": "2026-12-21T05:47:38Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,34 +60,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Programmable Polynomial Graphs: NP-Completeness of Andreev's Problem and VNP-Completeness of the Full-Length Nisan-Wigderson Family",
-          "url": "https://arxiv.org/abs/2612.29353v1",
-          "published": "2026-12-17T18:39:33Z",
-          "summary": "Given lists $S_x\\subseteq\\mathbb F_q$ for $x\\in\\mathbb F_q$, Andreev's problem asks whether a polynomial $f$ of bounded degree satisfies $f(x)\\in S_x$ for all $x$. We resolve Johnson's 1986 question by proving NP-completeness under deterministic many-one reductions at the strict degree bound $°f<\\frac{1}{2}\\sqrt{q/\\log",
+          "title": "Computational complexity of sample-based quantum diagonalization",
+          "url": "https://arxiv.org/abs/2612.31330v1",
+          "published": "2026-12-18T18:48:15Z",
+          "summary": "Sample-based quantum diagonalization (SQD) methods estimate ground-state energies by classically diagonalizing a Hamiltonian in a subspace spanned by configurations sampled from a quantum computer. One such algorithm, sample-based Krylov quantum diagonalization (SKQD), admits a convergence guarantee under conditions si",
           "authors": [
-            "Alexey Dolotov",
-            "Dmitrii Gorev"
+            "Joel Rajakumar",
+            "Su-un Lee",
+            "Riccardo Molteni"
           ],
           "tags": [
-            "cs.CC",
-            "cs.IT"
+            "quant-ph",
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Fault-Tolerant Quantum Computation with a Constant Fraction of Adversarial Errors",
-          "url": "https://arxiv.org/abs/2612.29299v1",
-          "published": "2026-12-17T18:12:57Z",
-          "summary": "How much noise can a quantum computer withstand when the noise is chosen by an adversary? We prove that universal quantum computation can tolerate adversarial faults on a constant fraction of all physical qubits at every time step, with constant space overhead. The adversary may choose its targets adaptively, act coher",
+          "title": "Postselection in Thermal Correlations: The Sign of Spin Influence in the Ising Model at Fixed Temperature",
+          "url": "https://arxiv.org/abs/2612.31234v1",
+          "published": "2026-12-18T17:58:48Z",
+          "summary": "We study the complexity of determining the sign of spin influence in the zero-field Ising model (equivalently, whether two specified spins are more likely to agree or to disagree). We establish completeness results for postselected classical computation and a computational phase transition coinciding with the tree uniq",
           "authors": [
-            "William Gay",
-            "Fernando Granha Jeronimo"
+            "Ryu Hayakawa"
           ],
           "tags": [
             "quant-ph",
-            "cs.CC",
-            "cs.IT"
+            "cond-mat.stat-mech",
+            "cs.CC"
           ],
           "kind": "paper"
         }
@@ -104,32 +104,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Twisted Correlations of Zeta Zeros",
-          "url": "https://arxiv.org/abs/2612.29060v1",
-          "published": "2026-12-17T16:20:43Z",
-          "summary": "We consider the $n$-level correlations of the zeros of the Riemann zeta function twisted by $q^{\\frac{i}{n} (γ_1+\\dots+γ_n)}$, for a real twist $q > 0$. Given a test function with restricted Fourier support, we show that the asymptotic behavior of these twisted correlations depends on the arithmetic of $q$. For $q=\\fra",
+          "title": "Zeta annihilation operator on phase space and the Riemann zeros",
+          "url": "https://arxiv.org/abs/2612.31091v1",
+          "published": "2026-12-18T16:25:10Z",
+          "summary": "The spectral approach to the Riemann hypothesis, whereby one attempts to establish its validity by proving the reality of the eigenvalues of an operator on Hilbert space, is known as the Hilbert-Pólya programme. This programme typically suffers from the problem that once the quantisation condition is imposed, eigenfunc",
           "authors": [
-            "Alessandro Fazzari",
-            "Maxim Gerspach"
+            "Dorje C. Brody"
           ],
           "tags": [
-            "math.NT",
-            "math.PR"
+            "quant-ph",
+            "math-ph",
+            "math.NT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "The upper tail of maximal character sums of fixed odd order",
-          "url": "https://arxiv.org/abs/2612.28150v1",
-          "published": "2026-12-17T08:18:45Z",
-          "summary": "For a fixed odd integer $g\\ge3$, let $V_j(Q)$ be the $j$th largest value of \\[ \\frac1{\\sqrt q}\\max_{1\\le t\\le q} \\left|\\sum_{n\\le t}χ(n)\\right| \\] over primitive characters of exact order $g$ and conductor $Q<q\\le2Q$. Write $\\log_k$ for the $k$th iterated logarithm. For $J=\\lfloor Q^{1-1/\\log_2 Q}\\rfloor$, we express $",
+          "title": "Adelic sigma models and $L$-functions",
+          "url": "https://arxiv.org/abs/2612.30019v1",
+          "published": "2026-12-18T04:26:15Z",
+          "summary": "This paper introduces adelic sigma models, in which a particle moves on an adelic homogeneous space and where the diagonal rational symmetry is gauged. We give a self-contained account of the number theory behind these models and obtain their partition functions in terms of $L$-functions. In the simplest example the sy",
           "authors": [
-            "Zikang Dong",
-            "Ruihua Wang"
+            "Sean A. Hartnoll",
+            "Ming Yang"
           ],
           "tags": [
-            "math.NT"
+            "hep-th"
           ],
           "kind": "paper"
         },
@@ -155,8 +155,24 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Spectral Convergence and Continuum Gap Persistence in Yang-Mills Theory",
+          "url": "https://arxiv.org/abs/2612.30552v1",
+          "published": "2026-12-18T11:39:18Z",
+          "summary": "We give a conditional mass-gap theorem for the local gauge-invariant fields of four-dimensional pure Yang-Mills theory. On a tuned family of Wilson lattices, a lower bound at a fixed physical matching scale passes to the full fine-lattice Hamiltonian if every sector discarded by exact blocking satisfies an independent",
+          "authors": [
+            "Arshid Shabir",
+            "Bobby Eka Gunara",
+            "Mir Faizal"
+          ],
+          "tags": [
+            "hep-th"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "The Yang-Mills Mass Gap and Violation of Non-Abelian Bianchi Identity",
-          "url": "https://arxiv.org/abs/2612.28122v1",
+          "url": "https://arxiv.org/abs/2612.28122v2",
           "published": "2026-12-17T07:53:08Z",
           "summary": "When the Yang Mills (YM) gauge field contains a line-like singularity of the Dirac type, non-Abelian Bianchi identity is broken and the violation (VNABI) $J_μ(x)$ is found to be equal to Abelian monopole currents $k_μ(x)$ satisfying Abelian conservation conditions. There arise magnetic $(U(1)_m)^3$ kinematical symmetri",
           "authors": [
@@ -165,20 +181,6 @@
           "tags": [
             "hep-lat",
             "hep-ph",
-            "hep-th"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "The Chiral Ring and the Mass Gap in Four-Dimensional Super Yang-Mills Theory",
-          "url": "https://arxiv.org/abs/2612.20720v2",
-          "published": "2026-12-13T12:52:41Z",
-          "summary": "In four-dimensional $\\mathcal N=1$ super Yang-Mills theory, the chiral ring determines the possible values of the gluino condensate. Can this information about the vacuum exclude excitations of arbitrarily low energy? We show how it can, assuming a continuum theory with specified local operator identities and short-dis",
-          "authors": [
-            "Kai Xu"
-          ],
-          "tags": [
             "hep-th"
           ],
           "kind": "paper"
@@ -196,31 +198,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Global Existence and the Long-Wave Limit for Navier--Stokes Films with Order-One Thickness Variations",
-          "url": "https://arxiv.org/abs/2612.28400v1",
-          "published": "2026-12-17T11:04:30Z",
-          "summary": "We prove global existence and justify the thin-film limit for two-dimensional periodic Navier--Stokes films driven solely by surface tension over a no-slip bottom. For sufficiently small aspect ratio $\\varepsilon$, the initial thickness may vary by an amount comparable to its mean. Our assumptions keep the initial kine",
+          "title": "An Applicability Criterion for Relativistic Fluids: From Multipole Dynamics to Neutrino Decoupling",
+          "url": "https://arxiv.org/abs/2612.31233v1",
+          "published": "2026-12-18T17:58:07Z",
+          "summary": "The conventional Knudsen number neither distinguishes between relativistic fluid closures nor quantifies their errors, whereas solving the full Boltzmann hierarchy is often unnecessarily expensive. Starting from the linearized Boltzmann equation for massless particles on a flat FLRW background, we construct a quantitat",
           "authors": [
-            "Hang Yu"
+            "Xiao-Lin Li",
+            "Man-Jia Liang",
+            "Jun-Rong Lai"
           ],
           "tags": [
-            "math.AP"
+            "gr-qc",
+            "hep-th"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "A heteroclinic connection in Taylor--Green flow from a planar saddle to a stable nonplanar cycle",
-          "url": "https://arxiv.org/abs/2612.28009v1",
-          "published": "2026-12-17T06:24:35Z",
-          "summary": "One proposed description of turbulence is that a trajectory visits a succession of unstable periodic orbits. How much of the subsequent flow can one predict from a single visit? We study one passage in the Navier--Stokes equations on the three-torus with steady planar Taylor--Green forcing at viscosity $1/4$. We give a",
+          "title": "Residual 1D-Rigid Vorticity Configurations, Chiral Helicity Depletion, and Singularity Selection in Critical Navier--Stokes Flows",
+          "url": "https://arxiv.org/abs/2612.30964v1",
+          "published": "2026-12-18T15:21:36Z",
+          "summary": "In the companion work (part I of the trilogy), we demonstrated that during a dynamic build-up on $(t_0, T^*)$ toward a putative critical spatial point singularity of the 3D unforced incompressible Navier--Stokes equations ($|ω(x,t)| = \\mathcal{O}(|x|^{-2}) \\in L^\\infty_t L^{3/2,\\infty}_x(\\mathbb{R}^3)$), solenoidality",
           "authors": [
-            "Bowen Zhao"
+            "Zoran Grujic"
           ],
           "tags": [
-            "math.AP",
-            "math.DS",
-            "physics.flu-dyn"
+            "math.AP"
           ],
           "kind": "paper"
         },
