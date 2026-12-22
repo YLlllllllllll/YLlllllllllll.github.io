@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-22T00:42:51Z",
+  "generated_at": "2026-12-22T14:12:15Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1486
+      "count": 1487
     },
     "clay": {
       "ok": true,
@@ -60,14 +60,14 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Computational complexity of sample-based quantum diagonalization",
-          "url": "https://arxiv.org/abs/2612.31330v1",
-          "published": "2026-12-18T18:48:15Z",
-          "summary": "Sample-based quantum diagonalization (SQD) methods estimate ground-state energies by classically diagonalizing a Hamiltonian in a subspace spanned by configurations sampled from a quantum computer. One such algorithm, sample-based Krylov quantum diagonalization (SKQD), admits a convergence guarantee under conditions si",
+          "title": "Computational Complexity of Optimally Encoding a Qubit",
+          "url": "https://arxiv.org/abs/2612.35413v1",
+          "published": "2026-12-21T18:25:13Z",
+          "summary": "We consider the problem of optimally encoding a qubit for a given noise channel. We show that deciding if a quantum channel can perfectly preserve a qubit is NP-hard. Equivalently, determining if the quantum independence number of a quantum graph is at least 2 is NP-hard. In addition, we provide two hierarchies of semi",
           "authors": [
-            "Joel Rajakumar",
-            "Su-un Lee",
-            "Riccardo Molteni"
+            "Idris Delsol",
+            "Omar Fawzi",
+            "Akshay Ramachandran"
           ],
           "tags": [
             "quant-ph",
@@ -77,16 +77,15 @@
         },
         {
           "source": "arxiv",
-          "title": "Postselection in Thermal Correlations: The Sign of Spin Influence in the Ising Model at Fixed Temperature",
-          "url": "https://arxiv.org/abs/2612.31234v1",
-          "published": "2026-12-18T17:58:48Z",
-          "summary": "We study the complexity of determining the sign of spin influence in the zero-field Ising model (equivalently, whether two specified spins are more likely to agree or to disagree). We establish completeness results for postselected classical computation and a computational phase transition coinciding with the tree uniq",
+          "title": "Symmetric Polynomials Are Nearly Optimal for Modular Counting",
+          "url": "https://arxiv.org/abs/2612.35411v1",
+          "published": "2026-12-21T18:24:43Z",
+          "summary": "We show that symmetric polynomials of degree at most $d$ over $\\mathbb{F}_2^n$ achieve, up to a constant factor, the maximum correlation of degree-$d$ polynomials with the phase $e^{2πi|x|/r}$ for counting modulo $r$. This establishes the conjecture of Ivanov, Pavlovic, and Viola (CCC 2023) up to a constant factor. We",
           "authors": [
-            "Ryu Hayakawa"
+            "Kaave Hosseini",
+            "Emanuele Viola"
           ],
           "tags": [
-            "quant-ph",
-            "cond-mat.stat-mech",
             "cs.CC"
           ],
           "kind": "paper"
@@ -104,32 +103,30 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Zeta annihilation operator on phase space and the Riemann zeros",
-          "url": "https://arxiv.org/abs/2612.31091v1",
-          "published": "2026-12-18T16:25:10Z",
-          "summary": "The spectral approach to the Riemann hypothesis, whereby one attempts to establish its validity by proving the reality of the eigenvalues of an operator on Hilbert space, is known as the Hilbert-Pólya programme. This programme typically suffers from the problem that once the quantisation condition is imposed, eigenfunc",
+          "title": "An elementary lower bound for the counting function of irregular primes",
+          "url": "https://arxiv.org/abs/2612.34807v1",
+          "published": "2026-12-21T13:48:39Z",
+          "summary": "Let $I(x)$ denote the number of irregular primes not exceeding $x$. GPT-6.3 Astra proves that \\[ I(x) \\geqslant (1-o(1)) \\frac{\\log x \\cdot \\log\\log\\log x}{(\\log\\log x)^2} \\quad\\text{as}\\ x \\to \\infty, \\] which improves on a 2015 result of Luca, Pizarro-Madariaga, and Pomerance. Starting from Kummer's criterion for irr",
           "authors": [
-            "Dorje C. Brody"
+            "Li Lai"
           ],
           "tags": [
-            "quant-ph",
-            "math-ph",
             "math.NT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Adelic sigma models and $L$-functions",
-          "url": "https://arxiv.org/abs/2612.30019v1",
-          "published": "2026-12-18T04:26:15Z",
-          "summary": "This paper introduces adelic sigma models, in which a particle moves on an adelic homogeneous space and where the diagonal rational symmetry is gauged. We give a self-contained account of the number theory behind these models and obtain their partition functions in terms of $L$-functions. In the simplest example the sy",
+          "title": "Euclidean Tensor Geometry and Diversity Theory",
+          "url": "https://arxiv.org/abs/2612.34058v1",
+          "published": "2026-12-21T05:29:37Z",
+          "summary": "On November 24th, 2026, OpenAI released \"Euclidean geometry in the asymptotic spectrum of tensors\" on GitHub. The manuscript introduced concepts underpinning subsequent manuscripts claiming proofs for some of the most famous conjectures in theoretical computer science and number theory, including the complexity of matr",
           "authors": [
-            "Sean A. Hartnoll",
-            "Ming Yang"
+            "David Bryant",
+            "Paul Tupper"
           ],
           "tags": [
-            "hep-th"
+            "math.MG"
           ],
           "kind": "paper"
         },
@@ -198,32 +195,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "An Applicability Criterion for Relativistic Fluids: From Multipole Dynamics to Neutrino Decoupling",
-          "url": "https://arxiv.org/abs/2612.31233v1",
-          "published": "2026-12-18T17:58:07Z",
-          "summary": "The conventional Knudsen number neither distinguishes between relativistic fluid closures nor quantifies their errors, whereas solving the full Boltzmann hierarchy is often unnecessarily expensive. Starting from the linearized Boltzmann equation for massless particles on a flat FLRW background, we construct a quantitat",
+          "title": "Quantitative Estimates for Traveling Wave Solutions of the Navier--Stokes--Cattaneo--Christov System",
+          "url": "https://arxiv.org/abs/2612.34048v1",
+          "published": "2026-12-21T05:18:37Z",
+          "summary": "We study the one-dimensional Navier--Stokes--Cattaneo--Christov system, in which heat conduction is governed by the Cattaneo--Christov law, a hyperbolic relaxation of Fourier's law introduced to model finite-speed heat propagation. Using geometric singular perturbation theory, we establish the existence and uniqueness",
           "authors": [
-            "Xiao-Lin Li",
-            "Man-Jia Liang",
-            "Jun-Rong Lai"
+            "Moon-Jin Kang",
+            "Nayeon Kim",
+            "HyeonSeop Oh"
           ],
           "tags": [
-            "gr-qc",
-            "hep-th"
+            "math.AP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Residual 1D-Rigid Vorticity Configurations, Chiral Helicity Depletion, and Singularity Selection in Critical Navier--Stokes Flows",
-          "url": "https://arxiv.org/abs/2612.30964v1",
-          "published": "2026-12-18T15:21:36Z",
-          "summary": "In the companion work (part I of the trilogy), we demonstrated that during a dynamic build-up on $(t_0, T^*)$ toward a putative critical spatial point singularity of the 3D unforced incompressible Navier--Stokes equations ($|ω(x,t)| = \\mathcal{O}(|x|^{-2}) \\in L^\\infty_t L^{3/2,\\infty}_x(\\mathbb{R}^3)$), solenoidality",
+          "title": "Nonlinear stability of planar viscous shocks for the compressible Navier--Stokes equations in the whole space",
+          "url": "https://arxiv.org/abs/2612.33893v1",
+          "published": "2026-12-21T03:00:56Z",
+          "summary": "We prove nonlinear stability of weak planar viscous shocks for the barotropic compressible Navier--Stokes equations in $\\R^3$. For each fixed shock, small $H^2$ perturbations of the density and velocity yield a unique global strong solution converging uniformly to the prescribed profile. No zero mass condition or addit",
           "authors": [
-            "Zoran Grujic"
+            "Chenxiang Li",
+            "Min Li",
+            "Yatao Li"
           ],
           "tags": [
-            "math.AP"
+            "math.AP",
+            "math.CA"
           ],
           "kind": "paper"
         },
@@ -260,12 +259,12 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Belyi maps with bounded ramification and universal curves",
-          "url": "https://arxiv.org/abs/2612.27302v1",
-          "published": "2026-12-16T14:46:03Z",
-          "summary": "We prove that every smooth projective connected curve over $\\overline{\\mathbb{Q}}$ admits a Belyi map with ramification indices in $\\{1,2,3,4,6\\}$, answering a question of Bogomolov and Tschinkel. For a curve defined over a number field $K$, we construct a Belyi map over $K$ with index three above $0$ and $1$ and indic",
+          "title": "Balanced varieties via the Lefschetz Standard Conjecture",
+          "url": "https://arxiv.org/abs/2612.31454v1",
+          "published": "2026-12-18T15:37:30Z",
+          "summary": "We show that Grothendieck's Lefschetz Standard Conjecture~$B$, the Generalized Hodge Conjecture in coniveau~$1$, and Voevodsky's Nilpotence Conjecture imply the Balancing Conjecture characterizing balanced varieties of weight $\\le w$ by $H^0(X, Ω_X^q) = 0$ for $q > w$, removing all classical Hodge Conjecture hypotheses",
           "authors": [
-            "Federico Buonerba"
+            "L. Barbieri-Viale"
           ],
           "tags": [
             "math.AG"
@@ -274,13 +273,12 @@
         },
         {
           "source": "arxiv",
-          "title": "On the Hodge conjecture for hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4",
-          "url": "https://arxiv.org/abs/2612.14964v1",
-          "published": "2026-12-09T13:26:53Z",
-          "summary": "Our recent work proves the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension divisible by 4. Based on it, we present here a short proof of the Hodge conjecture for powers of hyper-Kähler varieties of generalized Kummer type of dimension not divisible by 4. This result has alr",
+          "title": "Belyi maps with bounded ramification and universal curves",
+          "url": "https://arxiv.org/abs/2612.27302v1",
+          "published": "2026-12-16T14:46:03Z",
+          "summary": "We prove that every smooth projective connected curve over $\\overline{\\mathbb{Q}}$ admits a Belyi map with ramification indices in $\\{1,2,3,4,6\\}$, answering a question of Bogomolov and Tschinkel. For a curve defined over a number field $K$, we construct a Belyi map over $K$ with index three above $0$ and $1$ and indic",
           "authors": [
-            "Salvatore Floccari",
-            "Lie Fu"
+            "Federico Buonerba"
           ],
           "tags": [
             "math.AG"
