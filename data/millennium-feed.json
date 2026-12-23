@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T06:08:21Z",
+  "generated_at": "2026-12-23T13:55:53Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -13,26 +13,7 @@
     },
     "arxiv": {
       "ok": true,
-      "count": 14,
-      "partial": true,
-      "failures": [
-        "pnp: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22P+vs+NP%22+OR+all%3A%22P+versus+NP%22+OR+all%3A",
-        "riemann: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Riemann+hypothesis%22+OR+all%3A%22Riemann+zeta+",
-        "yangmills: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Yang-Mills%22+AND+all%3A%22mass+gap%22&sortBy=s",
-        "navier: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Navier-Stokes%22+AND+%28all%3Aregularity+OR+all",
-        "hodge: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Hodge+conjecture%22&sortBy=submittedDate&sortOr",
-        "bsd: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Birch-Swinnerton-Dyer%22+OR+all%3A%22Birch+and+",
-        "poincare: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Poincare+conjecture%22+OR+all%3A%22Poincar%C3%A"
-      ],
-      "reused_from_previous": [
-        "pnp",
-        "riemann",
-        "yangmills",
-        "navier",
-        "hodge",
-        "bsd",
-        "poincare"
-      ]
+      "count": 14
     }
   },
   "wire": [
@@ -79,33 +60,38 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Computational Complexity of Optimally Encoding a Qubit",
-          "url": "https://arxiv.org/abs/2612.35413v1",
-          "published": "2026-12-21T18:25:13Z",
-          "summary": "We consider the problem of optimally encoding a qubit for a given noise channel. We show that deciding if a quantum channel can perfectly preserve a qubit is NP-hard. Equivalently, determining if the quantum independence number of a quantum graph is at least 2 is NP-hard. In addition, we provide two hierarchies of semi",
+          "title": "Fast Quantum Algorithms for Collision Finding Require Exponential Memory",
+          "url": "https://arxiv.org/abs/2612.37740v1",
+          "published": "2026-12-22T18:58:18Z",
+          "summary": "We prove that any quantum algorithm making \\(T\\) queries to a uniformly random function \\(H:[N]\\to[N]\\) and using \\(S\\) qubits of workspace finds a collision with probability at most \\(O(T^{5/2}S/N)\\). From a standard reduction, this also gives a quantum time-space lower bound of \\(T^{5/2}S=Ω(M^2)\\) for solving element",
           "authors": [
-            "Idris Delsol",
-            "Omar Fawzi",
-            "Akshay Ramachandran"
+            "Matthew Ding",
+            "Fangqi Dong",
+            "Qipeng Liu"
           ],
           "tags": [
             "quant-ph",
-            "cs.CC"
+            "cs.CC",
+            "cs.CR"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Symmetric Polynomials Are Nearly Optimal for Modular Counting",
-          "url": "https://arxiv.org/abs/2612.35411v1",
-          "published": "2026-12-21T18:24:43Z",
-          "summary": "We show that symmetric polynomials of degree at most $d$ over $\\mathbb{F}_2^n$ achieve, up to a constant factor, the maximum correlation of degree-$d$ polynomials with the phase $e^{2πi|x|/r}$ for counting modulo $r$. This establishes the conjecture of Ivanov, Pavlovic, and Viola (CCC 2023) up to a constant factor. We",
+          "title": "Lower Bounds for the Weisfeiler--Leman Algorithm via Implicit Parity Systems",
+          "url": "https://arxiv.org/abs/2612.37711v1",
+          "published": "2026-12-22T18:51:51Z",
+          "summary": "The $k$-dimensional Weisfeiler--Leman algorithm ($k$-WL) is a simple combinatorial algorithm that was originally designed as a heuristic for the graph isomorphism problem, but which also has surprising connections to areas such as logic, homomorphism counts, linear programming, proof complexity, (symmetric) algebraic c",
           "authors": [
-            "Kaave Hosseini",
-            "Emanuele Viola"
+            "Radu Curticapean",
+            "Mingjun Liu",
+            "Daniel Neuen"
           ],
           "tags": [
-            "cs.CC"
+            "cs.CC",
+            "cs.DM",
+            "cs.DS",
+            "cs.LO"
           ],
           "kind": "paper"
         }
@@ -122,30 +108,30 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "An elementary lower bound for the counting function of irregular primes",
-          "url": "https://arxiv.org/abs/2612.34807v1",
-          "published": "2026-12-21T13:48:39Z",
-          "summary": "Let $I(x)$ denote the number of irregular primes not exceeding $x$. GPT-6.3 Astra proves that \\[ I(x) \\geqslant (1-o(1)) \\frac{\\log x \\cdot \\log\\log\\log x}{(\\log\\log x)^2} \\quad\\text{as}\\ x \\to \\infty, \\] which improves on a 2015 result of Luca, Pizarro-Madariaga, and Pomerance. Starting from Kummer's criterion for irr",
+          "title": "Riemann zeta zeros as 1-d Dirac eigenvalues",
+          "url": "https://arxiv.org/abs/2612.37040v1",
+          "published": "2026-12-22T13:33:23Z",
+          "summary": "We construct a nonselfadjoint Dirac operator on the line whose eigenvalues are exactly the zeros of Riemann's $ξ(\\frac{1}{2}+iz)$, with algebraic multiplicities equal to the orders of the zeros. The operator has analytic coefficients and compact resolvent. Its generalized eigenfunctions are complete in $L^2(\\mathbb{R};",
           "authors": [
-            "Li Lai"
+            "Richard S. Laugesen"
           ],
           "tags": [
+            "math.SP",
             "math.NT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Euclidean Tensor Geometry and Diversity Theory",
-          "url": "https://arxiv.org/abs/2612.34058v1",
-          "published": "2026-12-21T05:29:37Z",
-          "summary": "On November 24th, 2026, OpenAI released \"Euclidean geometry in the asymptotic spectrum of tensors\" on GitHub. The manuscript introduced concepts underpinning subsequent manuscripts claiming proofs for some of the most famous conjectures in theoretical computer science and number theory, including the complexity of matr",
+          "title": "Analytic Continuation and Roots of Subset Partition Zeta Functions",
+          "url": "https://arxiv.org/abs/2612.35922v1",
+          "published": "2026-12-21T22:04:02Z",
+          "summary": "We study a generalization of the Riemann zeta function obtained by summing over subsets of integer partitions. We provide sufficient conditions for the existence of an analytic continuation for zeta functions over partitions with parts from subsets of positive integers by expressing them in terms of classical Dirichlet",
           "authors": [
-            "David Bryant",
-            "Paul Tupper"
+            "Joshua Hunt"
           ],
           "tags": [
-            "math.MG"
+            "math.NT"
           ],
           "kind": "paper"
         },
@@ -214,6 +200,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "On higher integrability and differentiability of solutions to the Navier-Stokes equations under the supercritical regularity",
+          "url": "https://arxiv.org/abs/2612.37325v1",
+          "published": "2026-12-22T15:42:23Z",
+          "summary": "In this paper, we present the quantitative higher integrability and differentiability of solutions to the Navier-Stokes equations under the supercritical regularity of the velocity and the gradient of the velocity. The precisely higher integrability of solutions to the Navier-Stokes equations is also derived with super",
+          "authors": [
+            "Yanqing Wang",
+            "Wei Wei",
+            "Yulin Ye"
+          ],
+          "tags": [
+            "math.AP"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Quantitative Estimates for Traveling Wave Solutions of the Navier--Stokes--Cattaneo--Christov System",
           "url": "https://arxiv.org/abs/2612.34048v1",
           "published": "2026-12-21T05:18:37Z",
@@ -225,23 +227,6 @@
           ],
           "tags": [
             "math.AP"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Nonlinear stability of planar viscous shocks for the compressible Navier--Stokes equations in the whole space",
-          "url": "https://arxiv.org/abs/2612.33893v1",
-          "published": "2026-12-21T03:00:56Z",
-          "summary": "We prove nonlinear stability of weak planar viscous shocks for the barotropic compressible Navier--Stokes equations in $\\R^3$. For each fixed shock, small $H^2$ perturbations of the density and velocity yield a unique global strong solution converging uniformly to the prescribed profile. No zero mass condition or addit",
-          "authors": [
-            "Chenxiang Li",
-            "Min Li",
-            "Yatao Li"
-          ],
-          "tags": [
-            "math.AP",
-            "math.CA"
           ],
           "kind": "paper"
         },
