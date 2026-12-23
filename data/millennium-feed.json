@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T13:55:53Z",
+  "generated_at": "2026-12-23T23:04:54Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1490
+      "count": 1491
     },
     "clay": {
       "ok": true,
@@ -107,6 +107,15 @@
       "name": "Riemann Hypothesis",
       "items": [
         {
+          "source": "clay",
+          "title": "Millennium Prize Problems Update",
+          "url": "https://www.claymath.org/news/millennium-prize-problems-update-2/",
+          "published": "2026-12-23T14:15:08Z",
+          "summary": "The Millennium Prize Problems were unveiled by the Clay Mathematics Institute (CMI) at a meeting in Paris in 2000 to celebrate “The Universality of Mathematical Thought”. The announcement by Levent Alpöge on 20 November 2026 that a proof of the Riemann Hypothesis had been found and formally verified was a moment of enormous historic significance. […] The pos",
+          "tags": [],
+          "kind": "official"
+        },
+        {
           "source": "arxiv",
           "title": "Riemann zeta zeros as 1-d Dirac eigenvalues",
           "url": "https://arxiv.org/abs/2612.37040v1",
@@ -134,15 +143,6 @@
             "math.NT"
           ],
           "kind": "paper"
-        },
-        {
-          "source": "clay",
-          "title": "Millennium Prize Problems Update",
-          "url": "https://www.claymath.org/news/millennium-prize-problems-update/",
-          "published": "2026-12-04T09:23:01Z",
-          "summary": "The Millennium Prize Problems were unveiled by the Clay Mathematics Institute (CMI) at a meeting in Paris in 2000 to celebrate “The Universality of Mathematical Thought”. The Riemann Hypothesis was the most classical and compelling of these challenges. The announcement by Levent Alpöge on 20 November 2026 that a proof of the Riemann Hypothesis had […] The po",
-          "tags": [],
-          "kind": "official"
         }
       ],
       "source_counts": {
