@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-24T06:14:55Z",
+  "generated_at": "2026-12-24T14:04:41Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -13,7 +13,14 @@
     },
     "arxiv": {
       "ok": true,
-      "count": 14
+      "count": 14,
+      "partial": true,
+      "failures": [
+        "poincare: Unable to fetch https://export.arxiv.org/api/query?search_query=all%3A%22Poincare+conjecture%22+OR+all%3A%22Poincar%C3%A"
+      ],
+      "reused_from_previous": [
+        "poincare"
+      ]
     }
   },
   "wire": [
