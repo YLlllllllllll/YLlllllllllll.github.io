@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-23T23:04:54Z",
+  "generated_at": "2026-12-24T06:14:55Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
       "ok": true,
-      "count": 1491
+      "count": 1492
     },
     "clay": {
       "ok": true,
@@ -60,38 +60,34 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Fast Quantum Algorithms for Collision Finding Require Exponential Memory",
-          "url": "https://arxiv.org/abs/2612.37740v1",
-          "published": "2026-12-22T18:58:18Z",
-          "summary": "We prove that any quantum algorithm making \\(T\\) queries to a uniformly random function \\(H:[N]\\to[N]\\) and using \\(S\\) qubits of workspace finds a collision with probability at most \\(O(T^{5/2}S/N)\\). From a standard reduction, this also gives a quantum time-space lower bound of \\(T^{5/2}S=Ω(M^2)\\) for solving element",
+          "title": "A Tight Cell-Probe Lower Bound for Dynamic 2D Range Parity",
+          "url": "https://arxiv.org/abs/2612.39761v1",
+          "published": "2026-12-23T18:59:26Z",
+          "summary": "In dynamic two-dimensional range parity, a set of points in $[n]^2$ is maintained under insertions, and a query asks whether an axis-parallel rectangle contains an odd number of points. We prove that every zero-error randomized data structure with word size $Θ(\\log n)$ and polylogarithmic amortized insertion time needs",
           "authors": [
-            "Matthew Ding",
-            "Fangqi Dong",
-            "Qipeng Liu"
+            "Young Kun Ko"
           ],
           "tags": [
-            "quant-ph",
-            "cs.CC",
-            "cs.CR"
+            "cs.DS",
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Lower Bounds for the Weisfeiler--Leman Algorithm via Implicit Parity Systems",
-          "url": "https://arxiv.org/abs/2612.37711v1",
-          "published": "2026-12-22T18:51:51Z",
-          "summary": "The $k$-dimensional Weisfeiler--Leman algorithm ($k$-WL) is a simple combinatorial algorithm that was originally designed as a heuristic for the graph isomorphism problem, but which also has surprising connections to areas such as logic, homomorphism counts, linear programming, proof complexity, (symmetric) algebraic c",
+          "title": "Gradient Descent is Optimal for Nonconvex Optimization when $d \\geq 7$",
+          "url": "https://arxiv.org/abs/2612.39689v1",
+          "published": "2026-12-23T18:30:30Z",
+          "summary": "We study the first-order query complexity of finding an $\\varepsilon$-stationary point of an unconstrained nonconvex function with a $β$-Hölder continuous gradient. For $β=1$ and $d=7$, we prove that any randomized algorithm requires $Ω(\\varepsilon^{-2})$ queries in the worst case to succeed with probability at least $",
           "authors": [
-            "Radu Curticapean",
-            "Mingjun Liu",
-            "Daniel Neuen"
+            "Huanjian Zhou",
+            "Chengchang Liu",
+            "Taiji Suzuki"
           ],
           "tags": [
             "cs.CC",
-            "cs.DM",
             "cs.DS",
-            "cs.LO"
+            "cs.LG"
           ],
           "kind": "paper"
         }
@@ -107,6 +103,22 @@
       "name": "Riemann Hypothesis",
       "items": [
         {
+          "source": "arxiv",
+          "title": "Champions of the Riemann zeta function",
+          "url": "https://arxiv.org/abs/2612.39589v1",
+          "published": "2026-12-23T17:37:26Z",
+          "summary": "A zeta champion is a local maximum $t>0$ of $|ζ(1/2+it)|$ at which the value exceeds every earlier value. Assuming the Riemann Hypothesis, we compute the complete list of zeta champions with $t<2^{59}\\approx 5.76\\cdot 10^{17}$. There are 237 of them, the largest being $|ζ(1/2+it)|=1423.4498\\ldots$ at $t\\approx 3.78\\cdo",
+          "authors": [
+            "J. Brian Conrey",
+            "David Farmer",
+            "Ghaith Hiary"
+          ],
+          "tags": [
+            "math.NT"
+          ],
+          "kind": "paper"
+        },
+        {
           "source": "clay",
           "title": "Millennium Prize Problems Update",
           "url": "https://www.claymath.org/news/millennium-prize-problems-update-2/",
@@ -117,27 +129,12 @@
         },
         {
           "source": "arxiv",
-          "title": "Riemann zeta zeros as 1-d Dirac eigenvalues",
-          "url": "https://arxiv.org/abs/2612.37040v1",
-          "published": "2026-12-22T13:33:23Z",
-          "summary": "We construct a nonselfadjoint Dirac operator on the line whose eigenvalues are exactly the zeros of Riemann's $ξ(\\frac{1}{2}+iz)$, with algebraic multiplicities equal to the orders of the zeros. The operator has analytic coefficients and compact resolvent. Its generalized eigenfunctions are complete in $L^2(\\mathbb{R};",
+          "title": "The Integers We Thought We Knew: Arithmetic Tensor Geometry through the Proofs of Alpöge and OpenAI",
+          "url": "https://arxiv.org/abs/2612.39031v1",
+          "published": "2026-12-23T12:51:34Z",
+          "summary": "The recently announced proofs of the extended Riemann hypothesis by Alpöge and collaborators and by OpenAI measure placed tensors by geometric functionals and need one arithmetic estimate for one such functional. We study what the geometric axioms give, how the two theories are connected, and what OpenAI's proofs of se",
           "authors": [
-            "Richard S. Laugesen"
-          ],
-          "tags": [
-            "math.SP",
-            "math.NT"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Analytic Continuation and Roots of Subset Partition Zeta Functions",
-          "url": "https://arxiv.org/abs/2612.35922v1",
-          "published": "2026-12-21T22:04:02Z",
-          "summary": "We study a generalization of the Riemann zeta function obtained by summing over subsets of integer partitions. We provide sufficient conditions for the existence of an analytic continuation for zeta functions over partitions with parts from subsets of positive integers by expressing them in terms of classical Dirichlet",
-          "authors": [
-            "Joshua Hunt"
+            "Tokuhiro Eto"
           ],
           "tags": [
             "math.NT"
@@ -200,14 +197,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "On higher integrability and differentiability of solutions to the Navier-Stokes equations under the supercritical regularity",
-          "url": "https://arxiv.org/abs/2612.37325v1",
-          "published": "2026-12-22T15:42:23Z",
-          "summary": "In this paper, we present the quantitative higher integrability and differentiability of solutions to the Navier-Stokes equations under the supercritical regularity of the velocity and the gradient of the velocity. The precisely higher integrability of solutions to the Navier-Stokes equations is also derived with super",
+          "title": "Global well-posedness and incompressible limit for three-dimensional full compressible Navier--Stokes equations with striated density",
+          "url": "https://arxiv.org/abs/2612.39337v1",
+          "published": "2026-12-23T15:23:01Z",
+          "summary": "In 1996, P-L. Lions proposed the so-called density patch problem for the inhomogeneous incompressible fluids: given the density patch data $ρ_0=1_{D}$ with a smooth bounded domain $D\\subset \\mathbb{R}^2$, whether the regularity of $D$ is preserved by the time evolution of the solution? This paper aims to solve the comp",
           "authors": [
-            "Yanqing Wang",
-            "Wei Wei",
-            "Yulin Ye"
+            "Geyuan Chen",
+            "Xin Zhong"
           ],
           "tags": [
             "math.AP"
@@ -216,14 +212,14 @@
         },
         {
           "source": "arxiv",
-          "title": "Quantitative Estimates for Traveling Wave Solutions of the Navier--Stokes--Cattaneo--Christov System",
-          "url": "https://arxiv.org/abs/2612.34048v1",
-          "published": "2026-12-21T05:18:37Z",
-          "summary": "We study the one-dimensional Navier--Stokes--Cattaneo--Christov system, in which heat conduction is governed by the Cattaneo--Christov law, a hyperbolic relaxation of Fourier's law introduced to model finite-speed heat propagation. Using geometric singular perturbation theory, we establish the existence and uniqueness",
+          "title": "A quarter-logarithmic circulation criterion for the axisymmetric Navier--Stokes equations",
+          "url": "https://arxiv.org/abs/2612.39204v1",
+          "published": "2026-12-23T14:30:47Z",
+          "summary": "Let $u$ be the maximal strong solution of the axisymmetric Navier--Stokes equations in ${\\mathbb R}^3$ with divergence-free initial data $u_0\\in H^2({\\mathbb R}^3)$ and $ru_0^θ\\in L^\\infty$. We prove global regularity if for some $0 \\frac{1}{4}$. At $γ=\\frac{1}{4}$ it suffices that $A$ be smaller than an absolute const",
           "authors": [
-            "Moon-Jin Kang",
-            "Nayeon Kim",
-            "HyeonSeop Oh"
+            "Xingyu Li",
+            "Yanlin Liu",
+            "Ping Zhang"
           ],
           "tags": [
             "math.AP"
@@ -263,26 +259,27 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "The Lorentzian Hodge Conjecture",
+          "url": "https://arxiv.org/abs/2612.39467v1",
+          "published": "2026-12-23T16:33:31Z",
+          "summary": "We introduce Lorentzian currents and prove that the Hodge Conjecture holds precisely when every Lorentzian current of rational class is a weak limit of rational algebraic cycles in that class. The proof combines Demailly's equivalent version of the Hodge Conjecture for currents with uniform stability of the mixed Hodge",
+          "authors": [
+            "Farhad Babaee"
+          ],
+          "tags": [
+            "math.AG",
+            "math.CV"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Balanced varieties via the Lefschetz Standard Conjecture",
           "url": "https://arxiv.org/abs/2612.31454v1",
           "published": "2026-12-18T15:37:30Z",
           "summary": "We show that Grothendieck's Lefschetz Standard Conjecture~$B$, the Generalized Hodge Conjecture in coniveau~$1$, and Voevodsky's Nilpotence Conjecture imply the Balancing Conjecture characterizing balanced varieties of weight $\\le w$ by $H^0(X, Ω_X^q) = 0$ for $q > w$, removing all classical Hodge Conjecture hypotheses",
           "authors": [
             "L. Barbieri-Viale"
-          ],
-          "tags": [
-            "math.AG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Belyi maps with bounded ramification and universal curves",
-          "url": "https://arxiv.org/abs/2612.27302v1",
-          "published": "2026-12-16T14:46:03Z",
-          "summary": "We prove that every smooth projective connected curve over $\\overline{\\mathbb{Q}}$ admits a Belyi map with ramification indices in $\\{1,2,3,4,6\\}$, answering a question of Bogomolov and Tschinkel. For a curve defined over a number field $K$, we construct a Belyi map over $K$ with index three above $0$ and $1$ and indic",
-          "authors": [
-            "Federico Buonerba"
           ],
           "tags": [
             "math.AG"
@@ -302,13 +299,12 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Hasse principles from BSD for small Selmer corank",
-          "url": "https://arxiv.org/abs/2612.02859v1",
-          "published": "2026-12-01T22:32:53Z",
-          "summary": "We discuss conditional results on the Hasse principle obtained by Swinnerton-Dyer's method that became unconditional after the proof by OpenAI of the Birch and Swinnerton-Dyer conjecture for elliptic curves over Q of Selmer corank at most 1. The Hasse principle with the Brauer--Manin obstruction is established for expl",
+          "title": "The Integers We Thought We Knew: Arithmetic Tensor Geometry through the Proofs of Alpöge and OpenAI",
+          "url": "https://arxiv.org/abs/2612.39031v1",
+          "published": "2026-12-23T12:51:34Z",
+          "summary": "The recently announced proofs of the extended Riemann hypothesis by Alpöge and collaborators and by OpenAI measure placed tensors by geometric functionals and need one arithmetic estimate for one such functional. We study what the geometric axioms give, how the two theories are connected, and what OpenAI's proofs of se",
           "authors": [
-            "Jean-Louis Colliot-Thélène",
-            "Alexei N. Skorobogatov"
+            "Tokuhiro Eto"
           ],
           "tags": [
             "math.NT"
@@ -317,13 +313,13 @@
         },
         {
           "source": "arxiv",
-          "title": "The $p$-primary Tate-Shafarevich groups of the rank-two CM elliptic curve $y^2=x^3+39x$ for primes $p<30000$",
-          "url": "https://arxiv.org/abs/2611.38422v1",
-          "published": "2026-11-28T01:48:36Z",
-          "summary": "Let $E$ be the elliptic curve $y^2=x^3+39x$, which has rank two and complex multiplication by $\\mathbb{Z}[i]$. For each of the $1632$ primes $p\\equiv 3\\pmod{4}$ with $7\\le p<30000$, the good supersingular primes in this range, we prove with computer assistance that $\\mathrm{Sha}(E/\\mathbb{Q})[p^\\infty]=0$. The proof co",
+          "title": "Hasse principles from BSD for small Selmer corank",
+          "url": "https://arxiv.org/abs/2612.02859v1",
+          "published": "2026-12-01T22:32:53Z",
+          "summary": "We discuss conditional results on the Hasse principle obtained by Swinnerton-Dyer's method that became unconditional after the proof by OpenAI of the Birch and Swinnerton-Dyer conjecture for elliptic curves over Q of Selmer corank at most 1. The Hasse principle with the Brauer--Manin obstruction is established for expl",
           "authors": [
-            "Xinrui Chang",
-            "Yuhang Xiao"
+            "Jean-Louis Colliot-Thélène",
+            "Alexei N. Skorobogatov"
           ],
           "tags": [
             "math.NT"
@@ -343,6 +339,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Grothendieck pairs, profinite rigidity and splitting epimorphisms",
+          "url": "https://arxiv.org/abs/2612.37872v1",
+          "published": "2026-12-22T20:07:55Z",
+          "summary": "We construct finite- and infinite-index pro-$p$ Grothendieck pairs among arithmetic lattices. Some pairs have identical finite $p$-group quotients but different cohomological dimensions. Others yield the conjectured comparison of graded quotients for the Peyerimhoff--Vdovina group. We prove that profinite commensurabil",
+          "authors": [
+            "Olga Kharlampovich",
+            "Alina Vdovina"
+          ],
+          "tags": [
+            "math.GR"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "The generalized Yau geometric conjecture in higher dimensions",
           "url": "https://arxiv.org/abs/2612.21717v1",
           "published": "2026-12-14T08:08:35Z",
@@ -354,24 +365,6 @@
           ],
           "tags": [
             "math.AG"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Absolutely Exotic Stein Domains and the Smooth Four-Dimensional Poincaré Conjecture",
-          "url": "https://arxiv.org/abs/2612.24357v1",
-          "published": "2026-12-13T17:48:04Z",
-          "summary": "Every smooth homotopy four-sphere can be obtained by cutting $S^4$ along an integral homology three-sphere and regluing by a free involution. We choose the two pieces to be $P$ and $-Q$, where $P$ and $Q$ are homeomorphic contractible Stein domains which are nondiffeomorphic in either orientation. More generally, given",
-          "authors": [
-            "Selman Akbulut",
-            "Anar Akhmedov",
-            "Eylem Zeliha Yildiz"
-          ],
-          "tags": [
-            "math.GT",
-            "math.DG",
-            "math.SG"
           ],
           "kind": "paper"
         }
