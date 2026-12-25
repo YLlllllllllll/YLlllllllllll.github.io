@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-24T23:00:18Z",
+  "generated_at": "2026-12-25T06:14:09Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,34 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "A Tight Cell-Probe Lower Bound for Dynamic 2D Range Parity",
-          "url": "https://arxiv.org/abs/2612.39761v1",
-          "published": "2026-12-23T18:59:26Z",
-          "summary": "In dynamic two-dimensional range parity, a set of points in $[n]^2$ is maintained under insertions, and a query asks whether an axis-parallel rectangle contains an odd number of points. We prove that every zero-error randomized data structure with word size $Θ(\\log n)$ and polylogarithmic amortized insertion time needs",
+          "title": "Optimizing Multiple BD-RISs Under Electromagnetic Interference and Inter-RIS Reflections: A Deep Unfolding Approach",
+          "url": "https://arxiv.org/abs/2612.41382v1",
+          "published": "2026-12-24T18:29:50Z",
+          "summary": "Beyond-diagonal reconfigurable intelligent surfaces (BD-RISs) interconnect their elements through a tunable impedance network, which gives them more degrees of freedom than diagonal RISs. Since a passive surface reflects everything that reaches it, a BD-RIS in a dense deployment also re-radiates electromagnetic interfe",
           "authors": [
-            "Young Kun Ko"
+            "Ishan Rangajith Koralege",
+            "Nhan Nguyen",
+            "Prathapasinghe Dharmawansa"
           ],
           "tags": [
-            "cs.DS",
-            "cs.CC"
+            "eess.SP"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Gradient Descent is Optimal for Nonconvex Optimization when $d \\geq 7$",
-          "url": "https://arxiv.org/abs/2612.39689v1",
-          "published": "2026-12-23T18:30:30Z",
-          "summary": "We study the first-order query complexity of finding an $\\varepsilon$-stationary point of an unconstrained nonconvex function with a $β$-Hölder continuous gradient. For $β=1$ and $d=7$, we prove that any randomized algorithm requires $Ω(\\varepsilon^{-2})$ queries in the worst case to succeed with probability at least $",
+          "title": "A Superquadratic Quantum Speedup in the Random Oracle Model",
+          "url": "https://arxiv.org/abs/2612.41299v1",
+          "published": "2026-12-24T17:31:44Z",
+          "summary": "We study classical simulation of quantum query algorithms in the random oracle model, where the input is a uniformly random bit string. Aaronson and Ambainis conjectured that such a simulation is possible on most inputs with only polynomial query overhead. Their conjecture has since been proved, leaving open the questi",
           "authors": [
-            "Huanjian Zhou",
-            "Chengchang Liu",
-            "Taiji Suzuki"
+            "Andrew M. Childs",
+            "Amin Shiraz Gilani"
           ],
           "tags": [
-            "cs.CC",
-            "cs.DS",
-            "cs.LG"
+            "quant-ph",
+            "cs.CC"
           ],
           "kind": "paper"
         }
@@ -104,14 +103,28 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Champions of the Riemann zeta function",
-          "url": "https://arxiv.org/abs/2612.39589v1",
-          "published": "2026-12-23T17:37:26Z",
-          "summary": "A zeta champion is a local maximum $t>0$ of $|ζ(1/2+it)|$ at which the value exceeds every earlier value. Assuming the Riemann Hypothesis, we compute the complete list of zeta champions with $t<2^{59}\\approx 5.76\\cdot 10^{17}$. There are 237 of them, the largest being $|ζ(1/2+it)|=1423.4498\\ldots$ at $t\\approx 3.78\\cdo",
+          "title": "Theory and applications of Hardy-space resultants",
+          "url": "https://arxiv.org/abs/2612.41445v1",
+          "published": "2026-12-24T18:59:10Z",
+          "summary": "We extend the polynomial resultant to pairs of functions in the Hardy space of the disk. We show how to read the locations and multiplicities of common zeros from finite matrices of Taylor coefficients and determine which classical laws carry over. We apply the theory in six fields, from stability theory to control, an",
           "authors": [
-            "J. Brian Conrey",
-            "David Farmer",
-            "Ghaith Hiary"
+            "Henning Wunderlich"
+          ],
+          "tags": [
+            "math.FA",
+            "math.NT",
+            "math.SP"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
+          "title": "Criteria for the quasi-Riemann hypothesis for automorphic $L$-functions",
+          "url": "https://arxiv.org/abs/2612.41354v1",
+          "published": "2026-12-24T18:06:21Z",
+          "summary": "We study the quasi-Riemann hypothesis (QRH), a zero-free half-plane $\\operatorname{Re}s>Θ$ with some $Θ<1$, for automorphic $L$-functions $L(s,π)$ of degree $\\ge2$. Our main result is a matrix-valued criterion for QRH based on Rankin--Selberg theory. For pairwise non-isomorphic cuspidal $π_1,\\dots,π_m$, the coefficient",
+          "authors": [
+            "Keiju Sono"
           ],
           "tags": [
             "math.NT"
@@ -126,20 +139,6 @@
           "summary": "The Millennium Prize Problems were unveiled by the Clay Mathematics Institute (CMI) at a meeting in Paris in 2000 to celebrate “The Universality of Mathematical Thought”. The announcement by Levent Alpöge on 20 November 2026 that a proof of the Riemann Hypothesis had been found and formally verified was a moment of enormous historic significance. […] The pos",
           "tags": [],
           "kind": "official"
-        },
-        {
-          "source": "arxiv",
-          "title": "The Integers We Thought We Knew: Arithmetic Tensor Geometry through the Proofs of Alpöge and OpenAI",
-          "url": "https://arxiv.org/abs/2612.39031v1",
-          "published": "2026-12-23T12:51:34Z",
-          "summary": "The recently announced proofs of the extended Riemann hypothesis by Alpöge and collaborators and by OpenAI measure placed tensors by geometric functionals and need one arithmetic estimate for one such functional. We study what the geometric axioms give, how the two theories are connected, and what OpenAI's proofs of se",
-          "authors": [
-            "Tokuhiro Eto"
-          ],
-          "tags": [
-            "math.NT"
-          ],
-          "kind": "paper"
         }
       ],
       "source_counts": {
@@ -154,6 +153,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Boundary-value clauses, integrability conventions, and the finite-mass condition in a formal statement of four-dimensional Yang-Mills theory",
+          "url": "https://arxiv.org/abs/2612.40437v1",
+          "published": "2026-12-24T06:50:28Z",
+          "summary": "In November 2026 a working group of physicists and mathematicians published a machine-checked (Lean 4) specification of the existence half of the Jaffe-Witten Yang-Mills problem, together with a submission that satisfies it. The mass-gap half of the problem asks, besides a positive gap, that the theory have a finite ma",
+          "authors": [
+            "Shigemi Ohta"
+          ],
+          "tags": [
+            "hep-lat",
+            "hep-th",
+            "math-ph"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Spectral Convergence and Continuum Gap Persistence in Yang-Mills Theory",
           "url": "https://arxiv.org/abs/2612.30552v1",
           "published": "2026-12-18T11:39:18Z",
@@ -164,22 +179,6 @@
             "Mir Faizal"
           ],
           "tags": [
-            "hep-th"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "The Yang-Mills Mass Gap and Violation of Non-Abelian Bianchi Identity",
-          "url": "https://arxiv.org/abs/2612.28122v2",
-          "published": "2026-12-17T07:53:08Z",
-          "summary": "When the Yang Mills (YM) gauge field contains a line-like singularity of the Dirac type, non-Abelian Bianchi identity is broken and the violation (VNABI) $J_μ(x)$ is found to be equal to Abelian monopole currents $k_μ(x)$ satisfying Abelian conservation conditions. There arise magnetic $(U(1)_m)^3$ kinematical symmetri",
-          "authors": [
-            "Tsuneo Suzuki"
-          ],
-          "tags": [
-            "hep-lat",
-            "hep-ph",
             "hep-th"
           ],
           "kind": "paper"
@@ -275,7 +274,7 @@
         {
           "source": "arxiv",
           "title": "Balanced varieties via the Lefschetz Standard Conjecture",
-          "url": "https://arxiv.org/abs/2612.31454v1",
+          "url": "https://arxiv.org/abs/2612.31454v2",
           "published": "2026-12-18T15:37:30Z",
           "summary": "We show that Grothendieck's Lefschetz Standard Conjecture~$B$, the Generalized Hodge Conjecture in coniveau~$1$, and Voevodsky's Nilpotence Conjecture imply the Balancing Conjecture characterizing balanced varieties of weight $\\le w$ by $H^0(X, Ω_X^q) = 0$ for $q > w$, removing all classical Hodge Conjecture hypotheses",
           "authors": [
