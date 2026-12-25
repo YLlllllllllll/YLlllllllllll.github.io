@@ -1,10 +1,14 @@
 /**
- * Hybrid space backdrop:
- * - Original click-to-boost hyperspace star streaks (WarpSpeed-style)
- * - Approachable planets/stars in world space
+ * Hybrid space backdrop & Career Galaxy flight engine:
+ * - Click / Space = warp boost · RMB hold+drag = look (angle holds on release)
+ * - RMB click = lock body · Ctrl = reverse thrust (flee black hole gravity)
  *
- * LMB / Space = warp boost · RMB hold+drag = look (angle stays on release)
- * RMB click = lock body · Ctrl = reverse thrust (can go negative / flee)
+ * Performance architecture:
+ * - Zero startup warm-up; on-demand texture requests only for visible bodies >= 5 px
+ * - Single camera basis computation per frame
+ * - Dirty-checked HUD writes, completely disabled on mobile (< 721 px)
+ * - Auto-pauses when scrolled below Hero unless Flight View is active
+ * - Zero procedural texture generation under prefers-reduced-motion
  */
 (() => {
   const canvas = document.getElementById("hyperspace");
@@ -12,18 +16,16 @@
 
   const ctx = canvas.getContext("2d", { alpha: false });
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hudMq = window.matchMedia("(min-width: 721px)");
 
-  const STAR_COUNT = 480;
+  const STAR_COUNT = 380;
   const DEPTH = 1000;
   const LY = 900;
-  /** Solar radius — human FOV presence without dominating mid-range */
   const R_SUN = LY * 0.022;
   const PICK_PAD = 34;
   const FOCAL_K = 1.05;
   const MAX_PITCH = 1.2;
-  /** rad per pixel while RMB-dragging */
   const LOOK_SENS = 0.0042;
-  /** movement above this → drag look; below → click lock */
   const CLICK_SLOP = 7;
 
   let W = 0;
@@ -32,13 +34,11 @@
   let cx = 0;
   let cy = 0;
 
-  // classic warp speed (original feel)
   let speed = 0.55;
   let targetSpeed = 0.55;
   let boost = false;
   let brake = false;
 
-  // world flight — true camera orientation (yaw around Y, pitch up/down)
   let camX = 0;
   let camY = 0;
   let camZ = 0;
@@ -46,12 +46,15 @@
   let pitch = 0;
   let time = 0;
   let raf = 0;
-  let pointerX = 0;
-  let pointerY = 0;
-  /** @type {object|null} */
+  let running = false;
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let pointerActive = false;
+  let flightView = false;
+  let heroVisible = true;
+  let hudEnabled = hudMq.matches;
   let locked = null;
 
-  // RMB look: hold+drag turns view; release freezes angle (stable aim)
   let rmbHeld = false;
   let lookDragged = false;
   let lookStartX = 0;
@@ -61,6 +64,7 @@
 
   let stars = [];
   let systems = [];
+  let frameBasis = null;
 
   const hudVel = document.getElementById("hud-vel");
   const hudRange = document.getElementById("hud-range");
@@ -68,6 +72,13 @@
   const hudLock = document.getElementById("hud-lock");
   const bhCaptureEl = document.getElementById("bh-capture");
   let bhCaptured = false;
+
+  const hudCache = {
+    vel: "",
+    range: "",
+    eta: "",
+    lock: "",
+  };
 
   function rand(a, b) {
     return a + Math.random() * (b - a);
@@ -86,6 +97,15 @@
     return x - Math.floor(x);
   }
 
+  // 3 tint palettes x 3 depth buckets = 9 batched stroke calls instead of 380 per frame
+  const STAR_PALETTES = [
+    ["rgba(244,239,228,0.28)", "rgba(244,239,228,0.58)", "rgba(244,239,228,0.92)"],
+    ["rgba(170,210,255,0.28)", "rgba(170,210,255,0.58)", "rgba(170,210,255,0.92)"],
+    ["rgba(240,193,75,0.3)", "rgba(240,193,75,0.62)", "rgba(240,193,75,0.95)"],
+  ];
+  const BUCKET_WIDTHS = [0.8, 1.6, 2.5];
+  const starBuckets = Array.from({ length: 9 }, () => []);
+
   function resetStar(star, randomZ) {
     star.x = (Math.random() - 0.5) * W * 1.5;
     star.y = (Math.random() - 0.5) * H * 1.5;
@@ -93,11 +113,11 @@
     star.pz = star.z;
     const tint = Math.random();
     if (tint > 0.82) {
-      star.r = 240; star.g = 193; star.b = 75;
+      star.r = 240; star.g = 193; star.b = 75; star.pal = 2;
     } else if (tint > 0.65) {
-      star.r = 170; star.g = 210; star.b = 255;
+      star.r = 170; star.g = 210; star.b = 255; star.pal = 1;
     } else {
-      star.r = 244; star.g = 239; star.b = 228;
+      star.r = 244; star.g = 239; star.b = 228; star.pal = 0;
     }
   }
 
@@ -125,7 +145,7 @@
       ...opts,
       x: dir.x * d,
       y: dir.y * d,
-      z: dir.z * d + 40, // ahead of origin
+      z: dir.z * d + 40,
       radius: R_SUN * rSun,
     };
   }
@@ -133,41 +153,36 @@
   function initSystems() {
     if (systems.length) return;
     const catalog = [
-      // —— featured destinations (closer, distinctive) ——
-      { id: "sol", label: "Sol · G2V 恒星", kind: "star", featured: true, th: 0.06, ph: -0.02, distLy: 2.4, rSun: 1.15, hue: [255, 214, 140] },
-      { id: "redgiant", label: "Betel-X · 红巨星", kind: "star", featured: true, th: -0.42, ph: 0.12, distLy: 3.8, rSun: 28, hue: [255, 95, 55] },
-      { id: "supergiant", label: "UY-Analog · 超巨星", kind: "star", featured: true, th: 0.72, ph: 0.08, distLy: 5.5, rSun: 42, hue: [255, 140, 110] },
-      { id: "binary", label: "Sirius-pair · 双星", kind: "binary", featured: true, th: 0.28, ph: -0.1, distLy: 2.8,
-        // near-equal masses so BOTH clearly orbit the barycenter (not a moon)
+      { id: "sol", label: "Sol · G2V", role: "62 → 18 ms Sparse 4D Lane", kind: "star", featured: true, th: 0.08, ph: -0.02, distLy: 2.5, rSun: 1.15, hue: [255, 214, 140] },
+      { id: "redgiant", label: "Betel-X · Red Giant", role: "High-Throughput Compute", kind: "star", featured: true, th: -0.44, ph: 0.12, distLy: 3.9, rSun: 28, hue: [255, 95, 55] },
+      { id: "supergiant", label: "UY-Analog · Supergiant", role: "Frontier Scale", kind: "star", featured: true, th: 0.72, ph: 0.08, distLy: 5.5, rSun: 42, hue: [255, 140, 110] },
+      { id: "binary", label: "Sirius-pair · Binary", role: "GPTQ + SmoothQuant W4A8", kind: "binary", featured: true, th: 0.30, ph: -0.1, distLy: 2.8,
         rSun: 1.25, hue: [255, 235, 190], companionR: 1.05, companionHue: [140, 190, 255],
         orbitSpeed: 0.85 },
-      { id: "bh-core", label: "Eventide · 黑洞", kind: "blackhole", featured: true, th: 0.95, ph: 0.04, distLy: 3.2, rSun: 5.2, hue: [255, 170, 70], spin: 0, mass: 48 },
-      // DSP-like: tiny luminous core + huge jets / magnetic particle flow (not a fat ball)
-      { id: "pulsar", label: "PSR-Δ · 中子星", kind: "neutron", featured: true, th: -0.78, ph: 0.16, distLy: 2.8, rSun: 0.045, spin: 0, spinRate: 0.22, hue: [210, 235, 255] },
-      { id: "dyson", label: "Helios Cage · 戴森球文明", kind: "dyson", featured: true, th: -0.18, ph: -0.06, distLy: 2.4, rSun: 1.2, hue: [255, 220, 150], shell: 2.55 },
-      { id: "mega", label: "Titan-α · 超大类地", kind: "planet", featured: true, biome: "mediterranean", th: 0.18, ph: 0.09, distLy: 1.15, rSun: 4.6 },
-      { id: "gas-mega", label: "Leviathan · 巨型气态", kind: "planet", featured: true, biome: "gas_cream", th: -0.32, ph: -0.04, distLy: 1.45, rSun: 9.5, rings: true },
-      { id: "med", label: "Mediterranean", kind: "planet", biome: "mediterranean", th: 0.5, ph: -0.15, distLy: 2.2, rSun: 0.55 },
-      { id: "lava", label: "Lava World", kind: "planet", biome: "lava", th: 0.65, ph: 0.12, distLy: 2.5, rSun: 0.6 },
+      { id: "bh-core", label: "Eventide · Black Hole", role: "Latency Trap · Ctrl to Flee", kind: "blackhole", featured: true, th: 0.95, ph: 0.04, distLy: 3.2, rSun: 5.2, hue: [255, 170, 70], spin: 0, mass: 48 },
+      { id: "pulsar", label: "PSR-Δ · Neutron Star", role: "Zero-Copy OpenCL Pulse", kind: "neutron", featured: true, th: -0.78, ph: 0.16, distLy: 2.8, rSun: 0.045, spin: 0, spinRate: 0.22, hue: [210, 235, 255] },
+      { id: "dyson", label: "Helios Cage · Dyson Sphere", role: "4-SoC Unified Runtime", kind: "dyson", featured: true, th: -0.22, ph: -0.06, distLy: 2.45, rSun: 1.2, hue: [255, 220, 150], shell: 2.55 },
+      { id: "mega", label: "Titan-α · Terrestrial", role: "BEV3D / IPM Perception", kind: "planet", featured: true, biome: "mediterranean", th: 0.24, ph: 0.09, distLy: 1.32, rSun: 4.3 },
+      { id: "gas-mega", label: "Leviathan · Gas Giant", role: "7× 4K Vision Ring", kind: "planet", featured: true, biome: "gas_cream", th: -0.34, ph: -0.04, distLy: 1.55, rSun: 9.0, rings: true },
+      { id: "med", label: "Mediterranean", kind: "planet", biome: "mediterranean", th: 0.52, ph: -0.15, distLy: 2.3, rSun: 0.55 },
+      { id: "lava", label: "Lava World", kind: "planet", biome: "lava", th: 0.65, ph: 0.12, distLy: 2.6, rSun: 0.6 },
       { id: "ice", label: "Ice World", kind: "planet", biome: "ice", th: -0.7, ph: 0.18, distLy: 2.9, rSun: 0.5, rings: true, ringTint: [180, 210, 255] },
     ];
 
     systems = catalog.map((opts) => {
       const body = placeSystem(opts);
       if (body.kind === "binary") {
-        // Two stars orbit a shared barycenter (not planet–moon). Mass ~ R³.
         const r1 = body.radius;
         const r2 = R_SUN * (opts.companionR || 0.9);
         body.mass1 = Math.pow(opts.rSun || 1, 3);
         body.mass2 = Math.pow(opts.companionR || 0.9, 3);
-        // Prefer near-equal demo masses when ratio would look like a satellite
         if (body.mass1 / body.mass2 > 2.2) {
           const mean = (body.mass1 + body.mass2) * 0.5;
           body.mass1 = mean * 1.15;
           body.mass2 = mean * 0.85;
         }
-        body.sep = (r1 + r2) * 4.2; // wide pair — motion easy to read
-        body.incl = 0.55; // steeper plane so both tracks read in 2D
+        body.sep = (r1 + r2) * 4.2;
+        body.incl = 0.55;
         body.orbitA = 0;
         body.orbitSpeed = opts.orbitSpeed || 0.5;
         body.primary = {
@@ -189,7 +204,6 @@
       return body;
     });
 
-    // filler worlds
     const biomes = ["mediterranean", "arid", "ice", "lava", "ocean", "ashen", "pandora", "gas_blue"];
     for (let i = 0; i < 10; i++) {
       const biome = biomes[i % biomes.length];
@@ -216,9 +230,7 @@
         hue: [255, 220, 160].map((c) => clamp(c + rand(-40, 20), 100, 255)),
       }));
     }
-
-    // progressive idle bake — do not block first frames
-    if (window.DSPTextures) window.DSPTextures.warm(systems);
+    // Intentionally NO DSPTextures.warm(systems): textures bake lazily on demand only when visible.
   }
 
   function lerpAngle(a, b, t) {
@@ -228,27 +240,28 @@
     return a + d * t;
   }
 
-  /** Camera basis: forward / right / up in world space. */
-  function getBasis() {
+  function computeBasis() {
     const cp = Math.cos(pitch);
     const sp = Math.sin(pitch);
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
     const forward = { x: sy * cp, y: sp, z: cy * cp };
-    // right = normalize(forward × worldUp) with worldUp=(0,1,0) → (-forward.z, 0, forward.x) when level
     let rx = -forward.z;
     let rz = forward.x;
-    let rLen = Math.hypot(rx, rz) || 1;
+    const rLen = Math.hypot(rx, rz) || 1;
     rx /= rLen;
     rz /= rLen;
     const right = { x: rx, y: 0, z: rz };
-    // up = right × forward
     const up = {
       x: right.y * forward.z - right.z * forward.y,
       y: right.z * forward.x - right.x * forward.z,
       z: right.x * forward.y - right.y * forward.x,
     };
     return { forward, right, up, focal: H * FOCAL_K };
+  }
+
+  function getBasis() {
+    return frameBasis || computeBasis();
   }
 
   function anglesTo(wx, wy, wz) {
@@ -266,7 +279,6 @@
     };
   }
 
-  /** Snap / ease camera to face a world point (puts it at view center). */
   function faceWorld(wx, wy, wz, t) {
     const a = anglesTo(wx, wy, wz);
     if (t >= 1) {
@@ -280,13 +292,11 @@
     return a;
   }
 
-  /** Warp VFX live in view space — streaks always rush toward screen center (true forward). */
   function warpProject(x, y, z) {
     const k = DEPTH / Math.max(z, 0.001);
     return { x: x * k + cx, y: y * k + cy };
   }
 
-  /** World body → screen via real camera orientation. */
   function projectWorld(wx, wy, wz) {
     const dx = wx - camX;
     const dy = wy - camY;
@@ -312,29 +322,25 @@
   }
 
   function screenRadius(radius, dist) {
-    // Sphere silhouette: α = arcsin(R/D), screen = f·tan(α) = f·R/√(D²−R²)
     if (!(dist > radius * 1.002)) {
       return Math.max(W, H) * 1.8;
     }
     const chord = Math.sqrt(dist * dist - radius * radius);
     const raw = (H * FOCAL_K) * (radius / Math.max(chord, radius * 0.05));
-    // Cap draw size — still overflows viewport when close, avoids huge GPU fill
     return Math.min(raw, Math.max(W, H) * 1.4);
   }
 
-  /** How close the camera may get. */
   function approachLimit(sys) {
     if (sys.kind === "binary") {
       const rMax = Math.max(sys.primary?.radius || sys.radius, sys.comp?.radius || 0);
       return (sys.sep || sys.radius * 2) * 0.5 + rMax * 1.05;
     }
-    if (sys.kind === "blackhole") return sys.radius * 1.02; // almost on the horizon
+    if (sys.kind === "blackhole") return sys.radius * 1.02;
     if (sys.kind === "neutron") return sys.radius * 1.35;
     if (sys.kind === "star" || sys.kind === "dyson") return sys.radius * 1.025;
-    return sys.radius * 1.012; // planets — skim the cloud tops
+    return sys.radius * 1.012;
   }
 
-  /** Both components opposite the barycenter — Keplerian circular binary. */
   function updateBinaryPositions(sys) {
     const m1 = sys.mass1 || 1;
     const m2 = sys.mass2 || 1;
@@ -358,14 +364,40 @@
     }
   }
 
+  function inViewport(x, y, size) {
+    return x + size >= 0 && x - size <= W && y + size >= 0 && y - size <= H;
+  }
+
+  function drawVectorSphereFallback(x, y, size, rgb, isBlackHole) {
+    if (isBlackHole) {
+      ctx.fillStyle = "#000";
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const [r, g, b] = rgb;
+    const grad = ctx.createRadialGradient(
+      x - size * 0.3, y - size * 0.32, size * 0.08,
+      x, y, size
+    );
+    grad.addColorStop(0, `rgb(${Math.min(255, r + 35)},${Math.min(255, g + 35)},${Math.min(255, b + 35)})`);
+    grad.addColorStop(0.65, `rgb(${r},${g},${b})`);
+    grad.addColorStop(1, `rgb(${Math.round(r * 0.25)},${Math.round(g * 0.25)},${Math.round(b * 0.3)})`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function drawStarComponent(star, prox) {
     const p = projectWorld(star.x, star.y, star.z);
     if (!p.visible) return;
     const size = screenRadius(star.radius, p.dist);
-    if (size < 0.4) return;
+    if (size < 0.4 || !inViewport(p.x, p.y, size * 3)) return;
     const hue = star.hue || [255, 220, 150];
     const [r, g, b] = hue;
-    const tex = window.DSPTextures
+    const tex = (!reduced && size >= 5 && window.DSPTextures)
       ? window.DSPTextures.get({ kind: "star", hue, id: star.id }, { lazy: true, priority: Math.floor(prox * 200 + size) })
       : null;
 
@@ -383,12 +415,8 @@
       ctx.fill();
     }
     if (tex) ctx.drawImage(tex, p.x - size, p.y - size, size * 2, size * 2);
-    else {
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    else drawVectorSphereFallback(p.x, p.y, size, hue, false);
+
     if (size < 16 && prox < 0.2) {
       const spike = size * 5;
       ctx.strokeStyle = `rgba(${r},${g},${b},0.28)`;
@@ -441,23 +469,22 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = W * 0.5;
     cy = H * 0.5;
-    pointerX = cx;
-    pointerY = cy;
     if (!stars.length) initStars();
     if (!systems.length) initSystems();
+    updateHeroVisibility();
   }
 
   function drawWarpStars() {
-    // original motion-blur wash
     const reverse = speed < 0;
-    ctx.fillStyle = `rgba(5, 8, 20, ${boost || reverse ? 0.26 : 0.4})`;
+    ctx.fillStyle = `rgba(5, 8, 20, ${boost || reverse ? 0.26 : 0.42})`;
     ctx.fillRect(0, 0, W, H);
+
+    for (let b = 0; b < 9; b++) starBuckets[b].length = 0;
 
     const zStep = Math.abs(speed) * (boost || reverse ? 18 : 7.5);
     for (let i = 0; i < stars.length; i++) {
       const star = stars[i];
       star.pz = star.z;
-      // reverse thrust: streaks rush outward from center
       star.z += reverse ? zStep : -zStep;
 
       if (star.z < 1 || star.z > DEPTH) {
@@ -473,27 +500,46 @@
         continue;
       }
 
-      const size = Math.max(0.4, map(star.z, 0, DEPTH, 3.2, 0.35));
-      const alpha = map(star.z, 0, DEPTH, 1, 0.15);
-      const color = `rgba(${star.r},${star.g},${star.b},${alpha})`;
+      const depthBin = star.z < 330 ? 2 : (star.z < 680 ? 1 : 0);
+      const bucket = starBuckets[star.pal * 3 + depthBin];
+      bucket.push(pp.x, pp.y, p.x, p.y);
+    }
 
-      ctx.beginPath();
-      ctx.moveTo(pp.x, pp.y);
-      ctx.lineTo(p.x, p.y);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = size;
-      ctx.lineCap = "round";
-      ctx.stroke();
+    ctx.lineCap = "round";
+    for (let pal = 0; pal < 3; pal++) {
+      for (let bin = 0; bin < 3; bin++) {
+        const segs = starBuckets[pal * 3 + bin];
+        if (!segs.length) continue;
+        ctx.beginPath();
+        for (let j = 0; j < segs.length; j += 4) {
+          ctx.moveTo(segs[j], segs[j + 1]);
+          ctx.lineTo(segs[j + 2], segs[j + 3]);
+        }
+        ctx.strokeStyle = STAR_PALETTES[pal][bin];
+        ctx.lineWidth = BUCKET_WIDTHS[bin];
+        ctx.stroke();
+      }
+    }
+  }
 
+  function drawStaticStars() {
+    ctx.fillStyle = "#050814";
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < stars.length; i++) {
+      const star = stars[i];
+      const p = warpProject(star.x, star.y, star.z);
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+      const size = Math.max(0.5, map(star.z, 0, DEPTH, 2.2, 0.45));
+      const alpha = map(star.z, 0, DEPTH, 0.85, 0.16);
+      ctx.fillStyle = `rgba(${star.r},${star.g},${star.b},${alpha})`;
       ctx.beginPath();
-      ctx.fillStyle = color;
-      ctx.arc(p.x, p.y, size * 0.55, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   function atmoColor(biome) {
-    const map = {
+    const colorMap = {
       mediterranean: [120, 180, 255],
       arid: [220, 180, 120],
       ice: [180, 210, 255],
@@ -505,14 +551,13 @@
       gas_blue: [140, 180, 255],
       gas_cream: [255, 220, 160],
     };
-    return map[biome] || [140, 190, 255];
+    return colorMap[biome] || [140, 190, 255];
   }
 
   function isGasBiome(biome) {
     return biome === "gas" || String(biome || "").startsWith("gas_");
   }
 
-  /** Saturn-style ring: pass "back" before sphere, "front" after. */
   function drawPlanetRing(sys, p, size, prox, pass) {
     if (!sys.rings && !(isGasBiome(sys.biome) && (sys.featured || (sys.rSun || 0) > 3))) return;
     const tint = sys.ringTint || (isGasBiome(sys.biome) ? [230, 210, 170] : [200, 210, 230]);
@@ -523,7 +568,6 @@
     ctx.translate(p.x, p.y);
     ctx.rotate(tilt);
     ctx.scale(1, 0.3);
-    // half-plane clip: back = top, front = bottom (appears behind / in front of globe)
     ctx.beginPath();
     if (pass === "back") ctx.rect(-outer * 3, -outer * 3, outer * 6, outer * 3);
     else ctx.rect(-outer * 3, 0, outer * 6, outer * 3);
@@ -542,7 +586,6 @@
       ctx.lineWidth = Math.max(1.2, size * w);
       ctx.stroke();
     }
-    // Cassini gap feel
     ctx.beginPath();
     ctx.arc(0, 0, size * 1.48, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(5,8,20,${0.35 + prox * 0.2})`;
@@ -551,10 +594,8 @@
     ctx.restore();
   }
 
-  /** Scrolling cloud / band overlay clipped to disk (near approach only). */
   function drawNearSurfaceDetail(sys, p, size, prox) {
     if (sys.kind !== "planet" || prox < 0.28 || size < 16) return;
-    // Skip heavy overlays when the body already fills the frame (perf)
     if (size > Math.min(W, H) * 0.7) return;
     ctx.save();
     ctx.beginPath();
@@ -563,8 +604,8 @@
 
     if (isGasBiome(sys.biome)) {
       const [ar, ag, ab] = atmoColor(sys.biome);
-      for (let i = 0; i < 7; i++) {
-        const y = p.y - size + (i / 6) * size * 2 + Math.sin(time * 0.4 + i) * size * 0.02;
+      for (let i = 0; i < 6; i++) {
+        const y = p.y - size + (i / 5) * size * 2 + Math.sin(time * 0.4 + i) * size * 0.02;
         const h = size * (0.06 + (i % 3) * 0.02);
         const drift = ((time * (8 + i) + i * 40) % (size * 2.4)) - size * 1.2;
         const g = ctx.createLinearGradient(p.x - size, y, p.x + size, y);
@@ -577,7 +618,7 @@
         ctx.fillRect(p.x - size + drift * 0.15, y - h / 2, size * 2, h);
       }
     } else if (sys.biome === "lava") {
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 8; i++) {
         const a = hash01(i * 11 + 2) * Math.PI * 2 + time * 0.35;
         const rad = size * (0.2 + hash01(i * 5) * 0.7);
         const px = p.x + Math.cos(a) * rad * 0.85;
@@ -592,9 +633,8 @@
         ctx.fill();
       }
     } else {
-      // soft nephogram clouds drifting
       const [ar, ag, ab] = atmoColor(sys.biome);
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         const base = hash01(i * 17 + (sys.id || "").length);
         const cx0 = p.x + (base - 0.5) * size * 1.4 + Math.sin(time * 0.25 + i) * size * 0.08;
         const cy0 = p.y + (hash01(i * 9) - 0.5) * size * 1.1;
@@ -609,30 +649,10 @@
         ctx.ellipse(cx0, cy0, rw, rh, base * 0.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      // night-side city lights (terrestrial / mega)
-      if (prox > 0.45 && (sys.biome === "mediterranean" || sys.biome === "ocean" || sys.biome === "pandora" || sys.featured)) {
-        ctx.globalCompositeOperation = "lighter";
-        for (let i = 0; i < 18; i++) {
-          const u = hash01(i * 13 + 1);
-          const v = hash01(i * 7 + 3);
-          // prefer right limb as "night"
-          if (u < 0.42) continue;
-          const px = p.x - size + u * size * 2;
-          const py = p.y - size + v * size * 2;
-          const dx = (px - p.x) / size;
-          const dy = (py - p.y) / size;
-          if (dx * dx + dy * dy > 0.92) continue;
-          const twinkle = 0.55 + 0.45 * Math.sin(time * 5 + i * 1.7);
-          ctx.fillStyle = `rgba(255, 220, 140, ${(0.15 + prox * 0.35) * twinkle})`;
-          ctx.fillRect(px, py, Math.max(1, size * 0.015), Math.max(1, size * 0.015));
-        }
-        ctx.globalCompositeOperation = "source-over";
-      }
     }
     ctx.restore();
   }
 
-  /** Soft terminator + rim light — cheap sphere shading on top of bake. */
   function drawTerminator(p, size, prox) {
     if (size < 8) return;
     const g = ctx.createLinearGradient(p.x - size * 0.9, p.y - size * 0.3, p.x + size * 0.85, p.y + size * 0.2);
@@ -648,15 +668,15 @@
 
   function drawRedGiantProminence(p, size, prox, hue) {
     const [r, g, b] = hue;
-    for (let i = 0; i < 5; i++) {
-      const a = time * 0.3 + i * 1.3;
+    for (let i = 0; i < 4; i++) {
+      const a = time * 0.3 + i * 1.5;
       const len = size * (0.35 + 0.25 * Math.sin(time * 1.2 + i));
       const x0 = p.x + Math.cos(a) * size * 0.92;
       const y0 = p.y + Math.sin(a) * size * 0.92;
       const x1 = p.x + Math.cos(a) * (size + len);
       const y1 = p.y + Math.sin(a) * (size + len);
       const grd = ctx.createLinearGradient(x0, y0, x1, y1);
-      grd.addColorStop(0, `rgba(${r},${g},${b},${0.35 + prox * 0.3})`);
+      grd.addColorStop(0, `rgba(${r},${g},${b},${0.32 + prox * 0.28})`);
       grd.addColorStop(1, "rgba(255,80,40,0)");
       ctx.strokeStyle = grd;
       ctx.lineWidth = Math.max(2, size * 0.04);
@@ -672,16 +692,10 @@
     }
   }
 
-  /** Runtime: baked texture + cheap corona/atmosphere (DSP look, low CPU). */
   function drawBody(sys, p, size, prox, heavy) {
-    // Binary: two stars around barycenter — no tether, no planet–moon hierarchy
     if (sys.kind === "binary") {
-      const d1 = sys.primary
-        ? Math.hypot(sys.primary.x - camX, sys.primary.y - camY, sys.primary.z - camZ)
-        : 0;
-      const d2 = sys.comp
-        ? Math.hypot(sys.comp.x - camX, sys.comp.y - camY, sys.comp.z - camZ)
-        : 0;
+      const d1 = sys.primary ? Math.hypot(sys.primary.x - camX, sys.primary.y - camY, sys.primary.z - camZ) : 0;
+      const d2 = sys.comp ? Math.hypot(sys.comp.x - camX, sys.comp.y - camY, sys.comp.z - camZ) : 0;
       if (d1 >= d2) {
         if (sys.primary) drawStarComponent(sys.primary, prox);
         if (sys.comp) drawStarComponent(sys.comp, prox);
@@ -689,29 +703,23 @@
         if (sys.comp) drawStarComponent(sys.comp, prox);
         if (sys.primary) drawStarComponent(sys.primary, prox);
       }
-      if (sys.featured && size > 4 && size < H * 0.4) {
-        ctx.font = "600 10px 'IBM Plex Sans', sans-serif";
-        ctx.fillStyle = "rgba(240,193,75,0.75)";
-        ctx.textAlign = "center";
-        ctx.fillText("★ FEATURED", p.x, p.y - size - 8);
-      }
       return;
     }
 
-    const tex = window.DSPTextures
-      ? window.DSPTextures.get(sys, { lazy: true, priority: size > 8 ? Math.floor(prox * 200 + size) : 0 })
+    const canRequestTex = !reduced && size >= 5 && inViewport(p.x, p.y, size);
+    const tex = (canRequestTex && window.DSPTextures)
+      ? window.DSPTextures.get(sys, { lazy: true, priority: (sys.featured ? 120 : 0) + Math.floor(prox * 200 + size) })
       : null;
     const hue = sys.hue || atmoColor(sys.biome) || [255, 220, 150];
     const [r, g, b] = hue;
     const isGiant = sys.kind === "star" && (sys.rSun || 0) >= 8;
 
-    // star / neutron / dyson primary corona
     if (sys.kind === "star" || sys.kind === "neutron" || sys.kind === "dyson") {
       const layers = heavy ? 1 : (size > Math.min(W, H) * 0.55 ? 2 : (2 + Math.floor(prox * 2) + (isGiant ? 1 : 0)));
-      const stretch = isGiant ? 1.55 : 1;
+      const stretch = isGiant ? 1.5 : 1;
       for (let i = layers; i >= 1; i--) {
         const glowR = size * (1.25 + i * (0.55 + prox * 0.5) * stretch);
-        const alpha = ((0.16 + prox * 0.28) / i) * (isGiant ? 0.85 : 1);
+        const alpha = ((0.15 + prox * 0.25) / i) * (isGiant ? 0.82 : 1);
         const glow = ctx.createRadialGradient(p.x, p.y, size * 0.85, p.x, p.y, glowR);
         glow.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
         glow.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.25})`);
@@ -721,10 +729,9 @@
         ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (isGiant && prox > 0.2 && !heavy) drawRedGiantProminence(p, size, prox, hue);
+      if (isGiant && prox > 0.2 && !heavy && !reduced) drawRedGiantProminence(p, size, prox, hue);
     }
 
-    // planet atmosphere halo
     if (sys.kind === "planet" && size > 6 && !heavy) {
       const [ar, ag, ab] = atmoColor(sys.biome);
       const atmoR = size * (1.08 + prox * 0.14 + ((sys.rSun || 1) > 3 ? 0.08 : 0));
@@ -739,14 +746,12 @@
       ctx.fill();
     }
 
-    // —— black hole: Doppler disk + flickering photon ring ——
     if (sys.kind === "blackhole") {
       sys.spin = (sys.spin || 0) + 0.008 + speed * 0.002;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(sys.spin * 0.15);
       ctx.scale(1, 0.32);
-      // outer disk
       const disk = ctx.createRadialGradient(0, 0, size * 0.5, 0, 0, size * 3.0);
       disk.addColorStop(0, "rgba(255,210,120,0)");
       disk.addColorStop(0.28, `rgba(255,190,90,${0.5 + prox * 0.35})`);
@@ -757,7 +762,7 @@
       ctx.beginPath();
       ctx.arc(0, 0, size * 3.0, 0, Math.PI * 2);
       ctx.fill();
-      // Doppler bright crescent
+
       const dop = ctx.createRadialGradient(size * 1.1, 0, 0, size * 1.1, 0, size * 1.4);
       dop.addColorStop(0, `rgba(255,255,220,${0.45 + prox * 0.35})`);
       dop.addColorStop(1, "rgba(255,120,40,0)");
@@ -765,48 +770,26 @@
       ctx.beginPath();
       ctx.arc(size * 1.1, 0, size * 1.4, 0, Math.PI * 2);
       ctx.fill();
-      // spiral hotspots
-      for (let i = 0; i < 4; i++) {
-        const a = sys.spin * 2.2 + i * 1.6;
-        const rad = size * (1.1 + (i % 2) * 0.45);
-        const hx = Math.cos(a) * rad;
-        const hy = Math.sin(a) * rad;
-        const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, size * 0.35);
-        hg.addColorStop(0, `rgba(255,240,180,${0.35 + prox * 0.25})`);
-        hg.addColorStop(1, "rgba(255,80,20,0)");
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(hx, hy, size * 0.35, 0, Math.PI * 2);
-        ctx.fill();
-      }
       ctx.restore();
+
       const flicker = 0.7 + 0.3 * Math.sin(time * 11);
       ctx.strokeStyle = `rgba(255, 230, 180, ${(0.5 + prox * 0.4) * flicker})`;
       ctx.lineWidth = Math.max(1.4, size * 0.07);
       ctx.beginPath();
       ctx.arc(p.x, p.y, size * 1.08, 0, Math.PI * 2);
       ctx.stroke();
-      // secondary faint ring
+
       ctx.strokeStyle = `rgba(255, 160, 80, ${0.2 + prox * 0.2})`;
       ctx.lineWidth = Math.max(1, size * 0.03);
       ctx.beginPath();
       ctx.arc(p.x, p.y, size * 1.22, 0, Math.PI * 2);
       ctx.stroke();
-      const lens = ctx.createRadialGradient(p.x, p.y, size * 0.85, p.x, p.y, size * 2.1);
-      lens.addColorStop(0, "rgba(0,0,0,0)");
-      lens.addColorStop(0.5, `rgba(60,20,30,${0.14 + prox * 0.18})`);
-      lens.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = lens;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size * 2.1, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    // neutron — DSP-style: tiny core + bipolar jets + magnetic particle flow
     if (sys.kind === "neutron") {
       sys.spin = (sys.spin || 0) + (sys.spinRate || 0.06);
       const flowR = Math.max(size * 18, 36);
-      const nFlow = heavy ? 8 : (size > 40 ? 10 : 18);
+      const nFlow = heavy ? 6 : 12;
       for (let i = 0; i < nFlow; i++) {
         const phase = time * 1.8 + i * 0.55 + sys.spin;
         const lobe = (i % 2 === 0) ? 1 : -1;
@@ -821,20 +804,6 @@
         ctx.arc(px, py, Math.max(0.7, size * 0.35 * (1 - t * 0.6)), 0, Math.PI * 2);
         ctx.fill();
       }
-      // field-line arcs
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(sys.spin * 0.4);
-      for (let i = 0; i < 6; i++) {
-        const s = (i / 6) * Math.PI * 2 + time * 0.5;
-        ctx.strokeStyle = `rgba(140, 200, 255, ${0.12 + prox * 0.2})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, flowR * 0.45, flowR * 0.12, s, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
-
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(sys.spin);
@@ -845,91 +814,29 @@
       beam.addColorStop(1, "rgba(140,200,255,0)");
       ctx.fillStyle = beam;
       ctx.fillRect(-Math.max(size * 0.55, 1.2), -bh, Math.max(size * 1.1, 2.2), bh * 2);
-      ctx.fillStyle = `rgba(160,210,255,${0.14 + prox * 0.18})`;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-size * 2.2, -bh * 0.75);
-      ctx.lineTo(size * 2.2, -bh * 0.75);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-size * 2.2, bh * 0.75);
-      ctx.lineTo(size * 2.2, bh * 0.75);
-      ctx.closePath();
-      ctx.fill();
       ctx.restore();
-      const pulse = Math.pow(0.5 + 0.5 * Math.sin(time * 22), 4);
-      const flash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(size * 12, 40));
-      flash.addColorStop(0, `rgba(230,245,255,${0.55 * pulse})`);
-      flash.addColorStop(1, "rgba(120,180,255,0)");
-      ctx.fillStyle = flash;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(size * 12, 40), 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    // ring back (behind globe)
     if (sys.kind === "planet" && !heavy) drawPlanetRing(sys, p, size, prox, "back");
 
-    // main sphere from prebaked texture
     if (tex) {
       ctx.drawImage(tex, p.x - size, p.y - size, size * 2, size * 2);
     } else {
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-      ctx.fill();
+      drawVectorSphereFallback(p.x, p.y, size, hue, sys.kind === "blackhole");
     }
 
     if (sys.kind === "planet" && !heavy) {
       drawTerminator(p, size, prox);
-      drawNearSurfaceDetail(sys, p, size, prox);
+      if (!reduced) drawNearSurfaceDetail(sys, p, size, prox);
     }
 
-    // Sol granulation shimmer when close
-    if (sys.id === "sol" && prox > 0.35 && size > 20 && !heavy) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size * 0.98, 0, Math.PI * 2);
-      ctx.clip();
-      for (let i = 0; i < 8; i++) {
-        const a = hash01(i * 3) * Math.PI * 2 + time * 0.15;
-        const rad = size * hash01(i * 8) * 0.85;
-        const px = p.x + Math.cos(a) * rad;
-        const py = p.y + Math.sin(a) * rad;
-        ctx.fillStyle = `rgba(255,180,80,${0.04 + prox * 0.06})`;
-        ctx.beginPath();
-        ctx.arc(px, py, size * 0.08, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-
-    // proximity specular sheen on planets
-    if (sys.kind === "planet" && prox > 0.3 && !heavy) {
-      const spec = ctx.createRadialGradient(
-        p.x - size * 0.28, p.y - size * 0.32, 0,
-        p.x - size * 0.28, p.y - size * 0.32, size * 0.55
-      );
-      spec.addColorStop(0, `rgba(255,255,255,${0.08 + prox * 0.2})`);
-      spec.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = spec;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // ring front
     if (sys.kind === "planet" && !heavy) drawPlanetRing(sys, p, size, prox, "front");
 
-    // —— Dyson: denser lattice + energy spokes + beacons ——
     if (sys.kind === "dyson" && !heavy) {
       const shellR = size * (sys.shell || 2.2);
       ctx.save();
-      // energy spokes from star to shell
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2 + time * 0.08;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + time * 0.08;
         const pulse = 0.4 + 0.6 * Math.sin(time * 2.5 + i);
         ctx.strokeStyle = `rgba(120, 220, 255, ${(0.08 + prox * 0.18) * pulse})`;
         ctx.lineWidth = Math.max(1, size * 0.02);
@@ -940,8 +847,8 @@
       }
       ctx.strokeStyle = `rgba(255, 200, 120, ${0.42 + prox * 0.45})`;
       ctx.lineWidth = Math.max(1, size * 0.045);
-      for (let i = -4; i <= 4; i++) {
-        const k = i / 4.2;
+      for (let i = -3; i <= 3; i++) {
+        const k = i / 3.4;
         const ry = shellR * Math.sqrt(Math.max(0.04, 1 - k * k));
         ctx.beginPath();
         ctx.ellipse(p.x, p.y + k * shellR * 0.12, ry, ry * 0.26, 0, 0, Math.PI * 2);
@@ -950,45 +857,16 @@
       ctx.beginPath();
       ctx.arc(p.x, p.y, shellR, 0, Math.PI * 2);
       ctx.stroke();
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI + time * 0.07;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI + time * 0.07;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, shellR * Math.abs(Math.cos(a)), shellR, a, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(100, 210, 255, ${0.2 + prox * 0.32})`;
         ctx.stroke();
       }
-      if (prox > 0.15 && size < Math.min(W, H) * 0.7) {
-        const nPanel = size > 80 ? 16 : 36;
-        for (let i = 0; i < nPanel; i++) {
-          const a = hash01(i * 7 + 3) * Math.PI * 2 + time * 0.12;
-          const b = (hash01(i * 3) - 0.5) * 1.55;
-          const px = p.x + Math.cos(a) * shellR * Math.cos(b);
-          const py = p.y + Math.sin(a) * shellR * Math.cos(b) * 0.88;
-          const pr = size * 0.085;
-          const lit = 0.5 + 0.5 * Math.sin(time * 3 + i);
-          ctx.fillStyle = `rgba(255, 230, 160, ${(0.06 + prox * 0.1) * lit})`;
-          ctx.fillRect(px - pr, py - pr * 0.35, pr * 2, pr * 0.7);
-        }
-        for (let i = 0; i < 5; i++) {
-          const a = time * 0.4 + i * 1.25;
-          const bx = p.x + Math.cos(a) * shellR * 0.92;
-          const by = p.y + Math.sin(a) * shellR * 0.75;
-          const blink = 0.45 + 0.55 * Math.sin(time * 5 + i * 2);
-          ctx.fillStyle = `rgba(80, 230, 255, ${0.4 * blink + prox * 0.25})`;
-          ctx.beginPath();
-          ctx.arc(bx, by, Math.max(2, size * 0.055), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = `rgba(120, 240, 255, ${0.25 * blink})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(bx, by, size * 0.14, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
       ctx.restore();
     }
 
-    // star diffraction when distant
     if (sys.kind === "star" && size < 18 && prox < 0.15) {
       const spike = size * 5;
       ctx.strokeStyle = `rgba(${r},${g},${b},0.3)`;
@@ -998,20 +876,12 @@
       ctx.moveTo(p.x, p.y - spike * 0.65); ctx.lineTo(p.x, p.y + spike * 0.65);
       ctx.stroke();
     }
-
-    // featured tag
-    if (sys.featured && size > 4 && size < H * 0.4) {
-      ctx.font = "600 10px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = "rgba(240,193,75,0.75)";
-      ctx.textAlign = "center";
-      ctx.fillText("★ FEATURED", p.x, p.y - size - 8);
-    }
   }
 
-  function drawLockReticle(x, y, size, label) {
+  function drawLockReticle(x, y, size, sys) {
     const r = Math.max(16, size * 1.12 + 8);
     const t = 7;
-    ctx.strokeStyle = "rgba(240,193,75,0.95)";
+    ctx.strokeStyle = "rgba(242,198,109,0.95)";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(x - r, y - r + t); ctx.lineTo(x - r, y - r); ctx.lineTo(x - r + t, y - r);
@@ -1019,10 +889,15 @@
     ctx.moveTo(x + r, y + r - t); ctx.lineTo(x + r, y + r); ctx.lineTo(x + r - t, y + r);
     ctx.moveTo(x - r + t, y + r); ctx.lineTo(x - r, y + r); ctx.lineTo(x - r, y + r - t);
     ctx.stroke();
-    ctx.font = "600 11px 'IBM Plex Sans', sans-serif";
-    ctx.fillStyle = "rgba(240,193,75,0.95)";
+    ctx.font = "500 12px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = "rgba(242,198,109,0.96)";
     ctx.textAlign = "center";
-    ctx.fillText(`LOCK · ${label}`, x, y - r - 10);
+    ctx.fillText(`LOCK · ${sys.label}`, x, y - r - 12);
+    if (sys.role) {
+      ctx.font = "400 11px 'IBM Plex Sans', sans-serif";
+      ctx.fillStyle = "rgba(124,230,212,0.9)";
+      ctx.fillText(sys.role, x, y + r + 18);
+    }
   }
 
   function formatDist(ly) {
@@ -1042,7 +917,7 @@
   let bodySortTick = 0;
   let bodySortCache = [];
 
-  function drawBodies() {
+  function drawBodies(hovered) {
     if ((bodySortTick++ & 7) === 0 || bodySortCache.length !== systems.length) {
       bodySortCache = systems.slice().sort((a, b) => {
         const da = Math.hypot(a.x - camX, a.y - camY, a.z - camZ);
@@ -1057,6 +932,7 @@
       if (!p.visible || size < 0.5) continue;
       if (size < 3 && !sys.featured && (!locked || locked.id !== sys.id)) continue;
       if (dist < sys.radius * 0.96) continue;
+      if (!inViewport(p.x, p.y, size * 3.2)) continue;
 
       const proxScreen = proximityDetail(size);
       const proxPhys = clamp(1 - (dist - sys.radius) / (sys.radius * 50), 0, 1);
@@ -1067,12 +943,16 @@
 
       if (heavy) continue;
 
-      if (locked && locked.id === sys.id) drawLockReticle(p.x, p.y, size, sys.label);
-      else if (size < H * 0.42) {
-        ctx.font = "500 11px 'IBM Plex Sans', sans-serif";
-        ctx.fillStyle = "rgba(220,230,245,0.5)";
+      // Never draw floating labels over Hero editorial copy unless locked, hovered, or in Flight View.
+      const isLocked = locked && locked.id === sys.id;
+      const isHovered = hovered && hovered.id === sys.id;
+      if (isLocked) {
+        drawLockReticle(p.x, p.y, size, sys);
+      } else if ((flightView || isHovered) && size < H * 0.42) {
+        ctx.font = "500 11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = isHovered ? "rgba(255,249,235,0.9)" : "rgba(220,230,245,0.62)";
         ctx.textAlign = "center";
-        ctx.fillText(`${sys.label} · ${formatDist(dist / LY)}`, p.x, p.y + size + 14);
+        ctx.fillText(`${sys.label} · ${formatDist(dist / LY)}`, p.x, p.y + size + 16);
       }
     }
   }
@@ -1118,13 +998,11 @@
     }
   }
 
-  /** True when ship is stuck on / inside the near-horizon shell. */
   function isBlackHoleCaptured() {
     for (const sys of systems) {
       if (sys.kind !== "blackhole") continue;
       const dist = Math.hypot(sys.x - camX, sys.y - camY, sys.z - camZ);
       const stopAt = approachLimit(sys);
-      // glued to horizon, or deep in the well where reverse can't open range
       if (dist <= stopAt * 1.12) return true;
       const near = clamp(1 - (dist - sys.radius) / (sys.radius * 28), 0, 1);
       if (near > 0.88 && Math.abs(speed) < 0.9) return true;
@@ -1139,7 +1017,6 @@
       bhCaptured = true;
       bhCaptureEl.hidden = false;
     } else if (!trapped && bhCaptured) {
-      // allow clear only if you somehow flee far enough
       let stillNear = false;
       for (const sys of systems) {
         if (sys.kind !== "blackhole") continue;
@@ -1156,7 +1033,6 @@
     }
   }
 
-  /** Only black holes gravitationally pull the ship. */
   function applyGravity(dt) {
     for (const sys of systems) {
       if (sys.kind !== "blackhole") continue;
@@ -1194,12 +1070,9 @@
     const signedStep = speed * (LY * 0.0045) * dt * 60;
     const reverse = speed < -0.05;
 
-    // Target lock aims the camera — but RMB look drag takes priority (stable free aim)
     if (locked && !rmbHeld) {
       const aim = aimAtLocked(boost || reverse ? 1 : 0.45);
-      if (!aim) {
-        // fall through
-      } else {
+      if (aim) {
         const dist = aim.dist || 1;
         const ux = aim.dx / dist;
         const uy = aim.dy / dist;
@@ -1207,7 +1080,6 @@
         const stopAt = approachLimit(locked);
 
         if (boost && !brake) {
-          // approach along LOS — allow hugging the limit for max angular size
           if (dist > stopAt) {
             const go = Math.min(Math.abs(signedStep) * 1.6, dist - stopAt);
             camX += ux * go;
@@ -1215,13 +1087,11 @@
             camZ += uz * go;
           }
         } else if (reverse || brake) {
-          // Ctrl reverse: flee along -LOS (away from lock)
           const go = Math.abs(signedStep) * 1.45;
           camX -= ux * go;
           camY -= uy * go;
           camZ -= uz * go;
         }
-        // no passive gravity creep for normal bodies — only black holes pull
       }
     } else {
       const { forward } = getBasis();
@@ -1235,7 +1105,6 @@
       camZ += forward.z * go;
     }
 
-    // binaries: both stars orbit the barycenter (opposite sides)
     for (const sys of systems) {
       if (sys.kind !== "binary" || !sys.primary || !sys.comp) continue;
       sys.orbitA = (sys.orbitA || 0) + dt * (sys.orbitSpeed || 0.5);
@@ -1246,71 +1115,109 @@
     collide();
   }
 
+  function writeHudIfChanged(el, key, value) {
+    if (!el || hudCache[key] === value) return;
+    hudCache[key] = value;
+    el.textContent = value;
+  }
+
   function updateHud() {
-    if (hudVel) {
-      if (brake || speed < -0.05) {
-        hudVel.textContent = `${(speed * 0.08).toFixed(2)} c · REV`;
-      } else if (boost) {
-        const warp = speed / 0.55;
-        hudVel.textContent = `${Math.min(2, 0.4 + warp * 0.35).toFixed(2)} c · WARP`;
-      } else {
-        hudVel.textContent = `${(speed * 0.08).toFixed(2)} c`;
-      }
+    if (!hudEnabled) return;
+
+    let velText;
+    if (brake || speed < -0.05) {
+      velText = `${(speed * 0.08).toFixed(2)} c · REV`;
+    } else if (boost) {
+      const warp = speed / 0.55;
+      velText = `${Math.min(2, 0.4 + warp * 0.35).toFixed(2)} c · WARP`;
+    } else {
+      velText = `${(speed * 0.08).toFixed(2)} c`;
     }
+    writeHudIfChanged(hudVel, "vel", velText);
+
     if (!locked) {
-      if (hudLock) hudLock.textContent = "—";
-      if (hudRange) hudRange.textContent = "—";
-      if (hudEta) hudEta.textContent = "—";
+      writeHudIfChanged(hudLock, "lock", "—");
+      writeHudIfChanged(hudRange, "range", "—");
+      writeHudIfChanged(hudEta, "eta", "—");
       return;
     }
+
     const dist = Math.hypot(locked.x - camX, locked.y - camY, locked.z - camZ);
     const surface = Math.max(0, dist - approachLimit(locked));
     let closing;
     if (boost && !brake) {
       closing = Math.abs(speed) * LY * 0.0045 * 60 * 1.35;
     } else if (brake || speed < 0) {
-      closing = -Math.abs(speed) * LY * 0.0045 * 60 * 1.45; // negative = opening
+      closing = -Math.abs(speed) * LY * 0.0045 * 60 * 1.45;
     } else {
       closing = speed * LY * 0.00055 * 60;
     }
-    if (hudLock) hudLock.textContent = locked.label;
-    if (hudRange) hudRange.textContent = formatDist(dist / LY);
-    if (hudEta) {
-      if (closing > 1e-6) hudEta.textContent = formatEta(surface / closing);
-      else if (closing < -1e-6) hudEta.textContent = `flee ${formatEta(Math.abs(surface / closing))}`;
-      else hudEta.textContent = "—";
-    }
+
+    let etaText = "—";
+    if (closing > 1e-6) etaText = formatEta(surface / closing);
+    else if (closing < -1e-6) etaText = `flee ${formatEta(Math.abs(surface / closing))}`;
+
+    writeHudIfChanged(hudLock, "lock", locked.label);
+    writeHudIfChanged(hudRange, "range", formatDist(dist / LY));
+    writeHudIfChanged(hudEta, "eta", etaText);
+  }
+
+  function shouldAnimate() {
+    return !reduced && !document.hidden && (heroVisible || flightView);
+  }
+
+  function ensureLoop() {
+    if (running || !shouldAnimate()) return;
+    running = true;
+    frame._last = 0;
+    raf = requestAnimationFrame(frame);
+  }
+
+  function stopLoop() {
+    if (!running) return;
+    running = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
   }
 
   function frame(ts) {
+    if (!shouldAnimate()) {
+      stopLoop();
+      return;
+    }
     if (!frame._last) frame._last = ts;
     const dt = clamp((ts - frame._last) / 1000, 0, 0.05);
     frame._last = ts;
     time += dt;
 
-    // speed model: Ctrl reverses through zero into negative thrust
     if (brake) targetSpeed = -2.4;
     else if (boost) targetSpeed = 2.8;
     else targetSpeed = 0.55;
     speed += (targetSpeed - speed) * (brake ? 0.14 : 0.08);
 
-    // orientation + motion first so projection matches where we look/fly
+    frameBasis = computeBasis();
     fly(dt);
+    frameBasis = computeBasis();
+
+    const hovered = (pointerActive && (flightView || heroVisible))
+      ? pickSystem(pointerX, pointerY)
+      : null;
+
     drawWarpStars();
-    drawBodies();
+    drawBodies(hovered);
     updateHud();
     updateBhCaptureWarning();
 
-    // center cue (= lock aim point)
-    ctx.fillStyle = `rgba(240,200,100,${0.25 + (boost ? 0.35 : 0) + (locked ? 0.35 : 0) + (brake ? 0.2 : 0)})`;
-    ctx.beginPath();
-    ctx.arc(cx, cy, locked ? 3 : 2, 0, Math.PI * 2);
-    ctx.fill();
+    if (flightView || locked || boost || brake) {
+      ctx.fillStyle = `rgba(240,200,100,${0.25 + (boost ? 0.35 : 0) + (locked ? 0.35 : 0) + (brake ? 0.2 : 0)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, locked ? 3 : 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    const hover = pickSystem(pointerX, pointerY);
-    if (hover && (!locked || locked.id !== hover.id)) {
-      const { p, size } = systemScreen(hover);
-      ctx.strokeStyle = "rgba(220,230,245,0.35)";
+    if (hovered && (!locked || locked.id !== hovered.id)) {
+      const { p, size } = systemScreen(hovered);
+      ctx.strokeStyle = "rgba(220,230,245,0.38)";
       ctx.beginPath();
       ctx.arc(p.x, p.y, Math.max(12, size * 1.15 + 6), 0, Math.PI * 2);
       ctx.stroke();
@@ -1318,6 +1225,52 @@
 
     raf = requestAnimationFrame(frame);
   }
+
+  function renderReducedStatic() {
+    frameBasis = computeBasis();
+    drawStaticStars();
+    drawBodies(null);
+    updateHud();
+  }
+
+  function updateHeroVisibility() {
+    heroVisible = window.scrollY < Math.max(520, H * 1.15);
+    document.body.classList.toggle("is-below-hero", !heroVisible);
+    if (shouldAnimate()) ensureLoop();
+    else stopLoop();
+  }
+
+  function notifyLockChange() {
+    window.dispatchEvent(new CustomEvent("spaceflight:lock", {
+      detail: { id: locked ? locked.id : null, label: locked ? locked.label : null, role: locked ? locked.role : null },
+    }));
+  }
+
+  function setLock(body) {
+    locked = body;
+    if (locked) faceWorld(locked.x, locked.y, locked.z, 1);
+    updateHud();
+    notifyLockChange();
+    if (reduced) renderReducedStatic();
+  }
+
+  function setFlightView(active) {
+    flightView = Boolean(active);
+    document.body.classList.toggle("is-flight-view", flightView);
+    window.dispatchEvent(new CustomEvent("spaceflight:view", { detail: { active: flightView } }));
+    if (shouldAnimate()) ensureLoop();
+    else if (reduced) renderReducedStatic();
+  }
+
+  hudMq.addEventListener("change", (e) => {
+    hudEnabled = e.matches;
+    if (hudEnabled) updateHud();
+  });
+
+  window.addEventListener("scroll", () => {
+    window.__DSP_BUSY_UNTIL = performance.now() + 180;
+    updateHeroVisibility();
+  }, { passive: true });
 
   window.addEventListener("resize", () => {
     const keep = { stars, systems, locked, camX, camY, camZ, yaw, pitch };
@@ -1329,11 +1282,13 @@
     locked = keep.locked
       ? systems.find((s) => s.id === keep.locked.id) || null
       : null;
+    if (reduced) renderReducedStatic();
   }, { passive: true });
 
   window.addEventListener("pointermove", (e) => {
     pointerX = e.clientX;
     pointerY = e.clientY;
+    pointerActive = true;
     if (!rmbHeld) return;
     const dx = e.clientX - lookLastX;
     const dy = e.clientY - lookLastY;
@@ -1342,23 +1297,15 @@
     const total = Math.hypot(e.clientX - lookStartX, e.clientY - lookStartY);
     if (!lookDragged && total > CLICK_SLOP) {
       lookDragged = true;
-      // break target-lock so drag can free-aim without fighting faceWorld
-      if (locked) locked = null;
+      if (locked) setLock(null);
       document.body.style.cursor = "grabbing";
     }
-    if (lookDragged || total > 0) {
-      // only turn after we commit to a drag (keeps click crisp)
-      if (lookDragged) applyLookDelta(dx, dy);
-    }
+    if (lookDragged) applyLookDelta(dx, dy);
   }, { passive: true });
 
-  function setLock(body) {
-    locked = body;
-    if (locked) faceWorld(locked.x, locked.y, locked.z, 1);
-  }
-
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button, .panel, .section, .hud")) return;
+    if (!flightView && e.target.closest("a, button, input, .surface, .section, .topbar, .hud")) return;
+    if (e.target.closest(".flight-exit-btn")) return;
     if (e.button === 2) {
       rmbHeld = true;
       lookDragged = false;
@@ -1370,10 +1317,10 @@
     }
     if (e.button === 0) boost = true;
   });
+
   window.addEventListener("pointerup", (e) => {
     if (e.button === 0) boost = false;
     if (e.button === 2 && rmbHeld) {
-      // short click = toggle body lock; drag = look only (angle already applied)
       if (!lookDragged) {
         const hit = pickSystem(e.clientX, e.clientY);
         if (hit && locked && locked.id === hit.id) setLock(null);
@@ -1384,31 +1331,43 @@
       document.body.style.cursor = "";
     }
   });
+
   window.addEventListener("pointercancel", () => {
     boost = false;
     rmbHeld = false;
     lookDragged = false;
     document.body.style.cursor = "";
   });
+
   window.addEventListener("contextmenu", (e) => {
-    if (!e.target.closest("a, button, .panel, .section")) e.preventDefault();
+    if (flightView || !e.target.closest("a, button, input, .surface, .section, .topbar")) {
+      e.preventDefault();
+    }
   });
 
   window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && flightView) {
+      setFlightView(false);
+      return;
+    }
     if (e.target.closest("input, textarea, a, button")) return;
-    if (e.code === "Space") {
+    if (e.code === "Space" && (heroVisible || flightView)) {
       e.preventDefault();
       boost = true;
     }
     if (e.code === "ControlLeft" || e.code === "ControlRight") {
-      e.preventDefault();
-      brake = true;
+      if (heroVisible || flightView) {
+        e.preventDefault();
+        brake = true;
+      }
     }
   });
+
   window.addEventListener("keyup", (e) => {
     if (e.code === "Space") boost = false;
     if (e.code === "ControlLeft" || e.code === "ControlRight") brake = false;
   });
+
   window.addEventListener("blur", () => {
     boost = false;
     brake = false;
@@ -1417,26 +1376,41 @@
     document.body.style.cursor = "";
   });
 
-  resize();
-  // stars/systems created inside resize — avoid double initSystems (was sync-baking twice)
-
-  if (reduced) {
-    ctx.fillStyle = "#050814";
-    ctx.fillRect(0, 0, W, H);
-    drawBodies();
-    const hint = document.getElementById("warp-hint");
-    if (hint) hint.hidden = true;
-  } else {
-    // paint immediately; textures fill in via idle bake
-    requestAnimationFrame(frame);
-  }
-
   document.addEventListener("visibilitychange", () => {
     if (reduced) return;
-    if (document.hidden) cancelAnimationFrame(raf);
-    else {
-      frame._last = 0;
-      requestAnimationFrame(frame);
-    }
+    if (document.hidden) stopLoop();
+    else ensureLoop();
   });
+
+  window.SpaceFlight = {
+    lockById(id) {
+      if (!id) {
+        setLock(null);
+        return;
+      }
+      const target = systems.find((s) => s.id === id);
+      if (target) setLock(target);
+    },
+    toggleFlightView(force) {
+      setFlightView(typeof force === "boolean" ? force : !flightView);
+    },
+    resetCourse() {
+      camX = 0; camY = 0; camZ = 0;
+      yaw = 0; pitch = 0;
+      speed = 0.55; targetSpeed = 0.55;
+      setLock(null);
+      if (bhCaptureEl) bhCaptureEl.hidden = true;
+      bhCaptured = false;
+    },
+    isFlightView() {
+      return flightView;
+    },
+  };
+
+  resize();
+  if (reduced) {
+    renderReducedStatic();
+  } else {
+    ensureLoop();
+  }
 })();
