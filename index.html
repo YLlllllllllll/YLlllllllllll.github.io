@@ -477,52 +477,53 @@
           </div>
         </section>
 
-        <!-- 02 · COSMIC ARCADE (3 Playable 60 FPS Games + Mission Patches) -->
+        <!-- 02 · COSMIC ARCADE (3 High-Precision WebGL2 PBR 3D Games + Scene-Graph Inspector) -->
         <section class="section" id="arcade" aria-labelledby="arcade-heading">
           <div class="cinema-wrap">
             <div class="section-bar">
               <div>
-                <h2 class="section-heading" id="arcade-heading">Cosmic Arcade</h2>
-                <p class="section-sub">Three deterministic 60 FPS browser games — wave survivors, SpaceX-style zero-G docking, and 18 ms vs 62 ms highway reflex.</p>
+                <h2 class="section-heading" id="arcade-heading">Cosmic Arcade · WebGL2 PBR</h2>
+                <p class="section-sub">Three real-time 3D PBR games with ACES filmic tone mapping, HDR bloom, procedural normal/roughness maps, 3D fracture physics, and a live scene-graph render inspector.</p>
               </div>
               <button type="button" class="ghost-btn" id="arcade-flight-btn">3D Free Flight ↗</button>
             </div>
 
             <div class="arcade-console">
               <div class="arcade-topbar">
-                <div class="arcade-modes" role="tablist" aria-label="Select mini-game">
-                  <button type="button" class="arcade-mode-btn is-active" role="tab" aria-selected="true" data-arcade-mode="survivors">
-                    Silicon Survivors
+                <div class="arcade-modes" role="tablist" aria-label="Select 3D game">
+                  <button type="button" class="arcade-mode-btn is-active" role="tab" aria-selected="true" data-arcade-mode="highway">
+                    18 ms Highway Run
                   </button>
                   <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="dock">
                     Orbital Dock
                   </button>
-                  <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="highway">
-                    18 ms Highway Run
+                  <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="survivors">
+                    Silicon Survivors
                   </button>
                 </div>
 
                 <div class="arcade-hud">
                   <span><i id="arc-k1">Score</i> <strong id="arc-v1">0</strong></span>
-                  <span><i id="arc-k2">Wave</i> <strong id="arc-v2">W1 · Lv1</strong></span>
-                  <span><i id="arc-k3">Hull</i> <strong id="arc-v3">● ● ● ●</strong></span>
+                  <span><i id="arc-k2">Speed</i> <strong id="arc-v2">148 km/h</strong></span>
+                  <span><i id="arc-k3">Pipeline</i> <strong id="arc-v3">18 ms QNN</strong></span>
                   <span><i id="arc-k4">Best</i> <strong id="arc-v4">0</strong></span>
-                  <button type="button" class="mini-btn" id="hwy-lag-toggle" hidden>Pipeline: 18 ms (Crisp)</button>
+                  <button type="button" class="mini-btn" id="hwy-lag-toggle">Pipeline: 18 ms (Crisp)</button>
                   <button type="button" class="mini-btn" id="arcade-sfx" aria-pressed="true">SFX: On</button>
                   <button type="button" class="mini-btn" id="arcade-reset">Reset</button>
                 </div>
               </div>
 
               <div class="arcade-stage">
-                <canvas id="arcade-canvas" tabindex="0" aria-label="Interactive Cosmic Arcade canvas"></canvas>
+                <canvas id="arcade-canvas" tabindex="0" aria-label="Interactive WebGL2 PBR 3D Cosmic Arcade viewport"></canvas>
+                <canvas id="arcade-hud-canvas" aria-hidden="true"></canvas>
 
                 <div class="arcade-overlay" id="arcade-overlay">
-                  <p class="arcade-kicker" id="arcade-ov-kicker">SILICON SURVIVORS · 60 FPS</p>
-                  <h3 class="arcade-title" id="arcade-ov-title">Hold the 18 ms perimeter</h3>
+                  <p class="arcade-kicker" id="arcade-ov-kicker">18 MS HIGHWAY RUN · WEBGL2 PBR · PRESS L FOR 62 MS LAG</p>
+                  <h3 class="arcade-title" id="arcade-ov-title">Feel 44 ms at 180 km/h</h3>
                   <p class="arcade-copy" id="arcade-ov-copy">
-                    WASD / Arrows or drag to pilot. Auto-fire cuts down 62 ms spikes &amp; bosses. Collect gold shards to pick ONNX &amp; INT8 upgrades.
+                    A/D, Arrows or drag to weave across wet dusk asphalt. Smash golden ONNX gates and toggle 18 ms QNN vs 62 ms lag mid-run to see BEV boxes ghost-lag.
                   </p>
-                  <button type="button" class="action-primary" id="arcade-start">Launch Run</button>
+                  <button type="button" class="action-primary" id="arcade-start">Start Drive</button>
                 </div>
 
                 <div class="arcade-upgrades" id="arcade-upgrades" hidden role="dialog" aria-label="Choose upgrade">
@@ -541,9 +542,34 @@
                     <button type="button" class="rcs-btn" data-rcs="down" aria-label="Thrust Down">↓</button>
                   </div>
                   <div class="rcs-rot">
+                    <button type="button" class="rcs-btn" data-rcs="fwd">FWD</button>
                     <button type="button" class="rcs-btn" data-rcs="rotL">↺ Q</button>
                     <button type="button" class="rcs-btn" data-rcs="rotR">E ↻</button>
                   </div>
+                </div>
+              </div>
+
+              <!-- Live Scene-Graph & Render Inspector Strip (GPT-Ada Style Editable 3D Pipeline) -->
+              <div class="engine-bar" aria-label="Live WebGL2 scene-graph render inspector">
+                <div class="engine-group">
+                  <span class="wp-label">RENDER PASS</span>
+                  <div class="seg-inline" role="group" aria-label="Render pass mode">
+                    <button type="button" class="mini-btn is-active" data-render-pass="pbr">PBR Filmic</button>
+                    <button type="button" class="mini-btn" data-render-pass="clay">Clay Mesh</button>
+                    <button type="button" class="mini-btn" data-render-pass="wire">Wireframe</button>
+                  </div>
+                </div>
+                <div class="engine-group">
+                  <span class="wp-label">CAMERA</span>
+                  <div class="seg-inline" role="group" aria-label="Camera rig">
+                    <button type="button" class="mini-btn is-active" data-cam-rig="chase">Chase</button>
+                    <button type="button" class="mini-btn" data-cam-rig="close">Cockpit</button>
+                    <button type="button" class="mini-btn" data-cam-rig="cinema">Cinematic</button>
+                  </div>
+                </div>
+                <div class="engine-group engine-group-right">
+                  <button type="button" class="mini-btn is-active" id="arcade-bloom-btn">HDR Bloom: On</button>
+                  <span class="engine-badge" id="arcade-engine-badge">WebGL2 · ACES PBR</span>
                 </div>
               </div>
 
@@ -904,6 +930,6 @@ Y = (X · diag(s)⁻¹) · (diag(s) · W)  [W4A8 + FA2]</pre>
     <script src="js/site.js" defer></script>
     <script src="js/observatory.js" defer></script>
     <script src="js/labs-extra.js" defer></script>
-    <script src="js/arcade.js" defer></script>
+    <script src="js/arcade-boot.js" defer></script>
   </body>
 </html>
