@@ -1310,7 +1310,7 @@
   window.addEventListener("pointerdown", (e) => {
     if (overlayMode && !overlayActive) return;
     if (e.target.closest("a, button, input, .play-topbar, .play-space-controls, .flight-exit-btn, .flight-bar")) return;
-    if (!overlayMode && !flightView && e.target.closest(".site-header, .cinema-frame, .bts-drawer, .scale-strip, .section, .site-footer, .play-overlay, .hero-actions, .hero-hud")) return;
+    if (!overlayMode && !flightView && e.target.closest(".site-header, .cinema-frame, .bts-drawer, .scale-strip, .section, .site-footer, .hero-actions, .hero-hud, .waypoint-deck, .lab-console, .arcade-console")) return;
     if (e.button === 2) {
       rmbHeld = true;
       lookDragged = false;
@@ -1350,7 +1350,7 @@
       if (overlayActive && !e.target.closest(".play-topbar, button, a, input")) e.preventDefault();
       return;
     }
-    if (flightView || !e.target.closest("a, button, input, .site-header, .cinema-frame, .scale-strip, .section, .site-footer, .play-overlay")) {
+    if (flightView || !e.target.closest("a, button, input, .site-header, .cinema-frame, .scale-strip, .section, .site-footer, .waypoint-deck, .lab-console, .arcade-console")) {
       e.preventDefault();
     }
   });

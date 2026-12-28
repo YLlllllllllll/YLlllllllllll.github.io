@@ -1,7 +1,7 @@
 /* Interactive AI Systems Lab: Latency Lab, SoC Zero-Copy Cutaway, Quantization Lab, Matrix Lab (single-pass), Dyson Arena, and Millennium Atlas. */
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let currentLabTab = window.AILab ? window.AILab.activeTab() : "chip";
+  let currentLabTab = window.AILab ? window.AILab.activeTab() : "latency";
   const tabListeners = [];
 
   window.addEventListener("lab:tabchange", (e) => {
@@ -74,7 +74,7 @@
         } else {
           statusAfter.textContent = `OVER +${diffAfter.toFixed(1)} ms`;
           statusAfter.className = "verdict-pill is-warn";
-          noteAfter.textContent = `Honest ceiling: 18.0 ms still exceeds a strict 60 Hz (${budgetMs.toFixed(1)} ms) budget by ${diffAfter.toFixed(1)} ms — requires further pruning or pipelining.`;
+          noteAfter.textContent = `18.0 ms exceeds a 60 Hz (${budgetMs.toFixed(1)} ms) frame interval by ${diffAfter.toFixed(1)} ms — requires further pruning or pipelining.`;
         }
       }
 
@@ -278,14 +278,14 @@
     }
 
     function latFrame(ts) {
-      if (!playing || !inView || document.hidden) {
+      if (!playing || !inView || currentLabTab !== "latency" || document.hidden) {
         raf = 0;
         return;
       }
       if (!lastTs) lastTs = ts;
       const dtMs = Math.min(50, Math.max(0, ts - lastTs));
       lastTs = ts;
-      // 1x = 12 ms sim per real sec (~5.8s cycle); 0.25x = slow-mo inspection (~14s cycle)
+      // 1x = 16 ms sim per real sec; 0.25x = slow-mo inspection
       const rate = speedMul === 1 ? 16 : 6;
       simMs = (simMs + (dtMs / 1000) * rate) % CYCLE_MS;
       syncSliderUi();
@@ -294,7 +294,7 @@
     }
 
     function ensureLatLoop() {
-      if (!playing || !inView || document.hidden || raf) return;
+      if (!playing || !inView || currentLabTab !== "latency" || document.hidden || raf) return;
       lastTs = 0;
       raf = requestAnimationFrame(latFrame);
     }
@@ -351,10 +351,22 @@
       drawLatency();
     });
 
+    tabListeners.push((tab) => {
+      if (tab === "latency") {
+        requestAnimationFrame(() => {
+          resizeLat();
+          ensureLatLoop();
+        });
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+
     new ResizeObserver(resizeLat).observe(latCanvas);
     new IntersectionObserver((entries) => {
       inView = entries.some((e) => e.isIntersecting);
-      if (inView) {
+      if (inView && currentLabTab === "latency") {
         drawLatency();
         ensureLatLoop();
       } else if (raf) {

@@ -1,9 +1,10 @@
-/* Yucheng Lu — Sci-Fi Cosmic Tech controller
-   Free Flight toggle, 4-control film player, 44ms highway distance scale,
-   expandable work notes, lazy reading feed, and lazy Matrix / Dyson overlay. */
+/* Yucheng Lu — Cosmic AI Systems Lab & Arcade controller
+   Manages scroll progress, active nav, Career Galaxy waypoint locks,
+   unified Systems Lab tabs, bottom 4-control film player, 44ms scale,
+   expandable Work notes, and lazy Millennium reading watchlist. */
 (() => {
   /* -----------------------------------------------------------------------
-     1. Hairline reading progress & active nav section
+     1. Reading progress hairline & active nav highlight
      ----------------------------------------------------------------------- */
   const progressBar = document.getElementById("scroll-progress");
   const navLinks = Array.from(document.querySelectorAll(".site-nav a[href^='#']"));
@@ -45,11 +46,14 @@
   updateScrollUi();
 
   /* -----------------------------------------------------------------------
-     2. Cosmic Free Flight controls (integrates with js/hyperspace.js)
+     2. Cosmic Free Flight & Career Galaxy Waypoints
      ----------------------------------------------------------------------- */
   const heroFlightBtn = document.getElementById("hero-flight");
+  const arcadeFlightBtn = document.getElementById("arcade-flight-btn");
   const flightExitBtn = document.getElementById("flight-exit");
   const flightResetBtn = document.getElementById("flight-reset");
+  const deckResetBtn = document.getElementById("deck-reset");
+  const wpBtns = Array.from(document.querySelectorAll(".wp-btn[data-body-id]"));
   const video = document.getElementById("film-video");
 
   function enterFreeFlight() {
@@ -58,11 +62,60 @@
   }
 
   heroFlightBtn?.addEventListener("click", enterFreeFlight);
+  arcadeFlightBtn?.addEventListener("click", enterFreeFlight);
   flightExitBtn?.addEventListener("click", () => window.SpaceFlight?.toggleFlightView?.(false));
   flightResetBtn?.addEventListener("click", () => window.SpaceFlight?.resetCourse?.());
+  deckResetBtn?.addEventListener("click", () => window.SpaceFlight?.resetCourse?.());
+
+  wpBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.bodyId;
+      if (!id) return;
+      const already = btn.classList.contains("is-locked");
+      window.SpaceFlight?.lockById?.(already ? null : id);
+    });
+  });
+
+  window.addEventListener("spaceflight:lock", (e) => {
+    const lockedId = e.detail?.id || null;
+    wpBtns.forEach((btn) => {
+      btn.classList.toggle("is-locked", Boolean(lockedId && btn.dataset.bodyId === lockedId));
+    });
+  });
 
   /* -----------------------------------------------------------------------
-     3. Minimalist 4-control player for "44 Milliseconds"
+     3. Unified Systems & Math Lab Tabs (communicates with js/observatory.js)
+     ----------------------------------------------------------------------- */
+  const labTabs = Array.from(document.querySelectorAll("[data-lab-tab]"));
+  let activeTab = "latency";
+
+  window.AILab = {
+    activeTab() {
+      return activeTab;
+    },
+  };
+
+  function selectLabTab(tabName) {
+    activeTab = tabName;
+    labTabs.forEach((btn) => {
+      const on = btn.dataset.labTab === tabName;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", String(on));
+      const panelId = btn.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) panel.hidden = !on;
+    });
+    window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: tabName } }));
+  }
+
+  labTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectLabTab(btn.dataset.labTab || "latency");
+    });
+  });
+
+  /* -----------------------------------------------------------------------
+     4. Minimalist 4-control player for "44 Milliseconds"
      ----------------------------------------------------------------------- */
   const frame = document.getElementById("cinema-frame");
   const stage = document.getElementById("cinema-stage");
@@ -74,7 +127,6 @@
   const fsBtn = document.getElementById("film-fs");
   const btsToggle = document.getElementById("bts-toggle");
   const btsDrawer = document.getElementById("bts-drawer");
-  const heroWatch = document.getElementById("hero-watch");
 
   const FALLBACK_DURATION = 22.0;
   let scrubbing = false;
@@ -132,42 +184,26 @@
   }
 
   if (video) {
-    heroWatch?.addEventListener("click", (e) => {
-      e.preventDefault();
-      frame?.scrollIntoView({ behavior: "smooth", block: "center" });
-      startPlayback();
-    });
-
     stage?.addEventListener("click", (e) => {
       if (e.target.closest(".film-bar")) return;
       togglePlayback();
     });
-
     overlayPlayBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       startPlayback();
     });
-
     toggleBtn?.addEventListener("click", togglePlayback);
-
     muteBtn?.addEventListener("click", () => {
       video.muted = !video.muted;
       syncPlayerUi();
     });
-
     fsBtn?.addEventListener("click", () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen?.().catch(() => {});
-      } else if (frame?.requestFullscreen) {
-        frame.requestFullscreen().catch(() => {});
-      } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-      }
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else if (frame?.requestFullscreen) frame.requestFullscreen().catch(() => {});
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
     });
 
-    scrub?.addEventListener("pointerdown", () => {
-      scrubbing = true;
-    });
+    scrub?.addEventListener("pointerdown", () => { scrubbing = true; });
     scrub?.addEventListener("input", () => {
       const target = Number(scrub.value) || 0;
       if (video.readyState >= 1) video.currentTime = target;
@@ -180,22 +216,13 @@
         video.currentTime = target;
       } else {
         video.preload = "auto";
-        video.addEventListener(
-          "loadedmetadata",
-          () => {
-            video.currentTime = target;
-            syncPlayerUi();
-          },
-          { once: true }
-        );
+        video.addEventListener("loadedmetadata", () => { video.currentTime = target; syncPlayerUi(); }, { once: true });
         video.load();
       }
       scrubbing = false;
       syncPlayerUi();
     });
-    window.addEventListener("pointerup", () => {
-      scrubbing = false;
-    });
+    window.addEventListener("pointerup", () => { scrubbing = false; });
 
     video.addEventListener("loadedmetadata", syncPlayerUi);
     video.addEventListener("timeupdate", syncPlayerUi);
@@ -206,7 +233,6 @@
     syncPlayerUi();
   }
 
-  /* Behind the scenes drawer (lazy-loads production stills on first open) */
   if (btsToggle && btsDrawer) {
     btsToggle.addEventListener("click", () => {
       const willOpen = btsDrawer.hidden;
@@ -226,13 +252,9 @@
       btn.addEventListener("click", () => {
         if (!video) return;
         const sec = Number(btn.dataset.seek) || 0;
-        const seekAndPlay = () => {
-          video.currentTime = sec;
-          startPlayback();
-        };
-        if (video.readyState >= 1) {
-          seekAndPlay();
-        } else {
+        const seekAndPlay = () => { video.currentTime = sec; startPlayback(); };
+        if (video.readyState >= 1) seekAndPlay();
+        else {
           video.preload = "auto";
           video.addEventListener("loadedmetadata", seekAndPlay, { once: true });
           video.load();
@@ -243,7 +265,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     4. Interactive 44 ms Highway Speed -> Distance Scale
+     5. Highway Speed -> 44 ms Distance Scale
      ----------------------------------------------------------------------- */
   const speedSlider = document.getElementById("speed-slider");
   const speedOut = document.getElementById("speed-readout");
@@ -264,11 +286,9 @@
     const beforeM = mps * 0.062;
     const afterM = mps * 0.018;
     const savedM = mps * 0.044;
-
     const maxRefM = (140 / 3.6) * 0.062;
     const beforePct = (beforeM / maxRefM) * 100;
     const afterPct = (afterM / maxRefM) * 100;
-    const savedPct = Math.max(0, beforePct - afterPct);
 
     if (speedOut) speedOut.textContent = `${kmh} km/h`;
     if (speedMpsEl) speedMpsEl.textContent = `${mps.toFixed(1)} m/s`;
@@ -276,7 +296,7 @@
     if (barAfter) barAfter.style.width = `${afterPct.toFixed(2)}%`;
     if (barSaved) {
       barSaved.style.left = `${afterPct.toFixed(2)}%`;
-      barSaved.style.width = `${savedPct.toFixed(2)}%`;
+      barSaved.style.width = `${Math.max(0, beforePct - afterPct).toFixed(2)}%`;
     }
     if (valBefore) valBefore.textContent = `${beforeM.toFixed(2)} m`;
     if (valAfter) valAfter.textContent = `${afterM.toFixed(2)} m`;
@@ -291,7 +311,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     5. Expandable Work Notes + Lazy Reading Notes (data/millennium-feed.json)
+     6. Expandable Work Notes + Lazy Millennium Reading Watchlist
      ----------------------------------------------------------------------- */
   let readingLoaded = false;
 
@@ -351,9 +371,7 @@
         li.appendChild(date);
         listEl.appendChild(li);
       }
-      if (!shown.length) {
-        metaEl.textContent = "No recent entries in feed.";
-      }
+      if (!shown.length) metaEl.textContent = "No recent entries in feed.";
     } catch {
       metaEl.textContent = "Could not load local feed right now.";
     }
@@ -368,105 +386,7 @@
       panel.hidden = !willOpen;
       btn.setAttribute("aria-expanded", String(willOpen));
       btn.textContent = willOpen ? "Close" : "Notes";
-      if (willOpen && btn.id === "reading-toggle") {
-        loadReadingNotes();
-      }
+      if (willOpen && btn.id === "reading-toggle") loadReadingNotes();
     });
-  });
-
-  /* -----------------------------------------------------------------------
-     6. Play Launcher (Space Flight -> Full-Screen Universe; Matrix/Arena -> Overlay)
-     ----------------------------------------------------------------------- */
-  const playOverlay = document.getElementById("play-overlay");
-  const playCloseBtn = document.getElementById("play-close");
-  const playTabs = Array.from(document.querySelectorAll("[data-play-tab]"));
-  const playPanels = {
-    matrix: document.getElementById("play-panel-matrix"),
-    arena: document.getElementById("play-panel-arena"),
-  };
-
-  let activePlayMode = "closed";
-  let lastTriggerEl = null;
-  let observatoryPromise = null;
-
-  window.AILab = {
-    activeTab() {
-      return activePlayMode;
-    },
-  };
-
-  function loadObservatoryOnce() {
-    if (observatoryPromise) return observatoryPromise;
-    observatoryPromise = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = "js/observatory.js";
-      s.async = false;
-      s.onload = () => resolve();
-      s.onerror = () => reject(new Error("Failed to load js/observatory.js"));
-      document.body.appendChild(s);
-    });
-    return observatoryPromise;
-  }
-
-  async function selectOverlayTab(mode) {
-    activePlayMode = mode;
-    playTabs.forEach((tab) => {
-      tab.setAttribute("aria-selected", String(tab.dataset.playTab === mode));
-    });
-    Object.entries(playPanels).forEach(([key, panel]) => {
-      if (panel) panel.hidden = key !== mode;
-    });
-    try {
-      await loadObservatoryOnce();
-    } catch {
-      return;
-    }
-    if (activePlayMode !== mode) return;
-    window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: mode } }));
-  }
-
-  function openPlayOverlay(mode, triggerEl) {
-    if (mode === "space") {
-      enterFreeFlight();
-      return;
-    }
-    if (!playOverlay) return;
-    lastTriggerEl = triggerEl || document.activeElement;
-    if (video && !video.paused) video.pause();
-    playOverlay.hidden = false;
-    document.body.classList.add("is-play-open");
-    selectOverlayTab(mode);
-    playCloseBtn?.focus();
-  }
-
-  function closePlayOverlay() {
-    if (!playOverlay || playOverlay.hidden) return;
-    activePlayMode = "closed";
-    window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: "closed" } }));
-    playOverlay.hidden = true;
-    document.body.classList.remove("is-play-open");
-    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
-      lastTriggerEl.focus();
-    }
-  }
-
-  document.querySelectorAll("[data-launch-play]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      openPlayOverlay(btn.dataset.launchPlay || "space", btn);
-    });
-  });
-
-  playTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      selectOverlayTab(tab.dataset.playTab || "matrix");
-    });
-  });
-
-  playCloseBtn?.addEventListener("click", closePlayOverlay);
-
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && playOverlay && !playOverlay.hidden) {
-      closePlayOverlay();
-    }
   });
 })();
