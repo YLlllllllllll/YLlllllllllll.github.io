@@ -1107,12 +1107,48 @@ export function initCosmicArcade3D() {
   const survFracture = new FractureSystem(survScene, 220);
 
   const UPGRADE_POOL = [
-    { id: "fire", name: "QNN Graph Fusion", desc: "+30% fire rate & faster railgun bolts.", apply: (s) => { s.fireRate *= 1.3; } },
-    { id: "multi", name: "Tensor Split Shot", desc: "+1 simultaneous plasma bolt per volley.", apply: (s) => { s.multiShot = Math.min(5, s.multiShot + 1); } },
-    { id: "orb", name: "INT8 Shield Orbit", desc: "Add an orbiting golden shield crystal.", apply: (s) => { s.orbiters = Math.min(4, s.orbiters + 1); } },
-    { id: "dmg", name: "FP16 Overclock", desc: "+35% bolt damage & heavier stagger.", apply: (s) => { s.boltDmg *= 1.35; } },
-    { id: "hull", name: "Zero-Copy Repair", desc: "Restore +1 Hull & +14% thruster speed.", apply: (s) => { s.hp = Math.min(s.maxHp, s.hp + 1); s.speed *= 1.14; } },
-    { id: "mag", name: "ION DMA Magnet", desc: "+55% XP shard vacuum pull radius.", apply: (s) => { s.magnet *= 1.55; } },
+    {
+      id: "parallel",
+      tag: "CONCURRENCY",
+      name: "Parallel Computing",
+      desc: "+1 parallel bolt fired simultaneously per volley.",
+      apply: (s) => { s.multiShot = Math.min(5, s.multiShot + 1); },
+    },
+    {
+      id: "fp4",
+      tag: "VELOCITY",
+      name: "FP4 Acceleration",
+      desc: "+28% fire rate & +25% bolt speed via 4-bit execution.",
+      apply: (s) => { s.fireRate *= 1.28; s.boltSpeed = Math.min(56, s.boltSpeed * 1.25); },
+    },
+    {
+      id: "evolve",
+      tag: "POWER",
+      name: "Model Evolution",
+      desc: "+40% bolt damage & higher-energy rounds per generation.",
+      apply: (s) => { s.boltDmg *= 1.4; s.boltScale = Math.min(1.85, s.boltScale + 0.18); },
+    },
+    {
+      id: "swarm",
+      tag: "SWARM",
+      name: "Multi-Agent Orbit",
+      desc: "Deploy +1 autonomous orbiting guard node around your core.",
+      apply: (s) => { s.orbiters = Math.min(4, s.orbiters + 1); },
+    },
+    {
+      id: "prefetch",
+      tag: "PREFETCH",
+      name: "Prefetch Pipeline",
+      desc: "+55% XP shard pickup radius—pulls drops ahead of arrival.",
+      apply: (s) => { s.magnet *= 1.55; },
+    },
+    {
+      id: "checkpoint",
+      tag: "RECOVERY",
+      name: "Checkpoint Restore",
+      desc: "Roll back hull damage (+1 Hull) & +15% thruster agility.",
+      apply: (s) => { s.hp = Math.min(s.maxHp, s.hp + 1); s.speed *= 1.15; },
+    },
   ];
 
   const boltGeo = new THREE.CapsuleGeometry(0.11, 0.55, 6, 10);
@@ -1139,7 +1175,9 @@ export function initCosmicArcade3D() {
     fireRate: 3.1,
     fireCd: 0,
     multiShot: 1,
+    boltSpeed: 26,
     boltDmg: 1.0,
+    boltScale: 1.0,
     orbiters: 1,
     magnet: 4.8,
     spawnCd: 0.6,
@@ -1195,7 +1233,7 @@ export function initCosmicArcade3D() {
       upgradeCardsEl.innerHTML = pool
         .map(
           (u, idx) =>
-            `<button type="button" class="upgrade-card" data-upg-idx="${idx}"><span class="upg-key">KEY ${idx + 1}</span><strong>${u.name}</strong><small>${u.desc}</small></button>`
+            `<button type="button" class="upgrade-card" data-upg-idx="${idx}"><span class="upg-key">KEY ${idx + 1} · ${u.tag}</span><strong>${u.name}</strong><small>${u.desc}</small></button>`
         )
         .join("");
       upgradeCardsEl.querySelectorAll("[data-upg-idx]").forEach((btn) => {
@@ -1235,7 +1273,9 @@ export function initCosmicArcade3D() {
     surv.fireRate = 3.1;
     surv.fireCd = 0.2;
     surv.multiShot = 1;
+    surv.boltSpeed = 26;
     surv.boltDmg = 1.0;
+    surv.boltScale = 1.0;
     surv.orbiters = 1;
     surv.magnet = 4.8;
     surv.spawnCd = 0.4;
@@ -1268,7 +1308,7 @@ export function initCosmicArcade3D() {
       if (overlayTitle) overlayTitle.textContent = "Hold the 18 ms perimeter";
       if (overlayCopy) {
         overlayCopy.textContent =
-          "WASD / Arrows or drag to pilot the Hexagon NPU drone over the Qualcomm silicon die. Shatter spikes & multi-plate bosses into 3D shards and install ONNX/INT8 upgrades.";
+          "WASD / Arrows or drag to pilot the Hexagon NPU drone over the Qualcomm silicon die. Shatter spikes & multi-plate bosses and level up with Parallel Computing, FP4 Acceleration, and Model Evolution.";
       }
       if (startBtn) startBtn.textContent = "Launch Run";
     }
@@ -1409,8 +1449,9 @@ export function initCosmicArcade3D() {
             const bm = new THREE.Mesh(boltGeo, mats.cyanHDR);
             bm.position.set(surv.x, 0.78, surv.z);
             bm.rotation.y = -ang + Math.PI / 2;
+            bm.scale.setScalar(surv.boltScale);
             survScene.add(bm);
-            surv.bolts.push({ x: surv.x, z: surv.z, vx: Math.cos(ang) * 26, vz: Math.sin(ang) * 26, life: 1.35, mesh: bm });
+            surv.bolts.push({ x: surv.x, z: surv.z, vx: Math.cos(ang) * surv.boltSpeed, vz: Math.sin(ang) * surv.boltSpeed, life: 1.35, mesh: bm });
           }
           playTone(760, 0.045, "sine", 0.022, 520);
         }

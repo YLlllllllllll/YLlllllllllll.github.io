@@ -119,38 +119,45 @@
 
   const UPGRADE_POOL = [
     {
-      id: "onnx",
-      tag: "WEAPON",
-      title: "ONNX Graph Fuse",
-      desc: "+28% fire rate and +1 parallel perception beam.",
-      apply(s) { s.fireRate *= 1.28; s.shots = Math.min(5, s.shots + 1); },
+      id: "parallel",
+      tag: "CONCURRENCY",
+      title: "Parallel Computing",
+      desc: "+1 parallel bolt fired simultaneously per volley.",
+      apply(s) { s.shots = Math.min(5, s.shots + 1); },
     },
     {
-      id: "drone",
-      tag: "ORBITAL",
-      title: "INT8 Defense Drone",
-      desc: "Deploy an orbiting satellite that slices nearby spikes.",
+      id: "fp4",
+      tag: "VELOCITY",
+      title: "FP4 Acceleration",
+      desc: "+28% fire rate & +25% bolt speed via 4-bit execution.",
+      apply(s) { s.fireRate *= 1.28; s.bulletSpeed = Math.min(920, s.bulletSpeed * 1.25); },
+    },
+    {
+      id: "evolve",
+      tag: "POWER",
+      title: "Model Evolution",
+      desc: "+40% bolt damage & stronger piercing strikes per generation.",
+      apply(s) { s.bulletDmg *= 1.4; s.railLevel += 1; },
+    },
+    {
+      id: "swarm",
+      tag: "SWARM",
+      title: "Multi-Agent Orbit",
+      desc: "Deploy +1 autonomous orbiting guard drone around your core.",
       apply(s) { s.drones = Math.min(5, s.drones + 1); },
     },
     {
-      id: "railgun",
-      tag: "PIERCE",
-      title: "Sparse 4D Railgun",
-      desc: "Fires a piercing gold beam across the silicon grid.",
-      apply(s) { s.railLevel += 1; },
+      id: "prefetch",
+      tag: "PREFETCH",
+      title: "Prefetch Pipeline",
+      desc: "+55% XP shard pickup radius & +15% thruster speed.",
+      apply(s) { s.playerSpeed *= 1.15; s.magnet *= 1.55; },
     },
     {
-      id: "zerocopy",
-      tag: "MOBILITY",
-      title: "Zero-Copy Thrusters",
-      desc: "+18% move speed and wider XP shard magnet field.",
-      apply(s) { s.playerSpeed *= 1.18; s.magnet += 42; },
-    },
-    {
-      id: "repair",
-      tag: "SHIELD",
-      title: "Hull Repair + EMP",
-      desc: "Restore +1 hull point and blast nearby enemies back.",
+      id: "checkpoint",
+      tag: "RECOVERY",
+      title: "Checkpoint Restore",
+      desc: "Restore +1 hull point and blast nearby threats back.",
       apply(s) {
         s.hp = Math.min(s.maxHp, s.hp + 1);
         for (const e of s.enemies) {
@@ -167,7 +174,7 @@
     state: "ready",
     t: 0, score: 0, wave: 1, level: 1, xp: 0, xpNext: 8, hp: 4, maxHp: 4, invuln: 0,
     px: 400, py: 230, vx: 0, vy: 0, aimAng: 0, playerSpeed: 235,
-    fireRate: 3.1, fireCd: 0, shots: 1, drones: 1, droneAng: 0,
+    fireRate: 3.1, fireCd: 0, shots: 1, bulletSpeed: 520, bulletDmg: 1, drones: 1, droneAng: 0,
     railLevel: 0, railCd: 2.6, magnet: 92, spawnCd: 0.4, bossSpawnedWave: 0, shake: 0,
     bullets: [], enemies: [], shards: [], particles: [], floats: [], beams: [], pendingChoices: [],
   };
@@ -178,6 +185,7 @@
     surv.hp = 4; surv.maxHp = 4; surv.invuln = 0;
     surv.px = W * 0.5; surv.py = H * 0.5; surv.vx = 0; surv.vy = 0;
     surv.playerSpeed = 235; surv.fireRate = 3.1; surv.fireCd = 0.15; surv.shots = 1;
+    surv.bulletSpeed = 520; surv.bulletDmg = 1;
     surv.drones = 1; surv.droneAng = 0; surv.railLevel = 0; surv.railCd = 2.4;
     surv.magnet = 92; surv.spawnCd = 0.35; surv.bossSpawnedWave = 0; surv.shake = 0;
     surv.bullets = []; surv.enemies = []; surv.shards = []; surv.particles = [];
@@ -307,7 +315,7 @@
       const spread = 0.14;
       for (let i = 0; i < surv.shots; i++) {
         const a = surv.aimAng + (i - (surv.shots - 1) * 0.5) * spread;
-        surv.bullets.push({ x: surv.px + Math.cos(a) * 14, y: surv.py + Math.sin(a) * 14, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, life: 1.15, dmg: 1 });
+        surv.bullets.push({ x: surv.px + Math.cos(a) * 14, y: surv.py + Math.sin(a) * 14, vx: Math.cos(a) * surv.bulletSpeed, vy: Math.sin(a) * surv.bulletSpeed, life: 1.15, dmg: surv.bulletDmg });
       }
       playTone(620 + Math.random() * 80, 0.045, "triangle", 0.025, 360);
     }
