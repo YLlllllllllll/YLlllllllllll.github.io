@@ -118,47 +118,18 @@
   let survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0) || 0;
 
   const UPGRADE_POOL = [
+    { id: "parallel", tag: "CONCURRENCY", title: "Parallel Computing", desc: "+1 parallel bolt fired simultaneously per volley.", apply(s) { s.shots = Math.min(7, s.shots + 1); } },
+    { id: "fp4", tag: "VELOCITY", title: "FP4 Acceleration", desc: "+26% fire rate & +24% bolt speed via 4-bit execution.", apply(s) { s.fireRate *= 1.26; s.bulletSpeed = Math.min(960, s.bulletSpeed * 1.24); } },
+    { id: "evolve", tag: "POWER", title: "Model Evolution", desc: "+35% bolt damage per model generation.", apply(s) { s.bulletDmg *= 1.35; } },
+    { id: "beam", tag: "LASER", title: "Attention Beam", desc: "Sweeps a piercing golden laser ray across the grid.", apply(s) { s.railLevel += 1; } },
+    { id: "swarm", tag: "SWARM", title: "Multi-Agent Orbit", desc: "Deploy +1 autonomous orbiting guard drone.", apply(s) { s.drones = Math.min(6, s.drones + 1); } },
+    { id: "prefetch", tag: "PREFETCH", title: "Prefetch Pipeline", desc: "+50% shard magnet radius & +12% move speed.", apply(s) { s.playerSpeed *= 1.12; s.magnet *= 1.5; } },
+    { id: "overclock", tag: "TRADE-OFF", title: "Overclocked Trade-Off", desc: "+55% Fire Rate & +35% Damage (−1 Max Hull).", apply(s) { s.fireRate *= 1.55; s.bulletDmg *= 1.35; s.maxHp = Math.max(2, s.maxHp - 1); s.hp = Math.min(s.hp, s.maxHp); } },
     {
-      id: "parallel",
-      tag: "CONCURRENCY",
-      title: "Parallel Computing",
-      desc: "+1 parallel bolt fired simultaneously per volley.",
-      apply(s) { s.shots = Math.min(5, s.shots + 1); },
-    },
-    {
-      id: "fp4",
-      tag: "VELOCITY",
-      title: "FP4 Acceleration",
-      desc: "+28% fire rate & +25% bolt speed via 4-bit execution.",
-      apply(s) { s.fireRate *= 1.28; s.bulletSpeed = Math.min(920, s.bulletSpeed * 1.25); },
-    },
-    {
-      id: "evolve",
-      tag: "POWER",
-      title: "Model Evolution",
-      desc: "+40% bolt damage & stronger piercing strikes per generation.",
-      apply(s) { s.bulletDmg *= 1.4; s.railLevel += 1; },
-    },
-    {
-      id: "swarm",
-      tag: "SWARM",
-      title: "Multi-Agent Orbit",
-      desc: "Deploy +1 autonomous orbiting guard drone around your core.",
-      apply(s) { s.drones = Math.min(5, s.drones + 1); },
-    },
-    {
-      id: "prefetch",
-      tag: "PREFETCH",
-      title: "Prefetch Pipeline",
-      desc: "+55% XP shard pickup radius & +15% thruster speed.",
-      apply(s) { s.playerSpeed *= 1.15; s.magnet *= 1.55; },
-    },
-    {
-      id: "checkpoint",
-      tag: "RECOVERY",
-      title: "Checkpoint Restore",
-      desc: "Restore +1 hull point and blast nearby threats back.",
+      id: "checkpoint", tag: "RECOVERY", title: "Checkpoint Restore",
+      desc: "Restore +1 hull, +1 Max Hull & blast nearby threats back.",
       apply(s) {
+        s.maxHp = Math.min(8, s.maxHp + 1);
         s.hp = Math.min(s.maxHp, s.hp + 1);
         for (const e of s.enemies) {
           const dx = e.x - s.px, dy = e.y - s.py;

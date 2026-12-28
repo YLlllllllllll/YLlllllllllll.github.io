@@ -1092,8 +1092,144 @@ section[id] {
 }
 
 .arcade-upgrades {
-  background: rgba(5, 8, 16, 0.84);
-  backdrop-filter: blur(8px);
+  background: rgba(5, 8, 16, 0.88);
+  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+.upgrade-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  width: min(100%, 710px);
+}
+
+.upgrade-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 710px);
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.upgrade-card {
+  border: 1px solid var(--rule-strong);
+  border-top-width: 2px;
+  background: rgba(11, 17, 32, 0.96);
+  padding: 13px 14px;
+  text-align: left;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.upgrade-card:hover {
+  transform: translateY(-2px);
+}
+
+.upgrade-card.rarity-common { border-top-color: #8ba3c7; }
+.upgrade-card.rarity-common:hover { border-color: #9fb5d6; }
+
+.upgrade-card.rarity-rare {
+  border-top-color: #7ce6d4;
+  box-shadow: inset 0 14px 28px -22px rgba(124, 230, 212, 0.45);
+}
+.upgrade-card.rarity-rare:hover { border-color: #7ce6d4; }
+
+.upgrade-card.rarity-epic {
+  border-top-color: #c292ff;
+  box-shadow: inset 0 14px 28px -20px rgba(194, 146, 255, 0.55);
+}
+.upgrade-card.rarity-epic:hover { border-color: #c292ff; }
+
+.upgrade-card.rarity-legendary {
+  border-color: rgba(240, 193, 75, 0.55);
+  border-top-color: #f0c14b;
+  box-shadow: inset 0 18px 34px -22px rgba(240, 193, 75, 0.65);
+}
+.upgrade-card.rarity-legendary:hover { border-color: #f0c14b; }
+
+.upgrade-card.rarity-evolution {
+  border-color: #ffd86b;
+  border-top-width: 3px;
+  background: linear-gradient(180deg, rgba(46, 36, 14, 0.96), rgba(14, 18, 32, 0.98));
+  box-shadow: 0 0 24px rgba(240, 193, 75, 0.25);
+}
+
+.upg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.upg-key {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.upg-tier {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+}
+
+.upg-lv {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--cyan);
+  margin-top: auto;
+}
+
+.upgrade-card strong {
+  font-size: 0.96rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.upgrade-card small {
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.42;
+}
+
+.build-stats-bar {
+  width: min(100%, 710px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  background: rgba(8, 13, 24, 0.88);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.build-stats-bar strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (max-width: 680px) {
+  .arcade-upgrades {
+    justify-content: flex-start;
+    padding: 12px;
+  }
+  .upgrade-cards {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .upgrade-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
 }
 
 .engine-bar {
@@ -1160,45 +1296,6 @@ section[id] {
   max-width: 34rem;
   font-size: 0.92rem;
   color: var(--ink-secondary);
-}
-
-.upgrade-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 210px));
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.upgrade-card {
-  border: 1px solid var(--rule-strong);
-  background: rgba(11, 17, 32, 0.94);
-  padding: 14px;
-  text-align: left;
-  display: grid;
-  gap: 6px;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.upgrade-card:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}
-
-.upg-key {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--gold);
-}
-
-.upgrade-card strong {
-  font-size: 0.96rem;
-  color: var(--ink);
-}
-
-.upgrade-card small {
-  font-size: 0.8rem;
-  color: var(--ink-secondary);
-  line-height: 1.45;
 }
 
 /* SpaceX RCS on-screen pad */
