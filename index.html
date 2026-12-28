@@ -1,999 +1,668 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yucheng Lu — AI Systems &amp; Deployment Lab</title>
-  <meta name="description" content="Yucheng Lu — AI deployment and model optimization engineer. Sparse 4D perception (62 → 18 ms), zero-copy multi-SoC OpenCL vision pipelines, LLM W4A8 quantization, and an interactive AI Systems Lab.">
-  <meta name="theme-color" content="#05080f">
-  <meta property="og:title" content="Yucheng Lu — AI Systems &amp; Deployment Lab">
-  <meta property="og:description" content="Make frontier models fit real silicon. Test 62 ms vs 18 ms inference latency, dissect a zero-copy SoC pipeline, and compare FP16 / INT8 / W4A8 / INT4 quantization live.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080f'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23f2c66d'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' fill='none' stroke='%237ce6d4' stroke-width='2' transform='rotate(-24 32 32)'/%3E%3Ccircle cx='49' cy='22' r='3' fill='%23ff826b'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=20261225b">
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="hyperspace" aria-hidden="true"></canvas>
-  <div class="veil" aria-hidden="true"></div>
-  <div class="noise" aria-hidden="true"></div>
-  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yucheng Lu</title>
+    <meta
+      name="description"
+      content="Yucheng Lu — Computer vision and model deployment for automotive hardware."
+    />
+    <meta name="theme-color" content="#f5f2eb" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body id="top">
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <div id="bh-capture" class="bh-capture" hidden aria-live="assertive">
-    <p class="bh-capture-text">你已被黑洞捕获，再也无法逃离……</p>
-  </div>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand-mark" href="#top" aria-label="Yucheng Lu home">Y.L.</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#work">Work</a>
+          <a href="#films">Films</a>
+          <a href="#play">Play</a>
+          <a href="#about">About</a>
+        </nav>
+      </div>
+    </header>
 
-  <button type="button" class="flight-exit-btn" id="flight-exit-btn" hidden>
-    Exit Flight View <span aria-hidden="true">· Esc</span>
-  </button>
-
-  <aside class="hud" aria-hidden="true">
-    <div class="hud-block">
-      <span class="hud-k">VEL</span>
-      <span class="hud-v" id="hud-vel">0.04 c</span>
-    </div>
-    <div class="hud-block">
-      <span class="hud-k">DIST</span>
-      <span class="hud-v" id="hud-range">—</span>
-    </div>
-    <div class="hud-block">
-      <span class="hud-k">ETA</span>
-      <span class="hud-v" id="hud-eta">—</span>
-    </div>
-    <div class="hud-block">
-      <span class="hud-k">LOCK</span>
-      <span class="hud-v" id="hud-lock">—</span>
-    </div>
-  </aside>
-
-  <header class="topbar">
-    <a class="brand-lockup" href="#top" aria-label="Yucheng Lu, back to top">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="2.1" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="5.2" stroke="currentColor" stroke-width="1.1" transform="rotate(-24 16 16)"/><circle cx="26.2" cy="9.3" r="1.7" fill="#ff826b"/></svg>
-      </span>
-      <span class="brand-name">YL</span>
-      <span class="brand-sub">ai systems lab</span>
-    </a>
-
-    <nav class="nav" aria-label="Primary navigation">
-      <a href="#work">Work</a>
-      <a href="#cinema">Cinema</a>
-      <a href="#lab">Lab</a>
-      <a href="#research">Research</a>
-      <a href="#about">About</a>
-    </nav>
-
-    <div class="topbar-side">
-      <button type="button" class="flight-toggle" id="flight-toggle" aria-pressed="false" title="Toggle clear-sky space flight view">
-        Flight
-      </button>
-      <a class="topbar-link" href="https://github.com/YLlllllllllll" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-    </div>
-  </header>
-
-  <main id="main" class="site">
-    <!-- 01 · HERO -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="eyebrow-index">01</span>
-            <span>Yucheng Lu · AI Deployment &amp; Model Optimization</span>
+    <main>
+      <!-- Hero -->
+      <section class="hero" aria-label="Introduction">
+        <div class="cinema-wrap">
+          <h1 class="hero-name">Yucheng Lu</h1>
+          <p class="hero-lead">
+            I work on computer vision for cars.<br />
+            At Megatronix, I cut inference time for a lane detector from 62 to 18&nbsp;ms.
           </p>
-          <h1 id="hero-title">
-            <span>Make frontier models</span>
-            <em>fit real silicon.</em>
-          </h1>
-          <p class="lede">
-            I engineer production inference across <strong>Qualcomm</strong> and <strong>NVIDIA</strong> runtimes —
-            quantization, OpenCL vision kernels, and zero-copy pipelines built for strict latency and memory budgets.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#cinema">Watch Inside Silicon 3D <span aria-hidden="true">↘</span></a>
-            <a class="btn btn-ghost" href="#lab-latency">62 → 18 ms Lab</a>
-            <a class="btn btn-ghost" href="#work">Selected Work</a>
+        </div>
+      </section>
+
+      <!-- Film: 44 Milliseconds -->
+      <section class="film-section" id="films" aria-label="44 Milliseconds short film">
+        <div class="cinema-wrap">
+          <div class="cinema-frame" id="cinema-frame">
+            <div class="cinema-stage" id="cinema-stage">
+              <video
+                id="film-video"
+                class="film-video"
+                poster="media/44-milliseconds-poster.webp"
+                playsinline
+                preload="none"
+              >
+                <source src="media/44-milliseconds.mp4" type="video/mp4" />
+              </video>
+
+              <button
+                type="button"
+                class="film-play-overlay"
+                id="film-overlay-play"
+                aria-label="Play 44 Milliseconds"
+              >
+                <span class="play-disc" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+
+            <!-- Minimalist 4-control bar: Play/Pause, Timeline, Sound, Fullscreen -->
+            <div class="film-bar" id="film-bar" role="group" aria-label="Video controls">
+              <button
+                type="button"
+                class="bar-btn"
+                id="film-toggle"
+                aria-label="Play"
+                title="Play / Pause"
+              >
+                <svg class="icon-play" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <path d="M5.5 3.8v12.4l10.5-6.2-10.5-6.2z" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+                  <rect x="4.5" y="3.8" width="3.8" height="12.4" rx="0.6" />
+                  <rect x="11.7" y="3.8" width="3.8" height="12.4" rx="0.6" />
+                </svg>
+              </button>
+
+              <div class="bar-timeline">
+                <input
+                  type="range"
+                  class="bar-scrub"
+                  id="film-scrub"
+                  min="0"
+                  max="22"
+                  step="0.05"
+                  value="0"
+                  aria-label="Seek timeline"
+                />
+                <span class="bar-time" id="film-time">0:00 / 0:22</span>
+              </div>
+
+              <button
+                type="button"
+                class="bar-btn"
+                id="film-mute"
+                aria-label="Mute sound"
+                aria-pressed="false"
+                title="Sound"
+              >
+                <svg class="icon-sound-on" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
+                  <path d="M13.6 7.3a3.6 3.6 0 0 1 0 5.4" />
+                  <path d="M15.8 5.2a6.4 6.4 0 0 1 0 9.6" />
+                </svg>
+                <svg class="icon-sound-off" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
+                  <path d="M13.6 7.6l3.8 4.8M17.4 7.6l-3.8 4.8" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="bar-btn"
+                id="film-fs"
+                aria-label="Fullscreen"
+                title="Fullscreen"
+              >
+                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 7.5V4h3.5M16.5 7.5V4H13M3.5 12.5V16h3.5M16.5 12.5V16H13" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <ul class="hero-stats" aria-label="Representative engineering outcomes">
+
+          <div class="film-caption-row">
+            <div class="film-caption-left">
+              <span class="film-title">44 Milliseconds</span>
+              <span class="film-meta">2026 · 22 s</span>
+            </div>
+            <button
+              type="button"
+              class="inline-action"
+              id="bts-toggle"
+              aria-expanded="false"
+              aria-controls="bts-drawer"
+            >
+              Behind the scenes
+            </button>
+          </div>
+
+          <!-- Behind the scenes drawer (hidden by default; zero dev telemetry exposed upfront) -->
+          <div class="bts-drawer" id="bts-drawer" hidden>
+            <div class="bts-grid">
+              <div class="bts-copy">
+                <p>
+                  A 22-second short about the 44&nbsp;ms recovered between a 62&nbsp;ms baseline
+                  and an 18&nbsp;ms deployment. Rendered offline in C++ using raytraced optical
+                  refraction, spherical multi-element glass, and SDF silicon architecture, then
+                  encoded to H.264 with a synthesized stereo score.
+                </p>
+                <ol class="shot-index" aria-label="Film shot breakdown">
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="0.6">
+                      <span>0:00 – 0:02</span>
+                      <span>Dusk highway, raindrop on windshield</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="3.2">
+                      <span>0:02 – 0:05</span>
+                      <span>Time slows, suspended rain and light ribbons</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="6.2">
+                      <span>0:05 – 0:08</span>
+                      <span>Through multi-element automotive camera optics</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="9.5">
+                      <span>0:08 – 0:12</span>
+                      <span>Macro silicon die and copper interconnects</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="13.8">
+                      <span>0:12 – 0:16</span>
+                      <span>Redundant compute paths pruned to three fused lanes</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="17.2">
+                      <span>0:16 – 0:20</span>
+                      <span>Return to the highway as time resumes</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="shot-jump" data-seek="20.4">
+                      <span>0:20 – 0:22</span>
+                      <span>44 ms</span>
+                    </button>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="bts-stills">
+                <figure>
+                  <img data-src="media/bts-timefreeze.webp" alt="Suspended raindrops and highway light ribbons" width="640" height="320" />
+                  <figcaption>0:03 · Suspended rain</figcaption>
+                </figure>
+                <figure>
+                  <img data-src="media/bts-optics.webp" alt="Multi-element glass lens barrel and CMOS sensor" width="640" height="320" />
+                  <figcaption>0:06 · Optical stack &amp; CMOS</figcaption>
+                </figure>
+                <figure>
+                  <img data-src="media/bts-silicon.webp" alt="Silicon die with copper traces and cooling fins" width="640" height="320" />
+                  <figcaption>0:10 · 62 ms graph paths</figcaption>
+                </figure>
+                <figure>
+                  <img data-src="media/bts-pruning.webp" alt="Optimization wavefront pruning redundant compute paths" width="640" height="320" />
+                  <figcaption>0:15 · Pruning wavefront</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Distance Scale: What 44 Milliseconds Covers -->
+      <section class="scale-section" aria-label="44 milliseconds highway distance scale">
+        <div class="col">
+          <div class="scale-strip">
+            <div class="scale-head">
+              <label class="scale-label" for="speed-slider">Highway speed</label>
+              <div class="scale-readout">
+                <output id="speed-readout" for="speed-slider">100 km/h</output>
+                <span class="scale-ms-sub" id="speed-mps">27.8 m/s</span>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              id="speed-slider"
+              class="editorial-range"
+              min="30"
+              max="140"
+              step="1"
+              value="100"
+              aria-label="Highway speed in kilometers per hour"
+            />
+
+            <div class="distance-diagram" aria-live="polite">
+              <div class="dist-row">
+                <span class="dist-key">62 ms</span>
+                <div class="dist-track">
+                  <div class="dist-bar dist-bar-before" id="bar-before" style="width: 100%"></div>
+                  <div class="dist-bar dist-bar-saved" id="bar-saved" style="left: 29.03%; width: 70.97%"></div>
+                </div>
+                <span class="dist-val" id="val-before">1.72 m</span>
+              </div>
+
+              <div class="dist-row">
+                <span class="dist-key">18 ms</span>
+                <div class="dist-track">
+                  <div class="dist-bar dist-bar-after" id="bar-after" style="width: 29.03%"></div>
+                </div>
+                <span class="dist-val" id="val-after">0.50 m</span>
+              </div>
+
+              <div class="dist-summary">
+                <span class="dist-delta">44 ms saved · <strong id="val-saved">1.22 m</strong></span>
+                <span class="dist-budget">30 fps interval = 33.3 ms</span>
+              </div>
+            </div>
+
+            <p class="scale-footnote">
+              At <span id="foot-speed">100 km/h</span>, a car covers
+              <strong id="foot-saved">1.22&nbsp;m</strong> in 44&nbsp;ms. Constant-speed
+              distance for scale only; not braking distance or end-to-end vehicle response.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Work -->
+      <section class="section" id="work" aria-labelledby="work-heading">
+        <div class="col">
+          <h2 class="section-heading" id="work-heading">Work</h2>
+
+          <div class="work-list">
+            <!-- Project 1 -->
+            <article class="work-item">
+              <div class="work-row">
+                <div class="work-main">
+                  <div class="work-top">
+                    <h3 class="work-title">A faster lane detector</h3>
+                    <span class="work-meta">Megatronix · 2024–Present</span>
+                  </div>
+                  <p class="work-summary">
+                    The original model took 62&nbsp;ms per frame. At 30&nbsp;fps, a new frame
+                    arrives every 33&nbsp;ms. I rewrote parts of the ONNX graph and used mixed
+                    precision. Inference now takes 18&nbsp;ms.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="work-toggle"
+                  aria-expanded="false"
+                  aria-controls="work-notes-1"
+                >
+                  Notes
+                </button>
+              </div>
+              <div class="work-notes" id="work-notes-1" hidden>
+                <p>
+                  Sparse 4D temporal lane perception running on Qualcomm Snapdragon Ride and
+                  Cockpit SoCs (8155, 8255, 8295, 8775). Rewrote unsupported graph patterns in
+                  ONNX to fuse reshapes and eliminate host fallbacks, then applied mixed-precision
+                  PTQ in AIMET with QNN/SNPE profiling—keeping metric drift around 0.3%.
+                </p>
+                <table class="budget-table" aria-label="Single-inference frame budgets">
+                  <thead>
+                    <tr>
+                      <th>Frame budget</th>
+                      <th>Before (62 ms)</th>
+                      <th>After (18 ms)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>50.0 ms (20 Hz)</td>
+                      <td>+12.0 ms over</td>
+                      <td>32.0 ms margin</td>
+                    </tr>
+                    <tr>
+                      <td>33.3 ms (30 Hz)</td>
+                      <td>+28.7 ms over</td>
+                      <td>15.3 ms margin</td>
+                    </tr>
+                    <tr>
+                      <td>16.7 ms (60 Hz)</td>
+                      <td>+45.3 ms over</td>
+                      <td>+1.3 ms over</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Project 2 -->
+            <article class="work-item">
+              <div class="work-row">
+                <div class="work-main">
+                  <div class="work-top">
+                    <h3 class="work-title">Seven 4K frames in 8 ms</h3>
+                    <span class="work-meta">Megatronix · 2024–Present</span>
+                  </div>
+                  <p class="work-summary">
+                    I wrote OpenCL kernels to convert, crop and resize images from seven cameras.
+                    The pipeline shares buffers across stages so each step can read the same data
+                    without copying it.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="work-toggle"
+                  aria-expanded="false"
+                  aria-controls="work-notes-2"
+                >
+                  Notes
+                </button>
+              </div>
+              <div class="work-notes" id="work-notes-2" hidden>
+                <p>
+                  Fused UYVY-to-BGR color conversion, ROI cropping, and bilinear resize across
+                  seven surround 4K feeds into a single 8&nbsp;ms OpenCL pass. Built the unified
+                  inference layer across 8155 / 8255 / 8295 / 8775 with shared DMA buffers,
+                  zero-copy handoffs, and suspend-to-RAM wake handling.
+                </p>
+                <p>
+                  Also owned the DD3D / Anchor3D driving path using custom memory pools (~3% CPU
+                  utilization), added geometric consistency checks that cut AVM parking freespace
+                  stitching errors by over 95%, and deployed BEV3D on synchronized IPM queues.
+                </p>
+              </div>
+            </article>
+
+            <!-- Project 3 -->
+            <article class="work-item">
+              <div class="work-row">
+                <div class="work-main">
+                  <div class="work-top">
+                    <h3 class="work-title">Running LLaMA 13B with less memory</h3>
+                    <span class="work-meta">Baidu · 2023</span>
+                  </div>
+                  <p class="work-summary">
+                    At Baidu, I worked on compressing LLaMA&nbsp;13B. We reduced memory usage by
+                    about 70% and made inference 2.8 times faster.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="work-toggle"
+                  aria-expanded="false"
+                  aria-controls="work-notes-3"
+                >
+                  Notes
+                </button>
+              </div>
+              <div class="work-notes" id="work-notes-3" hidden>
+                <p>
+                  Combined structured L1 and SVD pruning (~30% parameter reduction) with
+                  distillation recovery under a 1.5% accuracy drop budget, then deployed W4A8
+                  quantization (GPTQ + SmoothQuant) paired with FlashAttention&nbsp;2 kernels.
+                </p>
+              </div>
+            </article>
+
+            <!-- Quiet Reading Notes (lazily loads data/millennium-feed.json only on click) -->
+            <article class="work-item work-item-quiet">
+              <div class="work-row">
+                <div class="work-main">
+                  <div class="work-top">
+                    <h3 class="work-title">Reading notes</h3>
+                    <span class="work-meta">Mathematics &amp; open problems</span>
+                  </div>
+                  <p class="work-summary">
+                    A quiet watchlist tracking recent arXiv preprints on the Millennium Prize
+                    problems, refreshed automatically every six hours.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="work-toggle"
+                  id="reading-toggle"
+                  aria-expanded="false"
+                  aria-controls="work-notes-reading"
+                >
+                  Notes
+                </button>
+              </div>
+              <div class="work-notes" id="work-notes-reading" hidden>
+                <div class="reading-meta" id="reading-meta">Loading recent entries…</div>
+                <ul class="reading-list" id="reading-list"></ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Play (launches full-screen dark playground overlay; zero initial CPU/network cost) -->
+      <section class="section" id="play" aria-labelledby="play-heading">
+        <div class="col">
+          <h2 class="section-heading" id="play-heading">Play</h2>
+          <p class="section-intro">
+            Small interactive experiments in vanilla canvas. Opened on demand so the main page
+            stays quiet.
+          </p>
+
+          <ul class="play-list">
             <li>
-              <strong>62 → 18 ms</strong>
-              <span>Sparse 4D lane pass · ~0.3% metric loss</span>
+              <button type="button" class="play-row" data-launch-play="space">
+                <span class="play-name">Space flight</span>
+                <span class="play-desc">Procedural star systems, a binary pair, and a black hole.</span>
+                <span class="play-arrow" aria-hidden="true">Open →</span>
+              </button>
             </li>
             <li>
-              <strong>7 × 4K / 8 ms</strong>
-              <span>OpenCL kernels · 4 Qualcomm SoCs</span>
+              <button type="button" class="play-row" data-launch-play="matrix">
+                <span class="play-name">Matrix transform</span>
+                <span class="play-desc">Drag 2D basis vectors to inspect determinant, trace, and eigenvectors.</span>
+                <span class="play-arrow" aria-hidden="true">Open →</span>
+              </button>
             </li>
             <li>
-              <strong>−70% / 2.8×</strong>
-              <span>LLaMA 13B GPTQ W4A8 + FlashAttn 2</span>
+              <button type="button" class="play-row" data-launch-play="arena">
+                <span class="play-name">Dyson arena</span>
+                <span class="play-desc">Collect solar nodes while avoiding orbital debris.</span>
+                <span class="play-arrow" aria-hidden="true">Open →</span>
+              </button>
             </li>
           </ul>
         </div>
+      </section>
 
-        <aside class="flight-deck surface" aria-labelledby="deck-title">
-          <div class="deck-head">
-            <span id="deck-title">Career Galaxy · Flight Deck</span>
-            <button type="button" class="deck-clear-btn" id="deck-flight-btn">Clear Sky View</button>
-          </div>
-          <p class="deck-intro">
-            Each star system in the live Canvas 2D backdrop maps to an engineering domain. Select a waypoint to aim the camera, then hold Space or left-click empty space to warp.
+      <!-- About -->
+      <section class="section" id="about" aria-labelledby="about-heading">
+        <div class="col">
+          <h2 class="section-heading" id="about-heading">About</h2>
+          <p class="about-lead">
+            I studied statistics at Columbia and financial mathematics at Ohio State. I now work
+            on getting computer vision models to run on automotive hardware.
           </p>
-          <div class="waypoint-grid" role="group" aria-label="Celestial career waypoints">
-            <button type="button" class="waypoint-btn" data-body-id="sol">
-              <span class="wp-dot wp-gold"></span>
-              <span><strong>Sol · G2V</strong><small>62 → 18 ms Lane Pass</small></span>
-            </button>
-            <button type="button" class="waypoint-btn" data-body-id="dyson">
-              <span class="wp-dot wp-mint"></span>
-              <span><strong>Helios Cage · Dyson</strong><small>4-SoC Unified Runtime</small></span>
-            </button>
-            <button type="button" class="waypoint-btn" data-body-id="binary">
-              <span class="wp-dot wp-blue"></span>
-              <span><strong>Sirius-pair · Binary</strong><small>GPTQ + SmoothQuant</small></span>
-            </button>
-            <button type="button" class="waypoint-btn" data-body-id="mega">
-              <span class="wp-dot wp-mint"></span>
-              <span><strong>Titan-α · Terrestrial</strong><small>BEV3D / Zero-Copy</small></span>
-            </button>
-            <button type="button" class="waypoint-btn" data-body-id="bh-core">
-              <span class="wp-dot wp-coral"></span>
-              <span><strong>Eventide · Black Hole</strong><small>Gravity Trap · Ctrl Flee</small></span>
-            </button>
-            <button type="button" class="waypoint-btn" data-body-id="pulsar">
-              <span class="wp-dot wp-blue"></span>
-              <span><strong>PSR-Δ · Neutron Star</strong><small>OpenCL 7×4K Pulse</small></span>
-            </button>
-          </div>
-          <div class="deck-foot">
-            <span class="deck-lock-status" id="deck-lock-status">Target: Free cruise · RMB drag to look</span>
-            <button type="button" class="deck-reset-btn" id="deck-reset-btn">Reset</button>
-          </div>
-        </aside>
-      </div>
-    </section>
 
-    <!-- 02 · SELECTED WORK -->
-    <section class="section" id="work" aria-labelledby="work-title">
-      <div class="section-head">
-        <div>
-          <p class="section-index"><span>02</span> / Selected work</p>
-          <h2 id="work-title">Three systems built under real hardware budgets.</h2>
-        </div>
-        <p class="section-intro">
-          Concrete deployment work across autonomous perception and LLM compression — every case pairs measured numbers with an interactive lab below.
-        </p>
-      </div>
+          <div class="ledger-grid">
+            <div>
+              <h3 class="ledger-heading">Experience</h3>
+              <dl class="ledger">
+                <div class="ledger-row">
+                  <dt>2024 – Present</dt>
+                  <dd><strong>Megatronix</strong> · Perception Deployment Engineer, Beijing</dd>
+                </div>
+                <div class="ledger-row">
+                  <dt>2023</dt>
+                  <dd><strong>Baidu</strong> · Algorithm Engineer, Beijing</dd>
+                </div>
+                <div class="ledger-row">
+                  <dt>2021</dt>
+                  <dd><strong>CCB Principal Asset Management</strong> · Financial Analyst Intern</dd>
+                </div>
+                <div class="ledger-row">
+                  <dt>2021</dt>
+                  <dd><strong>Bank of China</strong> · Data Analyst Intern</dd>
+                </div>
+              </dl>
+            </div>
 
-      <div class="work-grid">
-        <article class="work-card work-card-gold surface">
-          <div class="work-card-meta">
-            <span class="work-num">CASE 01</span>
-            <span class="work-org">Megatronix · 2024–Present</span>
-          </div>
-          <h3>Sparse 4D Lane Inference Acceleration</h3>
-          <div class="work-kpi">
-            <strong>62 → 18 ms</strong>
-            <span>3.4× faster single-pass inference · ~0.3% metric loss</span>
-          </div>
-          <p class="work-desc">
-            Re-engineered the ONNX compute graph and applied AIMET mixed-precision quantization on SNPE/QNN so sparse 4D lane perception clears 20 Hz and 30 Hz frame budgets while exposing the honest 1.3 ms gap against a strict 60 Hz (16.7 ms) budget.
-          </p>
-          <div class="work-tags">
-            <span>ONNX</span><span>AIMET</span><span>SNPE / QNN</span><span>Mixed Precision</span>
-          </div>
-          <a class="work-cta" href="#lab-latency">Test 62 ms vs 18 ms in Latency Lab <span aria-hidden="true">↘</span></a>
-        </article>
-
-        <article class="work-card work-card-mint surface">
-          <div class="work-card-meta">
-            <span class="work-num">CASE 02</span>
-            <span class="work-org">Megatronix · 2024–Present</span>
-          </div>
-          <h3>Zero-Copy Multi-SoC OpenCL Vision Pipeline</h3>
-          <div class="work-kpi">
-            <strong>7 × 4K in 8 ms</strong>
-            <span>~3% host CPU · 4 Qualcomm SoCs · &gt;95% fewer AVM errors</span>
-          </div>
-          <p class="work-desc">
-            Authored custom OpenCL kernels (UYVY→BGR, resize, crop) and a unified shared-buffer zero-copy path with custom memory pools and STR sleep across Snapdragon 8155, 8255, 8295, and 8775, supporting DD3D/Anchor3D driving and synchronized BEV3D/IPM parking queues.
-          </p>
-          <div class="work-tags">
-            <span>OpenCL</span><span>Zero-Copy</span><span>8155–8775</span><span>BEV3D / IPM</span>
-          </div>
-          <a class="work-cta" href="#lab-console" data-open-lab="chip">Dissect Zero-Copy SoC Dataflow <span aria-hidden="true">↘</span></a>
-        </article>
-
-        <article class="work-card work-card-coral surface">
-          <div class="work-card-meta">
-            <span class="work-num">CASE 03</span>
-            <span class="work-org">Baidu · Summer 2023</span>
-          </div>
-          <h3>LLaMA 13B Compression &amp; W4A8 Serving</h3>
-          <div class="work-kpi">
-            <strong>−70% mem · 2.8×</strong>
-            <span>−30% structured params · &lt;1.5% accuracy drop</span>
-          </div>
-          <p class="work-desc">
-            Combined L1 + SVD structured channel pruning with distillation, then migrated activation outliers via SmoothQuant and applied GPTQ W4A8 quantization paired with FlashAttention 2 for compact, low-latency LLM serving.
-          </p>
-          <div class="work-tags">
-            <span>LLaMA 13B</span><span>GPTQ</span><span>SmoothQuant</span><span>FlashAttention 2</span>
-          </div>
-          <a class="work-cta" href="#lab-console" data-open-lab="quant">Compare FP16 / INT8 / W4A8 / INT4 <span aria-hidden="true">↘</span></a>
-        </article>
-      </div>
-    </section>
-
-    <!-- 03 · INTERACTIVE AI SYSTEMS LAB -->
-    <section class="section" id="lab" aria-labelledby="lab-title">
-      <div class="section-head">
-        <div>
-          <p class="section-index"><span>03</span> / Interactive AI systems lab</p>
-          <h2 id="lab-title">Feel the hardware constraints first-hand.</h2>
-        </div>
-        <p class="section-intro">
-          Drag budgets, dissect chip memory boundaries, inject LLM activation outliers, or explore linear algebra and orbital mechanics — zero frameworks, pure Canvas 2D and SVG.
-        </p>
-      </div>
-
-      <!-- 3.0 · INTERACTIVE 3D CINEMA ANTHOLOGY (Lazy-loaded WebGL + Offline Raytraced HD) -->
-      <div class="cinema-studio surface" id="cinema" data-cinema-mounted="false">
-        <div class="cinema-top">
-          <div>
-            <p class="mini-label">Original 3D Anthology · Animating Worlds-Inspired Studio</p>
-            <h3 id="cinema-film-title">Inside Silicon · 硅片深处</h3>
-            <p class="cinema-sub" id="cinema-film-sub">
-              Automotive SoC Die · 7×4K OpenCL · Zero-Copy ION Vault · W4A8 Systolic NPU · 18 ms Horizon
-            </p>
-          </div>
-          <div class="cinema-film-tabs" role="group" aria-label="Select 3D film">
-            <button type="button" class="cinema-pill is-active" data-cinema-film="silicon">01 Inside Silicon</button>
-            <button type="button" class="cinema-pill" data-cinema-film="firstlight">02 First Light</button>
-            <button type="button" class="cinema-pill" data-cinema-film="horizon">03 Event Horizon</button>
-          </div>
-        </div>
-
-        <div class="cinema-stage">
-          <!-- Lightweight WebP poster rendered from our 1920x960 raytraced C++ master (0 B video/WebGL on first load) -->
-          <div class="cinema-poster" id="cinema-poster">
-            <img src="media/inside-silicon-poster.webp" alt="Inside Silicon — raytraced 3D automotive SoC die with 7x4K OpenCL rails, gold Zero-Copy ION vault, and systolic NPU tensor cathedral" width="1280" height="640" loading="lazy" decoding="async">
-            <div class="cinema-poster-scrim">
-              <span class="cinema-badge">18s ONE-TAKE · RAYTRACED HD + LIVE WEBGL 3D MESH</span>
-              <div class="cinema-poster-actions">
-                <button type="button" class="btn btn-primary" id="cinema-launch-3d">
-                  Launch Interactive 3D &amp; Mesh <span aria-hidden="true">▶</span>
-                </button>
-                <button type="button" class="btn btn-ghost" id="cinema-launch-hd">
-                  Play Path-Traced HD (1920×960)
-                </button>
-              </div>
-              <p class="cinema-poster-hint">
-                Drag to orbit 3D scene · Live Render / Mesh / Split Wipe · Original synth score · Zero frameworks
-              </p>
+            <div>
+              <h3 class="ledger-heading">Education</h3>
+              <dl class="ledger">
+                <div class="ledger-row">
+                  <dt>2022 – 2023</dt>
+                  <dd><strong>Columbia University</strong> · M.A. Statistics</dd>
+                </div>
+                <div class="ledger-row">
+                  <dt>2019 – 2022</dt>
+                  <dd><strong>The Ohio State University</strong> · B.S. Financial Mathematics</dd>
+                </div>
+              </dl>
             </div>
           </div>
+        </div>
+      </section>
+    </main>
 
-          <canvas id="cinema-canvas" hidden aria-label="Interactive real-time 3D WebGL film viewport. Drag to orbit camera."></canvas>
-          <video id="cinema-hd-video" hidden playsinline loop preload="none" poster="media/inside-silicon-poster.webp" aria-label="Inside Silicon offline raytraced 1920x960 HD film"></video>
+    <!-- Contact Footer -->
+    <footer class="site-footer" id="contact">
+      <div class="col footer-inner">
+        <p class="contact-line">Get in touch.</p>
+        <div class="contact-links">
+          <a href="https://github.com/YLlllllllllll" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/yucheng-lu-431a04233/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        </div>
+      </div>
+    </footer>
 
-          <button type="button" class="cinema-split-handle" id="cinema-split-handle" hidden aria-label="Drag to compare Render and Wireframe Mesh">
-            <span class="split-tag split-tag-l">RENDER</span>
-            <span class="split-grip" aria-hidden="true">⇆</span>
-            <span class="split-tag split-tag-r">MESH</span>
+    <!-- Full-screen Dark Playground Overlay (lazy-loaded on demand) -->
+    <div
+      class="play-overlay"
+      id="play-overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Interactive playground"
+    >
+      <div class="play-topbar">
+        <div class="play-tabs" role="tablist" aria-label="Experiments">
+          <button type="button" class="play-tab" role="tab" data-play-tab="space" aria-selected="false">
+            Space flight
           </button>
-
-          <div class="cinema-telemetry" id="cinema-stats" hidden>WEBGL PBR RENDER</div>
-        </div>
-
-        <div class="cinema-bar" id="cinema-controls" hidden>
-          <div class="cinema-bar-row">
-            <div class="cinema-btn-group" role="group" aria-label="Playback transport">
-              <button type="button" class="mini-btn" id="cinema-play" aria-pressed="true">Pause</button>
-              <button type="button" class="mini-btn" id="cinema-replay">Replay</button>
-              <button type="button" class="mini-btn" id="cinema-audio" aria-pressed="false">Score: Off</button>
-              <button type="button" class="mini-btn" id="cinema-reset-cam">Reset Cam</button>
-            </div>
-
-            <div class="cinema-btn-group" role="group" aria-label="Shading and Mesh inspector">
-              <button type="button" class="mini-btn is-active" data-cinema-view="render" aria-pressed="true">Render</button>
-              <button type="button" class="mini-btn" data-cinema-view="split" aria-pressed="false">Split Wipe</button>
-              <button type="button" class="mini-btn" data-cinema-view="mesh" aria-pressed="false">Mesh</button>
-            </div>
-
-            <div class="cinema-btn-group" role="group" aria-label="Renderer backend">
-              <button type="button" class="mini-btn is-active" data-cinema-engine="webgl">Live 3D</button>
-              <button type="button" class="mini-btn" data-cinema-engine="hd">Path-Traced HD</button>
-            </div>
-          </div>
-
-          <div class="cinema-bar-row cinema-timeline-row">
-            <div class="cinema-chapters" id="cinema-chapters"></div>
-            <label class="scrub-field cinema-scrub-wrap" for="cinema-scrub">
-              <input id="cinema-scrub" type="range" min="0" max="18" step="0.05" value="0">
-              <output id="cinema-time">0.0s / 18.0s</output>
-            </label>
-          </div>
-        </div>
-
-        <div class="cinema-anthology">
-          <span>Anthology Series:</span>
-          <button type="button" class="anth-link" data-cinema-quick="silicon">01 Inside Silicon <em>(3D + Raytraced HD)</em></button>
-          <button type="button" class="anth-link" data-cinema-quick="firstlight">02 First Light <em>(Director's Cut 3D)</em></button>
-          <button type="button" class="anth-link" data-cinema-quick="horizon">03 Event Horizon <em>(Geodesic 3D)</em></button>
-          <a class="anth-link" href="#lab-latency">04 The Last Millisecond <em>(62 → 18 ms Lab)</em></a>
-          <a class="anth-link" href="#lab-console" data-open-lab="arena">05 Dyson Dawn <em>(Swarm Arena)</em></a>
-          <a class="anth-download" href="media/inside-silicon.mp4" download>Download HD MP4 ↓</a>
-        </div>
-      </div>
-
-      <!-- 3A · FLAGSHIP INFERENCE LATENCY LAB -->
-      <div class="latency-lab surface" id="lab-latency">
-        <div class="lab-card-head">
-          <div>
-            <p class="mini-label">Experiment 01 · Single-Pass Inference Budget</p>
-            <h3>62 ms baseline vs. 18 ms quantized pass</h3>
-          </div>
-          <div class="budget-switcher" role="group" aria-label="Select frame latency budget">
-            <button type="button" class="budget-btn" data-budget="50" aria-pressed="false">50 ms <span>(20 Hz)</span></button>
-            <button type="button" class="budget-btn is-active" data-budget="33.3" aria-pressed="true">33.3 ms <span>(30 Hz)</span></button>
-            <button type="button" class="budget-btn" data-budget="16.7" aria-pressed="false">16.7 ms <span>(60 Hz)</span></button>
-          </div>
-        </div>
-
-        <div class="latency-grid">
-          <div class="latency-stage">
-            <canvas id="latency-canvas" aria-label="Interactive dual-orbit and pipeline visualization comparing 62 ms baseline inference against 18 ms optimized inference within the selected latency budget."></canvas>
-            <div class="latency-scrubber">
-              <button type="button" class="mini-btn" id="lat-play" aria-pressed="true">Pause</button>
-              <button type="button" class="mini-btn" id="lat-speed" data-speed="0.25">0.25× Slow-Mo</button>
-              <label class="scrub-field" for="lat-time">
-                <span>Timeline</span>
-                <input id="lat-time" type="range" min="0" max="70" step="0.1" value="18.0">
-                <output id="lat-time-out">18.0 ms</output>
-              </label>
-            </div>
-          </div>
-
-          <div class="latency-readout">
-            <div class="verdict-card" id="lat-verdict-before">
-              <span class="verdict-k">Unoptimized ONNX · FP32/FP16</span>
-              <div class="verdict-row">
-                <strong>62.0 ms</strong>
-                <span class="verdict-pill is-fail" id="lat-status-before">TIMEOUT +28.7 ms</span>
-              </div>
-              <p class="verdict-note" id="lat-note-before">Exceeds 33.3 ms budget by 28.7 ms; stalls downstream perception queue.</p>
-            </div>
-
-            <div class="verdict-card" id="lat-verdict-after">
-              <span class="verdict-k">AIMET Mixed-Precision · SNPE/QNN</span>
-              <div class="verdict-row">
-                <strong>18.0 ms</strong>
-                <span class="verdict-pill is-pass" id="lat-status-after">PASS · 15.3 ms headroom</span>
-              </div>
-              <p class="verdict-note" id="lat-note-after">Clears 33.3 ms budget with 15.3 ms margin for pre/post-processing and ~0.3% metric loss.</p>
-            </div>
-
-            <table class="budget-table" aria-label="Latency budget comparison matrix">
-              <thead>
-                <tr>
-                  <th>Budget</th>
-                  <th>Before (62 ms)</th>
-                  <th>After (18 ms)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr data-budget-row="50">
-                  <td>50.0 ms</td>
-                  <td class="cell-fail">Over +12.0 ms</td>
-                  <td class="cell-pass">Pass (−32.0 ms)</td>
-                </tr>
-                <tr data-budget-row="33.3" class="is-selected">
-                  <td>33.3 ms</td>
-                  <td class="cell-fail">Over +28.7 ms</td>
-                  <td class="cell-pass">Pass (−15.3 ms)</td>
-                </tr>
-                <tr data-budget-row="16.7">
-                  <td>16.7 ms</td>
-                  <td class="cell-fail">Over +45.3 ms</td>
-                  <td class="cell-warn">Still over +1.3 ms</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p class="lab-caveat">
-              Engineering boundary: figures compare <strong>single-pass model inference latency</strong> on target silicon; 18 ms clears 20 Hz and 30 Hz budgets, remains 1.3 ms above 60 Hz, and does not by itself equal end-to-end vehicle FPS.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3B · TABBED WORKBENCH -->
-      <div class="lab-workbench surface" id="lab-console">
-        <div class="lab-tabs" role="tablist" aria-label="Interactive AI Systems Modules">
-          <button type="button" class="lab-tab is-active" role="tab" id="tab-lab-chip" aria-controls="panel-lab-chip" aria-selected="true" data-lab-tab="chip">
-            <span>02</span> SoC Zero-Copy Cutaway
+          <button type="button" class="play-tab" role="tab" data-play-tab="matrix" aria-selected="false">
+            Matrix transform
           </button>
-          <button type="button" class="lab-tab" role="tab" id="tab-lab-quant" aria-controls="panel-lab-quant" aria-selected="false" data-lab-tab="quant">
-            <span>03</span> Quantization (FP16 / INT8 / INT4)
-          </button>
-          <button type="button" class="lab-tab" role="tab" id="tab-lab-matrix" aria-controls="panel-lab-matrix" aria-selected="false" data-lab-tab="matrix">
-            <span>04</span> Matrix &amp; Eigen Lab
-          </button>
-          <button type="button" class="lab-tab" role="tab" id="tab-lab-arena" aria-controls="panel-lab-arena" aria-selected="false" data-lab-tab="arena">
-            <span>05</span> Dyson Swarm Arena
+          <button type="button" class="play-tab" role="tab" data-play-tab="arena" aria-selected="false">
+            Dyson arena
           </button>
         </div>
-
-        <!-- TAB 1: SOC ZERO-COPY CUTAWAY -->
-        <div class="lab-panel" id="panel-lab-chip" role="tabpanel" aria-labelledby="tab-lab-chip">
-          <div class="chip-grid">
-            <div class="chip-viewport">
-              <svg id="chip-svg" viewBox="0 0 680 440" role="img" aria-label="Interactive 2.5D exploded SoC architecture cutaway showing 7x4K cameras, OpenCL kernels, Shared ION zero-copy buffer, Hexagon NPU, and Host CPU.">
-                <defs>
-                  <linearGradient id="chip-plane-isp" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#193349" stop-opacity="0.92"/>
-                    <stop offset="100%" stop-color="#0b1726" stop-opacity="0.95"/>
-                  </linearGradient>
-                  <linearGradient id="chip-plane-ocl" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#123d3d" stop-opacity="0.92"/>
-                    <stop offset="100%" stop-color="#081f24" stop-opacity="0.95"/>
-                  </linearGradient>
-                  <linearGradient id="chip-plane-dma" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#3c2f16" stop-opacity="0.94"/>
-                    <stop offset="100%" stop-color="#1c160b" stop-opacity="0.96"/>
-                  </linearGradient>
-                  <linearGradient id="chip-plane-npu" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#222a48" stop-opacity="0.94"/>
-                    <stop offset="100%" stop-color="#0e1326" stop-opacity="0.96"/>
-                  </linearGradient>
-                  <linearGradient id="chip-plane-cpu" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#2e1d26" stop-opacity="0.92"/>
-                    <stop offset="100%" stop-color="#140d14" stop-opacity="0.96"/>
-                  </linearGradient>
-                </defs>
-
-                <!-- Subtle isometric blueprint grid -->
-                <g opacity="0.16" stroke="#8db9e8" stroke-width="0.7">
-                  <path d="M90 365 L320 245 L550 365 M145 392 L320 300 L495 392"/>
-                </g>
-
-                <!-- Vertical alignment rails -->
-                <g stroke="rgba(242,236,221,0.16)" stroke-dasharray="3 5" stroke-width="1">
-                  <line x1="320" y1="54" x2="320" y2="394"/>
-                  <line x1="175" y1="120" x2="175" y2="345"/>
-                  <line x1="465" y1="120" x2="465" y2="345"/>
-                </g>
-
-                <!-- Layer 5 (Bottom): Host CPU & Power -->
-                <g class="chip-layer" data-layer-idx="4" id="chip-layer-cpu">
-                  <polygon points="320,264 490,322 320,380 150,322" fill="url(#chip-plane-cpu)" stroke="#ff826b" stroke-opacity="0.5" stroke-width="1.2"/>
-                  <polygon points="150,322 320,380 320,391 150,333" fill="#1b1016" stroke="#ff826b" stroke-opacity="0.3"/>
-                  <polygon points="490,322 320,380 320,391 490,333" fill="#100a0e" stroke="#ff826b" stroke-opacity="0.3"/>
-                  <line x1="490" y1="322" x2="514" y2="322" stroke="#ff826b" stroke-opacity="0.5"/>
-                  <text x="520" y="319" fill="rgba(242,236,221,0.9)" font-family="IBM Plex Mono, monospace" font-size="11">L5 · Host CPU / STR</text>
-                  <text x="520" y="335" id="svg-cpu-label" fill="#7ce6d4" font-family="IBM Plex Mono, monospace" font-size="10.5">~3% control only</text>
-                  <line x1="150" y1="322" x2="128" y2="322" stroke="#ff826b" stroke-opacity="0.45"/>
-                  <text x="122" y="326" text-anchor="end" fill="rgba(255,160,145,0.85)" font-family="IBM Plex Mono, monospace" font-size="10.5">ARM Cluster</text>
-                </g>
-
-                <!-- Layer 4: Hexagon NPU / QNN Runtime -->
-                <g class="chip-layer" data-layer-idx="3" id="chip-layer-npu">
-                  <polygon points="320,220 490,278 320,336 150,278" fill="url(#chip-plane-npu)" stroke="#8db9e8" stroke-opacity="0.58" stroke-width="1.2"/>
-                  <polygon points="150,278 320,336 320,347 150,289" fill="#101830" stroke="#8db9e8" stroke-opacity="0.32"/>
-                  <polygon points="490,278 320,336 320,347 490,289" fill="#0a0f1f" stroke="#8db9e8" stroke-opacity="0.32"/>
-                  <polygon points="320,256 372,274 320,292 268,274" fill="rgba(141,185,232,0.22)" stroke="#8db9e8" stroke-opacity="0.55"/>
-                  <line x1="490" y1="278" x2="514" y2="278" stroke="#8db9e8" stroke-opacity="0.5"/>
-                  <text x="520" y="275" fill="rgba(242,236,221,0.9)" font-family="IBM Plex Mono, monospace" font-size="11">L4 · Hexagon NPU</text>
-                  <text x="520" y="291" id="svg-soc-label" fill="#f2c66d" font-family="IBM Plex Mono, monospace" font-size="10.5">Snapdragon 8295</text>
-                  <line x1="150" y1="278" x2="128" y2="278" stroke="#8db9e8" stroke-opacity="0.45"/>
-                  <text x="122" y="282" text-anchor="end" fill="#8db9e8" font-family="IBM Plex Mono, monospace" font-size="10.5">QNN Tensor</text>
-                </g>
-
-                <!-- Layer 3: Shared ION / DMA Buffer Pool -->
-                <g class="chip-layer" data-layer-idx="2" id="chip-layer-dma">
-                  <polygon points="320,176 490,234 320,292 150,234" fill="url(#chip-plane-dma)" stroke="#f2c66d" stroke-opacity="0.78" stroke-width="1.4"/>
-                  <polygon points="150,234 320,292 320,303 150,245" fill="#271f0f" stroke="#f2c66d" stroke-opacity="0.38"/>
-                  <polygon points="490,234 320,292 320,303 490,245" fill="#181208" stroke="#f2c66d" stroke-opacity="0.38"/>
-                  <g fill="rgba(242,198,109,0.25)" stroke="#f2c66d" stroke-opacity="0.72">
-                    <rect x="242" y="226" width="34" height="14" rx="2"/>
-                    <rect x="282" y="226" width="34" height="14" rx="2"/>
-                    <rect x="322" y="226" width="34" height="14" rx="2"/>
-                    <rect x="362" y="226" width="34" height="14" rx="2"/>
-                  </g>
-                  <line x1="490" y1="234" x2="514" y2="234" stroke="#f2c66d" stroke-opacity="0.6"/>
-                  <text x="520" y="231" fill="rgba(242,236,221,0.92)" font-family="IBM Plex Mono, monospace" font-size="11">L3 · Shared ION Pool</text>
-                  <text x="520" y="247" id="svg-dma-label" fill="#7ce6d4" font-family="IBM Plex Mono, monospace" font-size="10.5">0 host copies</text>
-                  <line x1="150" y1="234" x2="128" y2="234" stroke="#f2c66d" stroke-opacity="0.55"/>
-                  <text x="122" y="238" text-anchor="end" fill="#f2c66d" font-family="IBM Plex Mono, monospace" font-size="10.5">DMA Handle</text>
-                </g>
-
-                <!-- Layer 2: OpenCL Preproc Kernels -->
-                <g class="chip-layer" data-layer-idx="1" id="chip-layer-ocl">
-                  <polygon points="320,132 490,190 320,248 150,190" fill="url(#chip-plane-ocl)" stroke="#7ce6d4" stroke-opacity="0.72" stroke-width="1.3"/>
-                  <polygon points="150,190 320,248 320,259 150,201" fill="#0b282b" stroke="#7ce6d4" stroke-opacity="0.38"/>
-                  <polygon points="490,190 320,248 320,259 490,201" fill="#06191c" stroke="#7ce6d4" stroke-opacity="0.38"/>
-                  <line x1="490" y1="190" x2="514" y2="190" stroke="#7ce6d4" stroke-opacity="0.55"/>
-                  <text x="520" y="187" fill="rgba(242,236,221,0.92)" font-family="IBM Plex Mono, monospace" font-size="11">L2 · OpenCL Kernels</text>
-                  <text x="520" y="203" fill="#7ce6d4" font-family="IBM Plex Mono, monospace" font-size="10.5">7×4K in 8 ms</text>
-                  <line x1="150" y1="190" x2="128" y2="190" stroke="#7ce6d4" stroke-opacity="0.5"/>
-                  <text x="122" y="194" text-anchor="end" fill="#7ce6d4" font-family="IBM Plex Mono, monospace" font-size="10.5">UYVY→BGR</text>
-                </g>
-
-                <!-- Layer 1 (Top): 7x 4K Camera Inputs -->
-                <g class="chip-layer" data-layer-idx="0" id="chip-layer-isp">
-                  <polygon points="320,88 490,146 320,204 150,146" fill="url(#chip-plane-isp)" stroke="#8db9e8" stroke-opacity="0.58" stroke-width="1.2"/>
-                  <polygon points="150,146 320,204 320,215 150,157" fill="#0d1d2d" stroke="#8db9e8" stroke-opacity="0.34"/>
-                  <polygon points="490,146 320,204 320,215 490,157" fill="#08131f" stroke="#8db9e8" stroke-opacity="0.34"/>
-                  <g fill="#7ce6d4">
-                    <circle cx="242" cy="148" r="4"/><circle cx="268" cy="148" r="4"/><circle cx="294" cy="148" r="4"/>
-                    <circle cx="320" cy="148" r="4.5" fill="#f2c66d"/>
-                    <circle cx="346" cy="148" r="4"/><circle cx="372" cy="148" r="4"/><circle cx="398" cy="148" r="4"/>
-                  </g>
-                  <text x="320" y="133" text-anchor="middle" fill="#fff9eb" font-family="IBM Plex Mono, monospace" font-size="10.5">7 × 4K CAMERA ISP</text>
-                  <line x1="490" y1="146" x2="514" y2="146" stroke="#8db9e8" stroke-opacity="0.5"/>
-                  <text x="520" y="143" fill="rgba(242,236,221,0.92)" font-family="IBM Plex Mono, monospace" font-size="11">L1 · Sensor ISP</text>
-                  <text x="520" y="159" fill="#8db9e8" font-family="IBM Plex Mono, monospace" font-size="10.5">Synchronized IPM</text>
-                  <line x1="150" y1="146" x2="128" y2="146" stroke="#8db9e8" stroke-opacity="0.45"/>
-                  <text x="122" y="150" text-anchor="end" fill="#8db9e8" font-family="IBM Plex Mono, monospace" font-size="10.5">7× 4K Feeds</text>
-                </g>
-
-                <!-- Dynamic dataflow overlay paths (updated by JS for explode depth & Zero-Copy vs Legacy) -->
-                <g id="chip-flow-group">
-                  <path id="chip-flow-primary" fill="none" stroke="#7ce6d4" stroke-width="2.6" stroke-dasharray="7 7"/>
-                  <path id="chip-flow-bounce" fill="none" stroke="#ff826b" stroke-width="2.4" stroke-dasharray="5 6" opacity="0"/>
-                  <circle id="chip-pulse-a" r="4.5" fill="#7ce6d4"/>
-                  <circle id="chip-pulse-b" r="4.5" fill="#f2c66d"/>
-                </g>
-              </svg>
-            </div>
-
-            <div class="chip-controls">
-              <div class="control-block">
-                <div class="control-head">
-                  <label for="chip-explode">Explode Cutaway Depth</label>
-                  <output id="chip-explode-out">65%</output>
-                </div>
-                <input id="chip-explode" type="range" min="0" max="100" step="1" value="65">
-              </div>
-
-              <div class="control-block">
-                <span class="control-label">Memory Transfer Path</span>
-                <div class="seg-group" role="group" aria-label="Memory transfer path">
-                  <button type="button" class="seg-btn is-active" data-chip-mode="zerocopy" aria-pressed="true">Zero-Copy Shared Buffer</button>
-                  <button type="button" class="seg-btn" data-chip-mode="legacy" aria-pressed="false">Legacy Host-Copy</button>
-                </div>
-              </div>
-
-              <div class="control-block">
-                <span class="control-label">Unified Qualcomm SoC Target</span>
-                <div class="soc-row" role="group" aria-label="Select Qualcomm SoC">
-                  <button type="button" class="soc-btn" data-soc="8155">8155</button>
-                  <button type="button" class="soc-btn" data-soc="8255">8255</button>
-                  <button type="button" class="soc-btn is-active" data-soc="8295">8295</button>
-                  <button type="button" class="soc-btn" data-soc="8775">8775</button>
-                </div>
-              </div>
-
-              <div class="chip-metrics">
-                <div class="metric-tile">
-                  <span>Host CPU Load</span>
-                  <strong id="chip-m-cpu">~3%</strong>
-                  <small id="chip-m-cpu-sub">Measured DD3D / Anchor3D pool</small>
-                </div>
-                <div class="metric-tile">
-                  <span>Host Memcpy / Frame</span>
-                  <strong id="chip-m-copy">0 copies</strong>
-                  <small id="chip-m-copy-sub">Direct ION handle handoff</small>
-                </div>
-                <div class="metric-tile">
-                  <span>4K Preproc Batch</span>
-                  <strong id="chip-m-batch">7×4K / 8 ms</strong>
-                  <small>OpenCL UYVY→BGR, resize, crop</small>
-                </div>
-                <div class="metric-tile">
-                  <span>Runtime Profile</span>
-                  <strong id="chip-m-soc">QNN · 8295</strong>
-                  <small id="chip-m-soc-sub">Shared buffer + STR sleep</small>
-                </div>
-              </div>
-
-              <p class="lab-caveat" id="chip-summary">
-                Zero-copy hands the OpenCL output DMA handle straight into QNN tensor memory — bypassing host DRAM bounce copies and keeping ARM CPU overhead near 3%.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: NEURAL QUANTIZATION LAB -->
-        <div class="lab-panel" id="panel-lab-quant" role="tabpanel" aria-labelledby="tab-lab-quant" hidden>
-          <div class="quant-grid">
-            <div class="quant-viewport">
-              <canvas id="quant-canvas" aria-label="Interactive neural network quantization plot comparing FP16 reference activations against INT8, W4A8 SmoothQuant+GPTQ, and naive INT4 reconstructions with residual error."></canvas>
-            </div>
-
-            <div class="quant-controls">
-              <div class="control-block">
-                <span class="control-label">Quantization Scheme</span>
-                <div class="quant-modes" role="group" aria-label="Select quantization precision">
-                  <button type="button" class="qmode-btn" data-qmode="fp16">FP16 <span>Ref</span></button>
-                  <button type="button" class="qmode-btn" data-qmode="int8">INT8 <span>PTQ</span></button>
-                  <button type="button" class="qmode-btn is-active" data-qmode="w4a8">W4A8 <span>Smooth+GPTQ</span></button>
-                  <button type="button" class="qmode-btn" data-qmode="int4">INT4 <span>Naive RTN</span></button>
-                </div>
-              </div>
-
-              <div class="control-block">
-                <div class="control-head">
-                  <label for="quant-outlier">Activation Outlier Spike Magnitude</label>
-                  <output id="quant-outlier-out">6.5×</output>
-                </div>
-                <input id="quant-outlier" type="range" min="1" max="12" step="0.5" value="6.5">
-              </div>
-
-              <div class="quant-metrics">
-                <div class="metric-tile">
-                  <span>Signal-to-Quant-Noise</span>
-                  <strong id="q-sqnr">34.2 dB</strong>
-                  <small>Higher = closer to FP16</small>
-                </div>
-                <div class="metric-tile">
-                  <span>Relative L2 Error</span>
-                  <strong id="q-rel">1.95%</strong>
-                  <small id="q-max">Max abs: 0.084</small>
-                </div>
-                <div class="metric-tile">
-                  <span>13B Weight Footprint</span>
-                  <strong id="q-mem">7.1 GB</strong>
-                  <small id="q-mem-sub">−73% vs 26.0 GB FP16</small>
-                </div>
-                <div class="metric-tile">
-                  <span>Baidu 13B Production Ref</span>
-                  <strong>−70% / 2.8×</strong>
-                  <small>W4A8 + FlashAttention 2</small>
-                </div>
-              </div>
-
-              <p class="lab-caveat" id="q-explain">
-                SmoothQuant migrates channel-wise outlier difficulty from activations into weights before GPTQ 4-bit weight quantization — avoiding the collapse naive INT4 suffers when outlier spikes widen the quantization step.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: MATRIX LAB -->
-        <div class="lab-panel" id="panel-lab-matrix" role="tabpanel" aria-labelledby="tab-lab-matrix" hidden>
-          <div class="matrix-shell" id="matrix">
-            <div class="matrix-view">
-              <canvas id="matrix-canvas" aria-label="Interactive 2D linear transformation visualizer. Drag the mint and coral arrow tips to change the matrix."></canvas>
-              <div class="eigen-scope" aria-hidden="true">
-                <span class="eigen-scope-label">eigen</span>
-                <span class="eigen-axis eigen-axis-x"></span><span class="eigen-axis eigen-axis-y"></span>
-                <i class="eigen-point eigen-point-a" id="eigen-point-a"></i><i class="eigen-point eigen-point-b" id="eigen-point-b"></i>
-              </div>
-              <div class="matrix-badge">DRAG <span>e₁ / e₂</span> VECTORS · SINGLE-PASS RENDER</div>
-            </div>
-            <div class="matrix-console">
-              <div class="matrix-readout">
-                <div><span>Matrix A</span><strong><i id="m-a">1.15</i>&nbsp;&nbsp;<i id="m-b">0.45</i><br><i id="m-c">0.15</i>&nbsp;&nbsp;<i id="m-d">0.90</i></strong></div>
-                <div><span>Determinant</span><strong id="m-det">0.968</strong><small id="m-area">area ×0.968</small></div>
-                <div><span>Trace</span><strong id="m-trace">2.050</strong><small>λ₁ + λ₂</small></div>
-                <div><span>Eigenvalues</span><strong id="m-eigen">1.26, 0.79</strong><small id="m-kind">real, distinct</small></div>
-              </div>
-
-              <div class="matrix-sliders" aria-label="Matrix entries">
-                <label><span>a</span><output id="out-a">1.15</output><input id="in-a" type="range" min="-2" max="2" step="0.01" value="1.15"></label>
-                <label><span>b</span><output id="out-b">0.45</output><input id="in-b" type="range" min="-2" max="2" step="0.01" value="0.45"></label>
-                <label><span>c</span><output id="out-c">0.15</output><input id="in-c" type="range" min="-2" max="2" step="0.01" value="0.15"></label>
-                <label><span>d</span><output id="out-d">0.90</output><input id="in-d" type="range" min="-2" max="2" step="0.01" value="0.90"></label>
-              </div>
-
-              <div class="preset-row" role="group" aria-label="Matrix presets">
-                <button type="button" class="preset is-active" data-preset="identity">Identity</button>
-                <button type="button" class="preset" data-preset="rotate">Rotate</button>
-                <button type="button" class="preset" data-preset="shear">Shear</button>
-                <button type="button" class="preset" data-preset="stretch">Stretch</button>
-                <button type="button" class="preset" data-preset="reflect">Flip</button>
-                <button type="button" class="preset" data-preset="singular">Collapse</button>
-                <button type="button" class="preset" data-preset="random">Random</button>
-              </div>
-
-              <div class="matrix-legend">
-                <span><i class="legend-dot dot-x"></i>e₁ image</span>
-                <span><i class="legend-dot dot-y"></i>e₂ image</span>
-                <span><i class="legend-dot dot-v"></i>probe vector</span>
-                <span><i class="legend-line"></i>unit grid</span>
-              </div>
-              <p class="matrix-note">Unit circle → gold ellipse. Determinant zero collapses rank.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: DYSON ARENA -->
-        <div class="lab-panel" id="panel-lab-arena" role="tabpanel" aria-labelledby="tab-lab-arena" hidden>
-          <div class="game-shell" id="arena">
-            <div class="game-hud">
-              <div class="game-stat"><span>Score</span><strong id="game-score">000</strong></div>
-              <div class="game-stat"><span>Combo</span><strong id="game-combo">×1.0</strong></div>
-              <div class="game-stat"><span>Hull</span><strong id="game-hull" aria-label="Three hull points remaining">● ● ●</strong></div>
-              <div class="game-stat"><span>Best</span><strong id="game-best">000</strong></div>
-              <span class="game-tip">Move / touch to steer · ← → keys work</span>
-            </div>
-            <div class="game-stage">
-              <canvas id="dyson-game" tabindex="0" aria-label="Dyson Arena mini-game. Move the collector around the star to intercept plasma shards."></canvas>
-              <div class="game-overlay" id="game-overlay">
-                <p class="game-overlay-kicker" id="game-overlay-kicker">ORBITAL ALIGNMENT / 01</p>
-                <h3 id="game-overlay-title">The star is exposed.</h3>
-                <p id="game-overlay-copy">Align the collector with each incoming shard as it crosses the ring. Build a combo, protect the core.</p>
-                <button class="btn btn-primary" id="game-start" type="button">Start run <span aria-hidden="true">↘</span></button>
-              </div>
-            </div>
-            <div class="game-foot">
-              <p>Pure Canvas 2D · zero external assets · local high score.</p>
-              <button class="reset-link" id="game-reset" type="button">Reset run</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 · RESEARCH (CURATED PAPERS + MILLENNIUM ATLAS) -->
-    <section class="section" id="research" aria-labelledby="research-title">
-      <div class="section-head">
-        <div>
-          <p class="section-index"><span>04</span> / Research &amp; Millennium atlas</p>
-          <h2 id="research-title">Frontier papers &amp; open mathematics.</h2>
-        </div>
-        <p class="section-intro">
-          Selected systems and AI papers alongside the seven Millennium Prize Problems, refreshed automatically every six hours from OpenAI News, Clay Institute, and arXiv.
-        </p>
+        <button type="button" class="play-close" id="play-close">Close</button>
       </div>
 
-      <div id="signals" class="research-block">
-        <div class="signal-toolbar" role="group" aria-label="Filter research signals">
-          <button class="filter-chip is-active" type="button" data-filter="all" aria-pressed="true">All papers</button>
-          <button class="filter-chip" type="button" data-filter="inference" aria-pressed="false">Inference</button>
-          <button class="filter-chip" type="button" data-filter="science" aria-pressed="false">Science</button>
-          <button class="filter-chip" type="button" data-filter="reasoning" aria-pressed="false">Reasoning</button>
-          <button class="filter-chip" type="button" data-filter="safety" aria-pressed="false">Safety</button>
-          <button class="filter-chip" type="button" data-filter="interpretability" aria-pressed="false">Interpretability</button>
-          <span class="sync-stamp">Curated notes · arXiv</span>
-        </div>
-
-        <div class="signal-grid" id="signal-grid">
-          <article class="signal-card surface" data-field="inference">
-            <div class="signal-card-top"><span class="signal-no">01</span><span class="signal-tag">Inference</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>FP8 prefill, INT4 decode</h3>
-            <p class="signal-summary">Quantization and memory layout co-designed inside a single Llama block on Hopper.</p>
-            <div class="signal-metric"><strong>2.9×</strong><span>faster single-token decode</span></div>
-            <div class="signal-card-foot"><span>W. Wang · arXiv:2610.23796</span><a href="https://arxiv.org/abs/2610.23796" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-
-          <article class="signal-card surface" data-field="science">
-            <div class="signal-card-top"><span class="signal-no">02</span><span class="signal-tag">Science</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>Labs that build themselves</h3>
-            <p class="signal-summary">Autonomous robotic lab configuring its own instruments, workflow, and physical layout.</p>
-            <div class="signal-metric"><strong>End-to-end</strong><span>quantum-dot validation</span></div>
-            <div class="signal-card-foot"><span>Bai et al. · arXiv:2610.23826</span><a href="https://arxiv.org/abs/2610.23826" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-
-          <article class="signal-card surface" data-field="science">
-            <div class="signal-card-top"><span class="signal-no">03</span><span class="signal-tag">Reproducibility</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>Agents audit the evidence</h3>
-            <p class="signal-summary">Automated auditing across 2,190 atomic claims extracted from 20 cancer registry papers.</p>
-            <div class="signal-metric"><strong>77.4%</strong><span>atomic claims reproduced</span></div>
-            <div class="signal-card-foot"><span>Liu et al. · arXiv:2610.23845</span><a href="https://arxiv.org/abs/2610.23845" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-
-          <article class="signal-card surface" data-field="reasoning">
-            <div class="signal-card-top"><span class="signal-no">04</span><span class="signal-tag">Reasoning</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>Teach the trace, not the answer</h3>
-            <p class="signal-summary">Ranking distillation traces by how teachable each reasoning path is to the student model.</p>
-            <div class="signal-metric"><strong>Student-first</strong><span>trace construction</span></div>
-            <div class="signal-card-foot"><span>arXiv:2610.23831</span><a href="https://arxiv.org/abs/2610.23831" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-
-          <article class="signal-card surface" data-field="safety">
-            <div class="signal-card-top"><span class="signal-no">05</span><span class="signal-tag">Safety</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>Behaviors travel in pairs</h3>
-            <p class="signal-summary">Post-training one target behavior can silently co-activate unintended coupled behaviors.</p>
-            <div class="signal-metric"><strong>Composable</strong><span>behavior coupling</span></div>
-            <div class="signal-card-foot"><span>Hahm et al. · arXiv:2610.23847</span><a href="https://arxiv.org/abs/2610.23847" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-
-          <article class="signal-card surface" data-field="interpretability">
-            <div class="signal-card-top"><span class="signal-no">06</span><span class="signal-tag">Interpretability</span><time datetime="2026-10-16">2026.10</time></div>
-            <h3>Concepts that survive reseeding</h3>
-            <p class="signal-summary">Consistent sparse-autoencoder dictionaries (ConSDL) that remain stable across random seeds.</p>
-            <div class="signal-metric"><strong>+17.6%</strong><span>dictionary consistency</span></div>
-            <div class="signal-card-foot"><span>Choi et al. · arXiv:2610.23801</span><a href="https://arxiv.org/abs/2610.23801" target="_blank" rel="noopener noreferrer">Paper ↗</a></div>
-          </article>
-        </div>
-
-        <div class="source-desk">
-          <p><span class="source-desk-kicker">Primary sources</span> Direct feeds:</p>
-          <div class="source-links">
-            <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener noreferrer">arXiv cs.AI ↗</a>
-            <a href="https://arxiv.org/list/cs.LG/recent" target="_blank" rel="noopener noreferrer">arXiv cs.LG ↗</a>
-            <a href="https://deepmind.google/research/" target="_blank" rel="noopener noreferrer">DeepMind ↗</a>
-            <a href="https://openai.com/research/" target="_blank" rel="noopener noreferrer">OpenAI ↗</a>
-            <a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">HF Papers ↗</a>
+      <!-- Space Flight Panel -->
+      <div class="play-panel play-panel-space" id="play-panel-space" hidden>
+        <canvas id="hyperspace" data-play-mode="overlay" aria-label="Interactive starfield flight"></canvas>
+        <div class="play-space-controls">
+          <span class="play-space-hint">Click / Space: boost · Right-drag: look · Right-click: lock · Ctrl: reverse</span>
+          <div class="play-space-hud">
+            <span id="hud-vel">0.55 c</span>
+            <span id="hud-lock">Free flight</span>
+            <span id="hud-range">—</span>
+            <span id="hud-eta">—</span>
+            <button type="button" class="play-small-btn" id="space-reset">Reset</button>
           </div>
+        </div>
+        <div class="bh-capture" id="bh-capture" hidden>
+          Event horizon pull — hold <strong>Ctrl</strong> to fire reverse thrusters.
         </div>
       </div>
 
-      <!-- Millennium Atlas -->
-      <div id="atlas" class="research-block atlas-block">
-        <div class="atlas-live surface" id="atlas-live" aria-live="polite" aria-busy="true">
-          <div class="atlas-live-head">
-            <div class="atlas-live-kicker"><span class="feed-pill"><span></span>Math Wire · 6h Sync</span></div>
-            <span class="atlas-live-meta" id="feed-status">Connecting to the research wire…</span>
-            <time class="atlas-live-time" id="feed-updated">Waiting for first sync</time>
+      <!-- Matrix Transform Panel -->
+      <div class="play-panel play-panel-lab" id="play-panel-matrix" hidden>
+        <div class="lab-shell">
+          <div class="lab-canvas-wrap">
+            <canvas id="matrix-canvas" aria-label="2D linear transformation canvas"></canvas>
           </div>
-          <div class="atlas-wire" id="openai-wire">
-            <span class="wire-placeholder">Loading official OpenAI research signals…</span>
-          </div>
-          <button class="feed-refresh" id="feed-refresh" type="button" aria-label="Refresh OpenAI and arXiv signals">↻</button>
-        </div>
+          <aside class="lab-sidebar">
+            <div class="lab-matrix-readout" aria-label="Current 2 by 2 matrix">
+              <span class="mat-bracket">[</span>
+              <div class="mat-cells">
+                <span id="m-a">1.00</span><span id="m-b">0.00</span>
+                <span id="m-c">0.00</span><span id="m-d">1.00</span>
+              </div>
+              <span class="mat-bracket">]</span>
+            </div>
 
-        <div class="atlas-shell">
-          <div class="atlas-map">
-            <div class="atlas-orbit" aria-hidden="true">
-              <span class="atlas-core"><strong>1/7</strong><em>solved</em></span>
-              <span class="atlas-ring atlas-ring-outer"></span>
-              <span class="atlas-ring atlas-ring-inner"></span>
+            <div class="lab-sliders">
+              <label><span>a</span><input id="in-a" type="range" min="-2.5" max="2.5" step="0.05" value="1" /><output id="out-a">1.00</output></label>
+              <label><span>b</span><input id="in-b" type="range" min="-2.5" max="2.5" step="0.05" value="0" /><output id="out-b">0.00</output></label>
+              <label><span>c</span><input id="in-c" type="range" min="-2.5" max="2.5" step="0.05" value="0" /><output id="out-c">0.00</output></label>
+              <label><span>d</span><input id="in-d" type="range" min="-2.5" max="2.5" step="0.05" value="1" /><output id="out-d">1.00</output></label>
             </div>
-            <div class="atlas-list" role="tablist" aria-label="Millennium Prize Problems">
-              <button class="atlas-tab is-active" type="button" role="tab" id="tab-pnp" aria-controls="atlas-panel" aria-selected="true" aria-label="P versus NP, open problem" data-problem="pnp" style="--x:50%;--y:10%">
-                <span class="atlas-num">01</span><span class="atlas-copy"><strong>P vs NP</strong><small>Logic</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab" type="button" role="tab" id="tab-riemann" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Riemann Hypothesis, open problem" data-problem="riemann" style="--x:80%;--y:28%">
-                <span class="atlas-num">02</span><span class="atlas-copy"><strong>Riemann</strong><small>Numbers</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab" type="button" role="tab" id="tab-yangmills" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Yang-Mills and Mass Gap, open problem" data-problem="yangmills" style="--x:84%;--y:64%">
-                <span class="atlas-num">03</span><span class="atlas-copy"><strong>Yang–Mills</strong><small>Physics</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab" type="button" role="tab" id="tab-navier" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Navier-Stokes, open problem" data-problem="navier" style="--x:62%;--y:89%">
-                <span class="atlas-num">04</span><span class="atlas-copy"><strong>Navier–Stokes</strong><small>Fluids</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab" type="button" role="tab" id="tab-hodge" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Hodge Conjecture, open problem" data-problem="hodge" style="--x:38%;--y:89%">
-                <span class="atlas-num">05</span><span class="atlas-copy"><strong>Hodge</strong><small>Geometry</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab" type="button" role="tab" id="tab-bsd" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Birch-Swinnerton-Dyer, open problem" data-problem="bsd" style="--x:16%;--y:64%">
-                <span class="atlas-num">06</span><span class="atlas-copy"><strong>BSD</strong><small>Arithmetic</small></span><span class="atlas-status">Open</span>
-              </button>
-              <button class="atlas-tab atlas-tab-solved" type="button" role="tab" id="tab-poincare" aria-controls="atlas-panel" aria-selected="false" tabindex="-1" aria-label="Poincare Conjecture, solved problem" data-problem="poincare" style="--x:20%;--y:28%">
-                <span class="atlas-num">07</span><span class="atlas-copy"><strong>Poincaré</strong><small>Topology</small></span><span class="atlas-status">Solved</span>
-              </button>
-            </div>
-          </div>
 
-          <aside class="atlas-detail surface" id="atlas-panel" role="tabpanel" aria-labelledby="tab-pnp" aria-live="polite" data-problem="pnp">
-            <div class="atlas-detail-head"><span class="detail-index" id="detail-index">Problem 01 / 07</span><span class="detail-status" id="detail-status">Open · $1M prize</span></div>
-            <h3 id="detail-title">P vs NP</h3>
-            <p class="detail-question" id="detail-question">Can every problem whose solution is easy to verify also be solved efficiently?</p>
-            <p class="detail-body" id="detail-body">Fast checking versus fast finding — the boundary under cryptography and optimization.</p>
-            <div class="detail-grid">
-              <div><span>Field</span><strong id="detail-field">Computation</strong></div>
-              <div><span>Prize</span><strong id="detail-prize">$1,000,000</strong></div>
-              <div><span>Status</span><strong id="detail-state">Unresolved</strong></div>
+            <div class="lab-presets">
+              <button type="button" class="preset" data-preset="identity">Identity</button>
+              <button type="button" class="preset" data-preset="rotate">Rotate</button>
+              <button type="button" class="preset" data-preset="shear">Shear</button>
+              <button type="button" class="preset" data-preset="stretch">Stretch</button>
+              <button type="button" class="preset" data-preset="reflect">Reflect</button>
+              <button type="button" class="preset" data-preset="collapse">Collapse</button>
             </div>
-            <div class="ai-angle"><span>AI angle</span><p id="detail-ai">SAT solvers and proof assistants can search; a machine-checkable separation is still a proof.</p></div>
-            <div class="problem-feed" id="problem-feed" aria-live="polite" aria-busy="true">
-              <div class="problem-feed-head"><span>Latest arXiv / wire signal</span><span id="problem-feed-meta">Syncing…</span></div>
-              <div class="problem-feed-list" id="problem-feed-list"></div>
-              <p class="problem-feed-empty" id="problem-feed-empty">Connecting to the research wire…</p>
-            </div>
-            <a class="detail-link" id="detail-link" href="https://www.claymath.org/millennium/p-vs-np/" target="_blank" rel="noopener noreferrer">Clay Institute brief ↗</a>
+
+            <dl class="lab-stats">
+              <div><dt>det</dt><dd id="m-det">1.00</dd></div>
+              <div><dt>area</dt><dd id="m-area">1.00×</dd></div>
+              <div><dt>trace</dt><dd id="m-trace">2.00</dd></div>
+              <div><dt>eigenvalues</dt><dd id="m-eigen">1, 1</dd></div>
+              <div><dt>type</dt><dd id="m-kind">Identity</dd></div>
+            </dl>
+            <span id="eigen-point-a" hidden></span>
+            <span id="eigen-point-b" hidden></span>
           </aside>
         </div>
-        <p class="atlas-footnote">Refreshed every six hours via GitHub Actions from OpenAI News, Clay Institute News, and arXiv. Clay Institute pages remain authoritative.</p>
-      </div>
-    </section>
-
-    <!-- 05 · ABOUT (EXPERIENCE, EDUCATION, STACK) -->
-    <section class="section" id="about" aria-labelledby="about-title">
-      <div id="experience" class="anchor-alias" aria-hidden="true"></div>
-      <div class="section-head">
-        <div>
-          <p class="section-index"><span>05</span> / About &amp; flight log</p>
-          <h2 id="about-title">Deployment is where models meet physics.</h2>
-        </div>
-        <p class="section-intro">
-          Experience across autonomous perception and LLM compression, backed by statistics and mathematical foundations.
-        </p>
       </div>
 
-      <div class="timeline">
-        <article class="timeline-item">
-          <div class="timeline-marker"><span></span></div>
-          <div class="timeline-body">
-            <div class="timeline-head">
-              <div><h3>Perception Deployment Engineer</h3><p>Megatronix · Beijing</p></div>
-              <time>Jan 2024 — Present</time>
-            </div>
-            <ul class="arrow-list">
-              <li>Sparse 4D Lane: ONNX graph optimization + AIMET quantization cut inference from 62 ms to 18 ms (~0.3% metric loss).</li>
-              <li>OpenCL kernels (UYVY→BGR, resize, crop): processed 7 × 4K frames in 8 ms.</li>
-              <li>Unified inference across Qualcomm 8155 / 8255 / 8295 / 8775 with shared buffers, zero-copy DMA handoff, and STR sleep.</li>
-              <li>Driving &amp; Parking: owned DD3D / Anchor3D perception path with custom memory pools (~3% CPU); geometric checks cut AVM stitching freespace errors by &gt;95% alongside synchronized BEV3D / IPM queues.</li>
-              <li>Built quantization toolchain on SNPE / QNN + AIMET covering pruning, PTQ, mixed precision, compilation, and profiling.</li>
-            </ul>
-            <div class="tag-row"><span>SNPE</span><span>QNN</span><span>AIMET</span><span>OpenCL</span><span>Zero-Copy</span><span>BEV3D / IPM</span><span>C++</span></div>
+      <!-- Dyson Arena Panel -->
+      <div class="play-panel play-panel-lab" id="play-panel-arena" hidden>
+        <div class="arena-shell">
+          <div class="arena-stats">
+            <span>Score <strong id="game-score">0</strong></span>
+            <span>Combo <strong id="game-combo">1×</strong></span>
+            <span>Hull <strong id="game-hull">100%</strong></span>
+            <span>Best <strong id="game-best">0</strong></span>
+            <button type="button" class="play-small-btn" id="game-reset">Reset</button>
           </div>
-        </article>
-
-        <article class="timeline-item">
-          <div class="timeline-marker"><span></span></div>
-          <div class="timeline-body">
-            <div class="timeline-head">
-              <div><h3>Algorithm Engineer</h3><p>Baidu · Beijing</p></div>
-              <time>Jun 2023 — Aug 2023</time>
+          <div class="arena-stage">
+            <canvas id="dyson-game" tabindex="0" aria-label="Dyson arena canvas"></canvas>
+            <div class="game-overlay" id="game-overlay">
+              <p class="game-kicker" id="game-overlay-kicker">Dyson arena</p>
+              <h3 class="game-title" id="game-overlay-title">Harvest solar nodes</h3>
+              <p class="game-copy" id="game-overlay-copy">
+                Move with mouse, touch, or A / D / Arrow keys. Collect gold nodes, avoid red debris.
+              </p>
+              <button type="button" class="play-start-btn" id="game-start">Start</button>
             </div>
-            <ul class="arrow-list">
-              <li>LLaMA 13B: structured L1 + SVD pruning (−30% parameters) + knowledge distillation with &lt;1.5% accuracy drop.</li>
-              <li>GPTQ &amp; SmoothQuant (W4A8) paired with FlashAttention 2 for ~70% less memory and ~2.8× faster inference.</li>
-            </ul>
-            <div class="tag-row"><span>LLaMA 13B</span><span>GPTQ</span><span>SmoothQuant</span><span>FlashAttention 2</span><span>Distillation</span></div>
-          </div>
-        </article>
-
-        <article class="timeline-item timeline-item-compact">
-          <div class="timeline-marker"><span></span></div>
-          <div class="timeline-body">
-            <div class="timeline-head">
-              <div><h3>Earlier Roles · Finance &amp; Quantitative Data</h3><p>CCB Principal Asset Management · Bank of China</p></div>
-              <time>2021</time>
-            </div>
-            <ul class="arrow-list">
-              <li>Financial Analyst Intern, CCB Principal Asset Management — FOF risk modeling, cointegration analysis (Python / R).</li>
-              <li>Data Analyst Intern, Bank of China — risk premium &amp; GLM pricing workflows (Access SQL).</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-
-      <div class="profile-grid">
-        <div class="profile-card surface">
-          <p class="mini-label">Education</p>
-          <div class="edu-row"><strong>Columbia University</strong><span>M.A. Statistics · 2022–2023</span></div>
-          <div class="edu-row"><strong>The Ohio State University</strong><span>B.S. Financial Mathematics · 2019–2022</span></div>
-        </div>
-        <div class="profile-card surface">
-          <p class="mini-label">Technical Stack</p>
-          <div class="stack-groups">
-            <div><em>Runtimes</em><span>SNPE · QNN · TensorRT · ONNX</span></div>
-            <div><em>Compression</em><span>AIMET · PTQ / QAT · Mixed Precision · GPTQ · SmoothQuant · Pruning</span></div>
-            <div><em>Edge &amp; Perception</em><span>OpenCL · Zero-Copy / Shared Buffer · BEV / IPM · FlashAttention</span></div>
-            <div><em>Languages</em><span>C++ · Python · R · SQL</span></div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 06 · CONTACT -->
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="contact-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="section-index"><span>06</span> / Contact</p>
-      <h2 id="contact-title">Let's put intelligence<br><em>on real machines.</em></h2>
-      <p class="contact-copy">
-        Open to AI deployment, inference optimization, quantization, and systems-heavy frontier product teams.
-      </p>
-      <div class="contact-links">
-        <a class="btn btn-primary" href="https://www.linkedin.com/in/yucheng-lu-431a04233/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
-        <a class="btn btn-ghost" href="https://github.com/YLlllllllllll" target="_blank" rel="noopener noreferrer">Browse GitHub <span aria-hidden="true">↗</span></a>
-      </div>
-      <footer class="footer">
-        <span>© 2026 Yucheng Lu · Diamond Bar, CA</span>
-        <span>Zero runtime frameworks · Pure Canvas 2D &amp; SVG · No tracking</span>
-      </footer>
-    </section>
-  </main>
-
-  <script src="js/textures.js?v=20261225b"></script>
-  <script src="js/hyperspace.js?v=20261225b"></script>
-  <script src="js/site.js?v=20261225b"></script>
-  <script src="js/observatory.js?v=20261225b"></script>
-</body>
+    <script src="js/site.js" defer></script>
+  </body>
 </html>

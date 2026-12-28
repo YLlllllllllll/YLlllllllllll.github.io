@@ -17,6 +17,8 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hudMq = window.matchMedia("(min-width: 721px)");
+  const overlayMode = canvas.dataset.playMode === "overlay";
+  let overlayActive = !overlayMode;
 
   const STAR_COUNT = 380;
   const DEPTH = 1000;
@@ -1163,6 +1165,7 @@
   }
 
   function shouldAnimate() {
+    if (overlayMode) return !reduced && !document.hidden && overlayActive;
     return !reduced && !document.hidden && (heroVisible || flightView);
   }
 
@@ -1286,6 +1289,7 @@
   }, { passive: true });
 
   window.addEventListener("pointermove", (e) => {
+    if (overlayMode && !overlayActive) return;
     pointerX = e.clientX;
     pointerY = e.clientY;
     pointerActive = true;
@@ -1304,8 +1308,9 @@
   }, { passive: true });
 
   window.addEventListener("pointerdown", (e) => {
-    if (!flightView && e.target.closest("a, button, input, .surface, .section, .topbar, .hud")) return;
-    if (e.target.closest(".flight-exit-btn")) return;
+    if (overlayMode && !overlayActive) return;
+    if (e.target.closest("a, button, input, .play-topbar, .play-space-controls, .flight-exit-btn")) return;
+    if (!overlayMode && !flightView && e.target.closest(".surface, .section, .topbar, .hud")) return;
     if (e.button === 2) {
       rmbHeld = true;
       lookDragged = false;
@@ -1319,6 +1324,7 @@
   });
 
   window.addEventListener("pointerup", (e) => {
+    if (overlayMode && !overlayActive) return;
     if (e.button === 0) boost = false;
     if (e.button === 2 && rmbHeld) {
       if (!lookDragged) {
@@ -1340,23 +1346,28 @@
   });
 
   window.addEventListener("contextmenu", (e) => {
+    if (overlayMode) {
+      if (overlayActive && !e.target.closest(".play-topbar, button, a, input")) e.preventDefault();
+      return;
+    }
     if (flightView || !e.target.closest("a, button, input, .surface, .section, .topbar")) {
       e.preventDefault();
     }
   });
 
   window.addEventListener("keydown", (e) => {
+    if (overlayMode && !overlayActive) return;
     if (e.key === "Escape" && flightView) {
       setFlightView(false);
       return;
     }
     if (e.target.closest("input, textarea, a, button")) return;
-    if (e.code === "Space" && (heroVisible || flightView)) {
+    if (e.code === "Space" && (overlayMode || heroVisible || flightView)) {
       e.preventDefault();
       boost = true;
     }
     if (e.code === "ControlLeft" || e.code === "ControlRight") {
-      if (heroVisible || flightView) {
+      if (overlayMode || heroVisible || flightView) {
         e.preventDefault();
         brake = true;
       }
@@ -1405,12 +1416,27 @@
     isFlightView() {
       return flightView;
     },
+    setOverlayActive(active) {
+      overlayActive = Boolean(active);
+      boost = false;
+      brake = false;
+      rmbHeld = false;
+      if (overlayActive) {
+        resize();
+        if (reduced) renderReducedStatic();
+        else ensureLoop();
+      } else {
+        stopLoop();
+      }
+    },
   };
 
-  resize();
-  if (reduced) {
-    renderReducedStatic();
-  } else {
-    ensureLoop();
+  if (!overlayMode) {
+    resize();
+    if (reduced) {
+      renderReducedStatic();
+    } else {
+      ensureLoop();
+    }
   }
 })();
