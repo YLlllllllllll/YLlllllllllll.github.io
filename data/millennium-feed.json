@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-27T22:22:30Z",
+  "generated_at": "2026-12-28T06:47:24Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
