@@ -93,6 +93,9 @@
     activeTab() {
       return activeTab;
     },
+    selectTab(name) {
+      selectLabTab(name);
+    },
   };
 
   function selectLabTab(tabName) {
@@ -388,5 +391,107 @@
       btn.textContent = willOpen ? "Close" : "Notes";
       if (willOpen && btn.id === "reading-toggle") loadReadingNotes();
     });
+  });
+  /* -----------------------------------------------------------------------
+     7. Cosmic Command Palette (Cmd/Ctrl + K or >_ trigger)
+     ----------------------------------------------------------------------- */
+  const cmdkOverlay = document.getElementById("cmdk-overlay");
+  const cmdkInput = document.getElementById("cmdk-input");
+  const cmdkList = document.getElementById("cmdk-list");
+  const cmdkOpenBtn = document.getElementById("cmdk-open");
+  const footerCmdkBtn = document.getElementById("footer-cmdk");
+  const cmdkCloseBtn = document.getElementById("cmdk-close");
+
+  const COMMANDS = [
+    { cat: "LAB", title: "01 · Latency Comparator (62 → 18 ms)", run: () => { selectLabTab("latency"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "LAB", title: "02 · Qualcomm SoC Zero-Copy Cutaway", run: () => { selectLabTab("chip"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "LAB", title: "03 · Neural Quantization (FP16 / INT8 / W4A8 / INT4)", run: () => { selectLabTab("quant"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "LAB", title: "04 · 2D Matrix Transform & Eigenvalues", run: () => { selectLabTab("matrix"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "LAB", title: "05 · 3D BEV & Sparse 4D Perception", run: () => { selectLabTab("bev"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "LAB", title: "06 · 3D Lorenz Chaos, 3-Body Orbit & Gaussian PCA", run: () => { selectLabTab("chaos"); document.getElementById("lab")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "ARCADE", title: "Play · Silicon Survivors (Wave Defense)", run: () => { window.CosmicArcade?.selectMode?.("survivors", true); document.getElementById("arcade")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "ARCADE", title: "Play · Orbital Dock (SpaceX Zero-G Sim)", run: () => { window.CosmicArcade?.selectMode?.("dock", true); document.getElementById("arcade")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "ARCADE", title: "Play · 18 ms Highway Run (18 ms vs 62 ms Reflex)", run: () => { window.CosmicArcade?.selectMode?.("highway", true); document.getElementById("arcade")?.scrollIntoView({ behavior: "smooth" }); } },
+    { cat: "COSMOS", title: "Enter 3D Free Flight Mode", run: () => enterFreeFlight() },
+    { cat: "COSMOS", title: "Orbit Lock · Eventide Black Hole", run: () => { window.scrollTo({ top: 0, behavior: "smooth" }); window.SpaceFlight?.lockById?.("bh-core"); } },
+    { cat: "COSMOS", title: "Orbit Lock · Helios Dyson Sphere", run: () => { window.scrollTo({ top: 0, behavior: "smooth" }); window.SpaceFlight?.lockById?.("dyson"); } },
+    { cat: "RESEARCH", title: "Millennium Prize Atlas & Live arXiv Wire", run: () => document.getElementById("research")?.scrollIntoView({ behavior: "smooth" }) },
+    { cat: "FILM", title: "Watch 44 Milliseconds (22 s Short Film)", run: () => { document.getElementById("films")?.scrollIntoView({ behavior: "smooth" }); startPlayback(); } },
+    { cat: "ABOUT", title: "Experience, Education & Contact", run: () => document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" }) },
+  ];
+
+  let cmdFiltered = COMMANDS;
+  let cmdIdx = 0;
+
+  function renderCmdk() {
+    if (!cmdkList) return;
+    const q = (cmdkInput?.value || "").trim().toLowerCase();
+    cmdFiltered = q
+      ? COMMANDS.filter((c) => `${c.cat} ${c.title}`.toLowerCase().includes(q))
+      : COMMANDS;
+    if (cmdIdx >= cmdFiltered.length) cmdIdx = 0;
+    cmdkList.textContent = "";
+    cmdFiltered.forEach((cmd, idx) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cmdk-item${idx === cmdIdx ? " is-selected" : ""}`;
+      btn.innerHTML = `<span>${cmd.title}</span><span class="cmdk-cat">${cmd.cat}</span>`;
+      btn.addEventListener("click", () => {
+        closeCmdk();
+        cmd.run();
+      });
+      li.appendChild(btn);
+      cmdkList.appendChild(li);
+    });
+  }
+
+  function openCmdk() {
+    if (!cmdkOverlay) return;
+    cmdkOverlay.hidden = false;
+    cmdIdx = 0;
+    if (cmdkInput) { cmdkInput.value = ""; cmdkInput.focus(); }
+    renderCmdk();
+  }
+
+  function closeCmdk() {
+    if (!cmdkOverlay) return;
+    cmdkOverlay.hidden = true;
+  }
+
+  cmdkOpenBtn?.addEventListener("click", openCmdk);
+  footerCmdkBtn?.addEventListener("click", openCmdk);
+  cmdkCloseBtn?.addEventListener("click", closeCmdk);
+  cmdkOverlay?.addEventListener("click", (e) => {
+    if (e.target === cmdkOverlay) closeCmdk();
+  });
+  cmdkInput?.addEventListener("input", () => {
+    cmdIdx = 0;
+    renderCmdk();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (cmdkOverlay?.hidden) openCmdk();
+      else closeCmdk();
+      return;
+    }
+    if (!cmdkOverlay || cmdkOverlay.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); closeCmdk(); }
+    else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      cmdIdx = (cmdIdx + 1) % Math.max(1, cmdFiltered.length);
+      renderCmdk();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      cmdIdx = (cmdIdx - 1 + Math.max(1, cmdFiltered.length)) % Math.max(1, cmdFiltered.length);
+      renderCmdk();
+    } else if (e.key === "Enter" && cmdFiltered[cmdIdx]) {
+      e.preventDefault();
+      const target = cmdFiltered[cmdIdx];
+      closeCmdk();
+      target.run();
+    }
   });
 })();

@@ -201,6 +201,9 @@ body.is-flight-view .flight-bar {
 .site-header {
   position: sticky;
   top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   z-index: 30;
   background: rgba(5, 7, 14, 0.96);
   border-bottom: 1px solid var(--rule);
@@ -255,6 +258,44 @@ body.is-flight-view .flight-bar {
 .site-nav a:hover,
 .site-nav a.is-active {
   color: var(--ink);
+}
+
+.cmdk-trigger {
+  border: 1px solid var(--rule-strong);
+  background: rgba(10, 15, 28, 0.85);
+  color: var(--ink-secondary);
+  padding: 4px 9px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cmdk-trigger:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.cmdk-trigger kbd {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.achievement-toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  padding: 10px 16px;
+  background: rgba(8, 15, 28, 0.96);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
 }
 
 /* -------------------------------------------------------------------------
@@ -587,7 +628,8 @@ section[id] {
 .latency-grid,
 .chip-grid,
 .quant-grid,
-.matrix-shell {
+.matrix-shell,
+.bev-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
   gap: 22px;
@@ -597,10 +639,25 @@ section[id] {
 .latency-stage,
 .chip-viewport,
 .quant-viewport,
-.matrix-view {
+.matrix-view,
+.bev-viewport {
   background: #060913;
   border: 1px solid var(--rule);
   position: relative;
+}
+
+#bev-canvas,
+#chaos-canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#bev-canvas:active,
+#chaos-canvas:active {
+  cursor: grabbing;
 }
 
 #latency-canvas {
@@ -1136,6 +1193,402 @@ section[id] {
   color: var(--gold);
 }
 
+.mini-btn.is-warn {
+  border-color: var(--fail);
+  color: var(--fail);
+}
+
+/* Mission Patches Strip */
+.patches-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--rule);
+  background: rgba(8, 12, 24, 0.9);
+}
+
+.patches-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.patch-pill {
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  background: rgba(12, 18, 34, 0.55);
+}
+
+.patch-pill.is-unlocked {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(240, 193, 75, 0.12);
+}
+
+/* Engineering Architecture Field Notes Grid */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.note-card {
+  min-width: 0;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.note-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.42rem;
+  line-height: 1.18;
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.note-code {
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  background: #050811;
+  border: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--gold);
+  overflow-x: auto;
+}
+
+/* -------------------------------------------------------------------------
+   04 · Millennium Prize Atlas & Live Wire
+   ------------------------------------------------------------------------- */
+.atlas-sync {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.atlas-console {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+
+.atlas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(10, 15, 28, 0.92);
+}
+
+.atlas-tab {
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 11px 14px;
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.atlas-tab span {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.atlas-tab:hover { color: var(--ink); }
+.atlas-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+  background: rgba(240, 193, 75, 0.06);
+}
+.atlas-tab.is-active span { color: var(--gold); }
+
+.atlas-body {
+  padding: clamp(16px, 2.5vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px 32px;
+  align-items: start;
+}
+
+.atlas-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+.atlas-idx { color: var(--cyan); }
+.atlas-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule-strong);
+  color: var(--gold);
+}
+.atlas-body.is-solved .atlas-pill {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.atlas-title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.12;
+}
+
+.atlas-question {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.atlas-copy {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.atlas-specs {
+  margin: 0 0 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.atlas-specs div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+
+.atlas-specs dt {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.atlas-specs dd {
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.atlas-feed-col {
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
+}
+
+.feed-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.feed-wire-head {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.feed-list,
+.wire-list {
+  display: grid;
+  gap: 8px;
+}
+
+.feed-item,
+.wire-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: rgba(6, 10, 20, 0.72);
+  text-decoration: none;
+  font-size: 0.84rem;
+}
+
+.wire-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.wire-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.feed-item:hover,
+.wire-item:hover {
+  border-color: var(--cyan);
+}
+
+.feed-source {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border: 1px solid var(--rule-strong);
+  color: var(--cyan);
+}
+.feed-source.is-openai { color: var(--gold); border-color: rgba(240,193,75,0.45); }
+
+.feed-item-copy {
+  display: grid;
+  gap: 2px;
+}
+.feed-item-copy strong,
+.wire-item strong {
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.feed-item-copy small {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.feed-item time,
+.wire-item time {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.feed-empty,
+.wire-placeholder {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+/* -------------------------------------------------------------------------
+   Cosmic Command Palette (Cmd/Ctrl + K)
+   ------------------------------------------------------------------------- */
+.cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(3, 5, 11, 0.78);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 110px) 16px 24px;
+}
+
+.cmdk-box {
+  width: min(580px, 100%);
+  background: #090e1b;
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.cmdk-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cmdk-prompt {
+  font-family: var(--mono);
+  color: var(--cyan);
+  font-size: 0.9rem;
+}
+
+#cmdk-input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.96rem;
+  outline: none;
+}
+
+.cmdk-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.cmdk-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.cmdk-item:hover,
+.cmdk-item.is-selected {
+  background: rgba(124, 230, 212, 0.1);
+  color: var(--ink);
+}
+
+.cmdk-cat {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--cyan);
+}
+
 /* -------------------------------------------------------------------------
    03 · Selected Work Directory
    ------------------------------------------------------------------------- */
@@ -1565,9 +2018,19 @@ section[id] {
   .chip-grid,
   .quant-grid,
   .matrix-shell,
+  .bev-grid,
+  .notes-grid,
+  .atlas-body,
   .bts-grid,
   .about-block {
     grid-template-columns: 1fr;
+  }
+
+  .atlas-feed-col {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+    padding-top: 18px;
   }
 
   .upgrade-cards {
@@ -1602,13 +2065,17 @@ section[id] {
 
 @media (max-width: 520px) {
   .site-nav a {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
+  }
+
+  .cmdk-trigger kbd {
+    display: none;
   }
 
   .lab-tab {
     flex: 1 1 50%;
-    padding: 11px 12px;
-    font-size: 0.82rem;
+    padding: 10px 10px;
+    font-size: 0.8rem;
   }
 
   .arcade-stage {
