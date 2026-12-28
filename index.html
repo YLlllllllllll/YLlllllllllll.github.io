@@ -6,9 +6,9 @@
     <title>Yucheng Lu</title>
     <meta
       name="description"
-      content="Yucheng Lu — Computer vision and model deployment for automotive hardware."
+      content="Yucheng Lu — AI systems, computer vision, and perception deployment on automotive silicon."
     />
-    <meta name="theme-color" content="#f5f2eb" />
+    <meta name="theme-color" content="#05070e" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,540 +18,616 @@
     <link rel="stylesheet" href="css/site.css" />
   </head>
   <body id="top">
+    <!-- Live cosmic universe backdrop (zero startup texture warm-up; pauses below hero) -->
+    <canvas id="hyperspace" aria-hidden="true"></canvas>
+    <div class="cosmos-vignette" aria-hidden="true"></div>
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Minimal exit bar shown only when Free Flight Mode is active -->
+    <div class="flight-bar" id="flight-bar" aria-label="Space flight controls">
+      <span class="flight-hint">Click / Space: warp · Right-drag: look · Right-click: lock · Ctrl: reverse</span>
+      <div class="flight-actions">
+        <button type="button" class="ghost-btn" id="flight-reset">Reset course</button>
+        <button type="button" class="ghost-btn flight-exit-btn" id="flight-exit">Exit flight (Esc)</button>
+      </div>
+    </div>
+
+    <div class="bh-capture" id="bh-capture" hidden>
+      Event horizon pull — hold <strong>Ctrl</strong> to fire reverse thrusters.
+    </div>
 
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand-mark" href="#top" aria-label="Yucheng Lu home">Y.L.</a>
+        <a class="brand-mark" href="#top" aria-label="Yucheng Lu home">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Y.L.</span>
+        </a>
         <nav class="site-nav" aria-label="Primary">
-          <a href="#work">Work</a>
           <a href="#films">Films</a>
+          <a href="#work">Work</a>
           <a href="#play">Play</a>
-          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
         </nav>
       </div>
     </header>
 
     <main>
-      <!-- Hero -->
-      <section class="hero" aria-label="Introduction">
-        <div class="cinema-wrap">
-          <h1 class="hero-name">Yucheng Lu</h1>
-          <p class="hero-lead">
-            I work on computer vision for cars.<br />
-            At Megatronix, I cut inference time for a lane detector from 62 to 18&nbsp;ms.
-          </p>
-        </div>
-      </section>
-
-      <!-- Film: 44 Milliseconds -->
-      <section class="film-section" id="films" aria-label="44 Milliseconds short film">
-        <div class="cinema-wrap">
-          <div class="cinema-frame" id="cinema-frame">
-            <div class="cinema-stage" id="cinema-stage">
-              <video
-                id="film-video"
-                class="film-video"
-                poster="media/44-milliseconds-poster.webp"
-                playsinline
-                preload="none"
-              >
-                <source src="media/44-milliseconds.mp4" type="video/mp4" />
-              </video>
-
-              <button
-                type="button"
-                class="film-play-overlay"
-                id="film-overlay-play"
-                aria-label="Play 44 Milliseconds"
-              >
-                <span class="play-disc" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                    <path d="M8 5.5v13l11-6.5-11-6.5z" />
-                  </svg>
-                </span>
-              </button>
-            </div>
-
-            <!-- Minimalist 4-control bar: Play/Pause, Timeline, Sound, Fullscreen -->
-            <div class="film-bar" id="film-bar" role="group" aria-label="Video controls">
-              <button
-                type="button"
-                class="bar-btn"
-                id="film-toggle"
-                aria-label="Play"
-                title="Play / Pause"
-              >
-                <svg class="icon-play" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
-                  <path d="M5.5 3.8v12.4l10.5-6.2-10.5-6.2z" />
-                </svg>
-                <svg class="icon-pause" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
-                  <rect x="4.5" y="3.8" width="3.8" height="12.4" rx="0.6" />
-                  <rect x="11.7" y="3.8" width="3.8" height="12.4" rx="0.6" />
-                </svg>
-              </button>
-
-              <div class="bar-timeline">
-                <input
-                  type="range"
-                  class="bar-scrub"
-                  id="film-scrub"
-                  min="0"
-                  max="22"
-                  step="0.05"
-                  value="0"
-                  aria-label="Seek timeline"
-                />
-                <span class="bar-time" id="film-time">0:00 / 0:22</span>
-              </div>
-
-              <button
-                type="button"
-                class="bar-btn"
-                id="film-mute"
-                aria-label="Mute sound"
-                aria-pressed="false"
-                title="Sound"
-              >
-                <svg class="icon-sound-on" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
-                  <path d="M13.6 7.3a3.6 3.6 0 0 1 0 5.4" />
-                  <path d="M15.8 5.2a6.4 6.4 0 0 1 0 9.6" />
-                </svg>
-                <svg class="icon-sound-off" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
-                  <path d="M13.6 7.6l3.8 4.8M17.4 7.6l-3.8 4.8" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                class="bar-btn"
-                id="film-fs"
-                aria-label="Fullscreen"
-                title="Fullscreen"
-              >
-                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3.5 7.5V4h3.5M16.5 7.5V4H13M3.5 12.5V16h3.5M16.5 12.5V16H13" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="film-caption-row">
-            <div class="film-caption-left">
-              <span class="film-title">44 Milliseconds</span>
-              <span class="film-meta">2026 · 22 s</span>
-            </div>
-            <button
-              type="button"
-              class="inline-action"
-              id="bts-toggle"
-              aria-expanded="false"
-              aria-controls="bts-drawer"
-            >
-              Behind the scenes
-            </button>
-          </div>
-
-          <!-- Behind the scenes drawer (hidden by default; zero dev telemetry exposed upfront) -->
-          <div class="bts-drawer" id="bts-drawer" hidden>
-            <div class="bts-grid">
-              <div class="bts-copy">
-                <p>
-                  A 22-second short about the 44&nbsp;ms recovered between a 62&nbsp;ms baseline
-                  and an 18&nbsp;ms deployment. Rendered offline in C++ using raytraced optical
-                  refraction, spherical multi-element glass, and SDF silicon architecture, then
-                  encoded to H.264 with a synthesized stereo score.
-                </p>
-                <ol class="shot-index" aria-label="Film shot breakdown">
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="0.6">
-                      <span>0:00 – 0:02</span>
-                      <span>Dusk highway, raindrop on windshield</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="3.2">
-                      <span>0:02 – 0:05</span>
-                      <span>Time slows, suspended rain and light ribbons</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="6.2">
-                      <span>0:05 – 0:08</span>
-                      <span>Through multi-element automotive camera optics</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="9.5">
-                      <span>0:08 – 0:12</span>
-                      <span>Macro silicon die and copper interconnects</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="13.8">
-                      <span>0:12 – 0:16</span>
-                      <span>Redundant compute paths pruned to three fused lanes</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="17.2">
-                      <span>0:16 – 0:20</span>
-                      <span>Return to the highway as time resumes</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button type="button" class="shot-jump" data-seek="20.4">
-                      <span>0:20 – 0:22</span>
-                      <span>44 ms</span>
-                    </button>
-                  </li>
-                </ol>
-              </div>
-
-              <div class="bts-stills">
-                <figure>
-                  <img data-src="media/bts-timefreeze.webp" alt="Suspended raindrops and highway light ribbons" width="640" height="320" />
-                  <figcaption>0:03 · Suspended rain</figcaption>
-                </figure>
-                <figure>
-                  <img data-src="media/bts-optics.webp" alt="Multi-element glass lens barrel and CMOS sensor" width="640" height="320" />
-                  <figcaption>0:06 · Optical stack &amp; CMOS</figcaption>
-                </figure>
-                <figure>
-                  <img data-src="media/bts-silicon.webp" alt="Silicon die with copper traces and cooling fins" width="640" height="320" />
-                  <figcaption>0:10 · 62 ms graph paths</figcaption>
-                </figure>
-                <figure>
-                  <img data-src="media/bts-pruning.webp" alt="Optimization wavefront pruning redundant compute paths" width="640" height="320" />
-                  <figcaption>0:15 · Pruning wavefront</figcaption>
-                </figure>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Interactive Distance Scale: What 44 Milliseconds Covers -->
-      <section class="scale-section" aria-label="44 milliseconds highway distance scale">
-        <div class="col">
-          <div class="scale-strip">
-            <div class="scale-head">
-              <label class="scale-label" for="speed-slider">Highway speed</label>
-              <div class="scale-readout">
-                <output id="speed-readout" for="speed-slider">100 km/h</output>
-                <span class="scale-ms-sub" id="speed-mps">27.8 m/s</span>
-              </div>
-            </div>
-
-            <input
-              type="range"
-              id="speed-slider"
-              class="editorial-range"
-              min="30"
-              max="140"
-              step="1"
-              value="100"
-              aria-label="Highway speed in kilometers per hour"
-            />
-
-            <div class="distance-diagram" aria-live="polite">
-              <div class="dist-row">
-                <span class="dist-key">62 ms</span>
-                <div class="dist-track">
-                  <div class="dist-bar dist-bar-before" id="bar-before" style="width: 100%"></div>
-                  <div class="dist-bar dist-bar-saved" id="bar-saved" style="left: 29.03%; width: 70.97%"></div>
-                </div>
-                <span class="dist-val" id="val-before">1.72 m</span>
-              </div>
-
-              <div class="dist-row">
-                <span class="dist-key">18 ms</span>
-                <div class="dist-track">
-                  <div class="dist-bar dist-bar-after" id="bar-after" style="width: 29.03%"></div>
-                </div>
-                <span class="dist-val" id="val-after">0.50 m</span>
-              </div>
-
-              <div class="dist-summary">
-                <span class="dist-delta">44 ms saved · <strong id="val-saved">1.22 m</strong></span>
-                <span class="dist-budget">30 fps interval = 33.3 ms</span>
-              </div>
-            </div>
-
-            <p class="scale-footnote">
-              At <span id="foot-speed">100 km/h</span>, a car covers
-              <strong id="foot-saved">1.22&nbsp;m</strong> in 44&nbsp;ms. Constant-speed
-              distance for scale only; not braking distance or end-to-end vehicle response.
+      <!-- Hero: Open Cosmic Viewport -->
+      <section class="hero" aria-label="Yucheng Lu">
+        <div class="cinema-wrap hero-layout">
+          <div class="hero-copy">
+            <p class="hero-kicker">AI SYSTEMS · AUTOMOTIVE PERCEPTION · SILICON DEPLOYMENT</p>
+            <h1 class="hero-name">Yucheng Lu</h1>
+            <p class="hero-telemetry">
+              <span>62 → 18 ms Sparse 4D Lane</span>
+              <span aria-hidden="true">·</span>
+              <span>7×4K OpenCL Zero-Copy</span>
+              <span aria-hidden="true">·</span>
+              <span>LLaMA 13B W4A8</span>
             </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Work -->
-      <section class="section" id="work" aria-labelledby="work-heading">
-        <div class="col">
-          <h2 class="section-heading" id="work-heading">Work</h2>
-
-          <div class="work-list">
-            <!-- Project 1 -->
-            <article class="work-item">
-              <div class="work-row">
-                <div class="work-main">
-                  <div class="work-top">
-                    <h3 class="work-title">A faster lane detector</h3>
-                    <span class="work-meta">Megatronix · 2024–Present</span>
-                  </div>
-                  <p class="work-summary">
-                    The original model took 62&nbsp;ms per frame. At 30&nbsp;fps, a new frame
-                    arrives every 33&nbsp;ms. I rewrote parts of the ONNX graph and used mixed
-                    precision. Inference now takes 18&nbsp;ms.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="work-toggle"
-                  aria-expanded="false"
-                  aria-controls="work-notes-1"
-                >
-                  Notes
-                </button>
-              </div>
-              <div class="work-notes" id="work-notes-1" hidden>
-                <p>
-                  Sparse 4D temporal lane perception running on Qualcomm Snapdragon Ride and
-                  Cockpit SoCs (8155, 8255, 8295, 8775). Rewrote unsupported graph patterns in
-                  ONNX to fuse reshapes and eliminate host fallbacks, then applied mixed-precision
-                  PTQ in AIMET with QNN/SNPE profiling—keeping metric drift around 0.3%.
-                </p>
-                <table class="budget-table" aria-label="Single-inference frame budgets">
-                  <thead>
-                    <tr>
-                      <th>Frame budget</th>
-                      <th>Before (62 ms)</th>
-                      <th>After (18 ms)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>50.0 ms (20 Hz)</td>
-                      <td>+12.0 ms over</td>
-                      <td>32.0 ms margin</td>
-                    </tr>
-                    <tr>
-                      <td>33.3 ms (30 Hz)</td>
-                      <td>+28.7 ms over</td>
-                      <td>15.3 ms margin</td>
-                    </tr>
-                    <tr>
-                      <td>16.7 ms (60 Hz)</td>
-                      <td>+45.3 ms over</td>
-                      <td>+1.3 ms over</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <!-- Project 2 -->
-            <article class="work-item">
-              <div class="work-row">
-                <div class="work-main">
-                  <div class="work-top">
-                    <h3 class="work-title">Seven 4K frames in 8 ms</h3>
-                    <span class="work-meta">Megatronix · 2024–Present</span>
-                  </div>
-                  <p class="work-summary">
-                    I wrote OpenCL kernels to convert, crop and resize images from seven cameras.
-                    The pipeline shares buffers across stages so each step can read the same data
-                    without copying it.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="work-toggle"
-                  aria-expanded="false"
-                  aria-controls="work-notes-2"
-                >
-                  Notes
-                </button>
-              </div>
-              <div class="work-notes" id="work-notes-2" hidden>
-                <p>
-                  Fused UYVY-to-BGR color conversion, ROI cropping, and bilinear resize across
-                  seven surround 4K feeds into a single 8&nbsp;ms OpenCL pass. Built the unified
-                  inference layer across 8155 / 8255 / 8295 / 8775 with shared DMA buffers,
-                  zero-copy handoffs, and suspend-to-RAM wake handling.
-                </p>
-                <p>
-                  Also owned the DD3D / Anchor3D driving path using custom memory pools (~3% CPU
-                  utilization), added geometric consistency checks that cut AVM parking freespace
-                  stitching errors by over 95%, and deployed BEV3D on synchronized IPM queues.
-                </p>
-              </div>
-            </article>
-
-            <!-- Project 3 -->
-            <article class="work-item">
-              <div class="work-row">
-                <div class="work-main">
-                  <div class="work-top">
-                    <h3 class="work-title">Running LLaMA 13B with less memory</h3>
-                    <span class="work-meta">Baidu · 2023</span>
-                  </div>
-                  <p class="work-summary">
-                    At Baidu, I worked on compressing LLaMA&nbsp;13B. We reduced memory usage by
-                    about 70% and made inference 2.8 times faster.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="work-toggle"
-                  aria-expanded="false"
-                  aria-controls="work-notes-3"
-                >
-                  Notes
-                </button>
-              </div>
-              <div class="work-notes" id="work-notes-3" hidden>
-                <p>
-                  Combined structured L1 and SVD pruning (~30% parameter reduction) with
-                  distillation recovery under a 1.5% accuracy drop budget, then deployed W4A8
-                  quantization (GPTQ + SmoothQuant) paired with FlashAttention&nbsp;2 kernels.
-                </p>
-              </div>
-            </article>
-
-            <!-- Quiet Reading Notes (lazily loads data/millennium-feed.json only on click) -->
-            <article class="work-item work-item-quiet">
-              <div class="work-row">
-                <div class="work-main">
-                  <div class="work-top">
-                    <h3 class="work-title">Reading notes</h3>
-                    <span class="work-meta">Mathematics &amp; open problems</span>
-                  </div>
-                  <p class="work-summary">
-                    A quiet watchlist tracking recent arXiv preprints on the Millennium Prize
-                    problems, refreshed automatically every six hours.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  class="work-toggle"
-                  id="reading-toggle"
-                  aria-expanded="false"
-                  aria-controls="work-notes-reading"
-                >
-                  Notes
-                </button>
-              </div>
-              <div class="work-notes" id="work-notes-reading" hidden>
-                <div class="reading-meta" id="reading-meta">Loading recent entries…</div>
-                <ul class="reading-list" id="reading-list"></ul>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Play (launches full-screen dark playground overlay; zero initial CPU/network cost) -->
-      <section class="section" id="play" aria-labelledby="play-heading">
-        <div class="col">
-          <h2 class="section-heading" id="play-heading">Play</h2>
-          <p class="section-intro">
-            Small interactive experiments in vanilla canvas. Opened on demand so the main page
-            stays quiet.
-          </p>
-
-          <ul class="play-list">
-            <li>
-              <button type="button" class="play-row" data-launch-play="space">
-                <span class="play-name">Space flight</span>
-                <span class="play-desc">Procedural star systems, a binary pair, and a black hole.</span>
-                <span class="play-arrow" aria-hidden="true">Open →</span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="play-row" data-launch-play="matrix">
-                <span class="play-name">Matrix transform</span>
-                <span class="play-desc">Drag 2D basis vectors to inspect determinant, trace, and eigenvectors.</span>
-                <span class="play-arrow" aria-hidden="true">Open →</span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="play-row" data-launch-play="arena">
-                <span class="play-name">Dyson arena</span>
-                <span class="play-desc">Collect solar nodes while avoiding orbital debris.</span>
-                <span class="play-arrow" aria-hidden="true">Open →</span>
-              </button>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- About -->
-      <section class="section" id="about" aria-labelledby="about-heading">
-        <div class="col">
-          <h2 class="section-heading" id="about-heading">About</h2>
-          <p class="about-lead">
-            I studied statistics at Columbia and financial mathematics at Ohio State. I now work
-            on getting computer vision models to run on automotive hardware.
-          </p>
-
-          <div class="ledger-grid">
-            <div>
-              <h3 class="ledger-heading">Experience</h3>
-              <dl class="ledger">
-                <div class="ledger-row">
-                  <dt>2024 – Present</dt>
-                  <dd><strong>Megatronix</strong> · Perception Deployment Engineer, Beijing</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>2023</dt>
-                  <dd><strong>Baidu</strong> · Algorithm Engineer, Beijing</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>2021</dt>
-                  <dd><strong>CCB Principal Asset Management</strong> · Financial Analyst Intern</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>2021</dt>
-                  <dd><strong>Bank of China</strong> · Data Analyst Intern</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div>
-              <h3 class="ledger-heading">Education</h3>
-              <dl class="ledger">
-                <div class="ledger-row">
-                  <dt>2022 – 2023</dt>
-                  <dd><strong>Columbia University</strong> · M.A. Statistics</dd>
-                </div>
-                <div class="ledger-row">
-                  <dt>2019 – 2022</dt>
-                  <dd><strong>The Ohio State University</strong> · B.S. Financial Mathematics</dd>
-                </div>
-              </dl>
+            <div class="hero-actions">
+              <a class="action-primary" href="#films" id="hero-watch">Watch 44 Milliseconds</a>
+              <button type="button" class="action-secondary" id="hero-flight">Free flight</button>
             </div>
           </div>
+
+          <!-- Desktop-only dirty-checked flight HUD -->
+          <aside class="hero-hud" aria-label="Cosmic telemetry">
+            <div class="hud-line"><span>VEL</span><strong id="hud-vel">0.55 c</strong></div>
+            <div class="hud-line"><span>LOCK</span><strong id="hud-lock">Free flight</strong></div>
+            <div class="hud-line"><span>RNG</span><strong id="hud-range">—</strong></div>
+            <div class="hud-line"><span>ETA</span><strong id="hud-eta">—</strong></div>
+          </aside>
         </div>
       </section>
+
+      <div class="cosmos-content">
+        <!-- Film: 44 Milliseconds -->
+        <section class="film-section" id="films" aria-label="44 Milliseconds short film">
+          <div class="cinema-wrap">
+            <div class="cinema-frame" id="cinema-frame">
+              <div class="cinema-stage" id="cinema-stage">
+                <video
+                  id="film-video"
+                  class="film-video"
+                  poster="media/44-milliseconds-poster.webp"
+                  playsinline
+                  preload="none"
+                >
+                  <source src="media/44-milliseconds.mp4" type="video/mp4" />
+                </video>
+
+                <button
+                  type="button"
+                  class="film-play-overlay"
+                  id="film-overlay-play"
+                  aria-label="Play 44 Milliseconds"
+                >
+                  <span class="play-disc" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      <path d="M8 5.5v13l11-6.5-11-6.5z" />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Minimalist 4-control bar: Play/Pause, Timeline, Sound, Fullscreen -->
+              <div class="film-bar" id="film-bar" role="group" aria-label="Video controls">
+                <button
+                  type="button"
+                  class="bar-btn"
+                  id="film-toggle"
+                  aria-label="Play"
+                  title="Play / Pause"
+                >
+                  <svg class="icon-play" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <path d="M5.5 3.8v12.4l10.5-6.2-10.5-6.2z" />
+                  </svg>
+                  <svg class="icon-pause" viewBox="0 0 20 20" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <rect x="4.5" y="3.8" width="3.8" height="12.4" rx="0.6" />
+                    <rect x="11.7" y="3.8" width="3.8" height="12.4" rx="0.6" />
+                  </svg>
+                </button>
+
+                <div class="bar-timeline">
+                  <input
+                    type="range"
+                    class="bar-scrub"
+                    id="film-scrub"
+                    min="0"
+                    max="22"
+                    step="0.05"
+                    value="0"
+                    aria-label="Seek timeline"
+                  />
+                  <span class="bar-time" id="film-time">0:00 / 0:22</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="bar-btn"
+                  id="film-mute"
+                  aria-label="Mute sound"
+                  aria-pressed="false"
+                  title="Sound"
+                >
+                  <svg class="icon-sound-on" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
+                    <path d="M13.6 7.3a3.6 3.6 0 0 1 0 5.4" />
+                    <path d="M15.8 5.2a6.4 6.4 0 0 1 0 9.6" />
+                  </svg>
+                  <svg class="icon-sound-off" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3.5 7.5h3.2L11 4v12l-4.3-3.5H3.5z" fill="currentColor" stroke="none" />
+                    <path d="M13.6 7.6l3.8 4.8M17.4 7.6l-3.8 4.8" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="bar-btn"
+                  id="film-fs"
+                  aria-label="Fullscreen"
+                  title="Fullscreen"
+                >
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3.5 7.5V4h3.5M16.5 7.5V4H13M3.5 12.5V16h3.5M16.5 12.5V16H13" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="film-caption-row">
+              <div class="film-caption-left">
+                <span class="film-title">44 Milliseconds</span>
+                <span class="film-meta">2026 · 22 s</span>
+              </div>
+              <button
+                type="button"
+                class="inline-action"
+                id="bts-toggle"
+                aria-expanded="false"
+                aria-controls="bts-drawer"
+              >
+                Behind the scenes
+              </button>
+            </div>
+
+            <!-- Behind the scenes drawer (hidden by default; lazy loads stills) -->
+            <div class="bts-drawer" id="bts-drawer" hidden>
+              <div class="bts-grid">
+                <div class="bts-copy">
+                  <p>
+                    A 22-second short following the 44&nbsp;ms recovered between a 62&nbsp;ms
+                    baseline and an 18&nbsp;ms deployment. Rendered offline in C++ with
+                    raytraced droplet refraction, multi-element coated optics, and SDF silicon
+                    architecture, scored with synthesized stereo audio.
+                  </p>
+                  <ol class="shot-index" aria-label="Film shot breakdown">
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="0.6">
+                        <span>0:00 – 0:02</span>
+                        <span>Dusk highway, raindrop on windshield</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="3.2">
+                        <span>0:02 – 0:05</span>
+                        <span>Time slows, suspended rain and light ribbons</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="6.2">
+                        <span>0:05 – 0:08</span>
+                        <span>Through multi-element automotive camera optics</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="9.5">
+                        <span>0:08 – 0:12</span>
+                        <span>Macro silicon die and copper interconnects</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="13.8">
+                        <span>0:12 – 0:16</span>
+                        <span>Redundant compute paths pruned to three fused lanes</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="17.2">
+                        <span>0:16 – 0:20</span>
+                        <span>Return to the highway as time resumes</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="shot-jump" data-seek="20.4">
+                        <span>0:20 – 0:22</span>
+                        <span>44 ms</span>
+                      </button>
+                    </li>
+                  </ol>
+                </div>
+
+                <div class="bts-stills">
+                  <figure>
+                    <img data-src="media/bts-timefreeze.webp" alt="Suspended raindrops and highway light ribbons" width="640" height="320" />
+                    <figcaption>0:03 · Suspended rain</figcaption>
+                  </figure>
+                  <figure>
+                    <img data-src="media/bts-optics.webp" alt="Multi-element glass lens barrel and CMOS sensor" width="640" height="320" />
+                    <figcaption>0:06 · Optical stack &amp; CMOS</figcaption>
+                  </figure>
+                  <figure>
+                    <img data-src="media/bts-silicon.webp" alt="Silicon die with copper traces and cooling fins" width="640" height="320" />
+                    <figcaption>0:10 · 62 ms graph paths</figcaption>
+                  </figure>
+                  <figure>
+                    <img data-src="media/bts-pruning.webp" alt="Optimization wavefront pruning redundant compute paths" width="640" height="320" />
+                    <figcaption>0:15 · Pruning wavefront</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive 44 ms Distance Scale -->
+        <section class="scale-section" aria-label="44 milliseconds highway distance scale">
+          <div class="col">
+            <div class="scale-strip">
+              <div class="scale-head">
+                <label class="scale-label" for="speed-slider">Highway speed</label>
+                <div class="scale-readout">
+                  <output id="speed-readout" for="speed-slider">100 km/h</output>
+                  <span class="scale-ms-sub" id="speed-mps">27.8 m/s</span>
+                </div>
+              </div>
+
+              <input
+                type="range"
+                id="speed-slider"
+                class="cosmos-range"
+                min="30"
+                max="140"
+                step="1"
+                value="100"
+                aria-label="Highway speed in kilometers per hour"
+              />
+
+              <div class="distance-diagram" aria-live="polite">
+                <div class="dist-row">
+                  <span class="dist-key">62 ms</span>
+                  <div class="dist-track">
+                    <div class="dist-bar dist-bar-before" id="bar-before" style="width: 100%"></div>
+                    <div class="dist-bar dist-bar-saved" id="bar-saved" style="left: 29.03%; width: 70.97%"></div>
+                  </div>
+                  <span class="dist-val" id="val-before">1.72 m</span>
+                </div>
+
+                <div class="dist-row">
+                  <span class="dist-key">18 ms</span>
+                  <div class="dist-track">
+                    <div class="dist-bar dist-bar-after" id="bar-after" style="width: 29.03%"></div>
+                  </div>
+                  <span class="dist-val" id="val-after">0.50 m</span>
+                </div>
+
+                <div class="dist-summary">
+                  <span class="dist-delta">44 ms saved · <strong id="val-saved">1.22 m</strong></span>
+                  <span class="dist-budget">30 fps interval = 33.3 ms</span>
+                </div>
+              </div>
+
+              <p class="scale-footnote">
+                At <span id="foot-speed">100 km/h</span>, a vehicle covers
+                <strong id="foot-saved">1.22&nbsp;m</strong> in 44&nbsp;ms. Constant-speed
+                distance for scale only; not braking distance or end-to-end vehicle response.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Selected Engineering Work -->
+        <section class="section" id="work" aria-labelledby="work-heading">
+          <div class="col">
+            <h2 class="section-heading" id="work-heading">Work</h2>
+
+            <div class="work-list">
+              <article class="work-item">
+                <div class="work-row">
+                  <div class="work-main">
+                    <div class="work-top">
+                      <h3 class="work-title">Sparse 4D lane detector — 62 to 18&nbsp;ms</h3>
+                      <span class="work-meta">Megatronix · ONNX / QNN</span>
+                    </div>
+                    <p class="work-summary">
+                      Rewrote unsupported ONNX graph patterns and applied mixed-precision
+                      quantization so per-frame inference fits cleanly inside a 30&nbsp;fps
+                      (33.3&nbsp;ms) budget with ~0.3% metric drift.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="work-toggle"
+                    aria-expanded="false"
+                    aria-controls="work-notes-1"
+                  >
+                    Notes
+                  </button>
+                </div>
+                <div class="work-notes" id="work-notes-1" hidden>
+                  <p>
+                    Deployed on Qualcomm Snapdragon Ride and Cockpit SoCs (8155, 8255, 8295,
+                    8775). Fused redundant reshapes and gathers in ONNX to eliminate host
+                    fallbacks, calibrated mixed-precision PTQ in AIMET, and profiled layer-level
+                    NPU execution in SNPE / QNN.
+                  </p>
+                  <table class="budget-table" aria-label="Single-inference frame budgets">
+                    <thead>
+                      <tr>
+                        <th>Frame budget</th>
+                        <th>Before (62 ms)</th>
+                        <th>After (18 ms)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>50.0 ms (20 Hz)</td>
+                        <td>+12.0 ms over</td>
+                        <td class="cell-pass">32.0 ms margin</td>
+                      </tr>
+                      <tr>
+                        <td>33.3 ms (30 Hz)</td>
+                        <td>+28.7 ms over</td>
+                        <td class="cell-pass">15.3 ms margin</td>
+                      </tr>
+                      <tr>
+                        <td>16.7 ms (60 Hz)</td>
+                        <td>+45.3 ms over</td>
+                        <td class="cell-warn">+1.3 ms over</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="work-item">
+                <div class="work-row">
+                  <div class="work-main">
+                    <div class="work-top">
+                      <h3 class="work-title">Seven 4K cameras in 8&nbsp;ms</h3>
+                      <span class="work-meta">Megatronix · OpenCL / Zero-Copy</span>
+                    </div>
+                    <p class="work-summary">
+                      Wrote custom OpenCL kernels to convert, crop, and resize seven surround 4K
+                      streams while sharing DMA buffers across pipeline stages without memory
+                      copies.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="work-toggle"
+                    aria-expanded="false"
+                    aria-controls="work-notes-2"
+                  >
+                    Notes
+                  </button>
+                </div>
+                <div class="work-notes" id="work-notes-2" hidden>
+                  <p>
+                    Fused UYVY-to-BGR conversion, ROI cropping, and bilinear resize across seven
+                    4K cameras into a single 8&nbsp;ms OpenCL pass. Built a unified inference
+                    runtime across 8155 / 8255 / 8295 / 8775 with shared buffers, zero-copy
+                    handoffs, and suspend-to-RAM wake handling.
+                  </p>
+                  <p>
+                    Owned the DD3D / Anchor3D driving path using custom memory pools (~3% CPU
+                    utilization), added geometric consistency checks reducing AVM parking
+                    freespace stitching errors by over 95%, and deployed BEV3D on synchronized
+                    IPM queues.
+                  </p>
+                </div>
+              </article>
+
+              <article class="work-item">
+                <div class="work-row">
+                  <div class="work-main">
+                    <div class="work-top">
+                      <h3 class="work-title">LLaMA 13B compression — 70% less memory</h3>
+                      <span class="work-meta">Baidu · W4A8 / Pruning</span>
+                    </div>
+                    <p class="work-summary">
+                      Compressed LLaMA&nbsp;13B via structured pruning, distillation, and W4A8
+                      quantization, cutting memory footprint by ~70% and accelerating inference
+                      by 2.8×.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="work-toggle"
+                    aria-expanded="false"
+                    aria-controls="work-notes-3"
+                  >
+                    Notes
+                  </button>
+                </div>
+                <div class="work-notes" id="work-notes-3" hidden>
+                  <p>
+                    Combined L1 and SVD structured pruning (~30% parameter reduction) with
+                    knowledge distillation recovery (&lt;1.5% accuracy drop), followed by GPTQ
+                    and SmoothQuant (W4A8) paired with FlashAttention&nbsp;2 kernels.
+                  </p>
+                </div>
+              </article>
+
+              <article class="work-item">
+                <div class="work-row">
+                  <div class="work-main">
+                    <div class="work-top">
+                      <h3 class="work-title">Reading notes — Millennium Prize watchlist</h3>
+                      <span class="work-meta">arXiv · Auto-refreshed 6h</span>
+                    </div>
+                    <p class="work-summary">
+                      Live index of recent preprints related to the Millennium Prize problems,
+                      fetched only when opened.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="work-toggle"
+                    id="reading-toggle"
+                    aria-expanded="false"
+                    aria-controls="work-notes-reading"
+                  >
+                    Notes
+                  </button>
+                </div>
+                <div class="work-notes" id="work-notes-reading" hidden>
+                  <div class="reading-meta" id="reading-meta">Loading recent entries…</div>
+                  <ul class="reading-list" id="reading-list"></ul>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Play: Interactive Cosmic & Math Experiments -->
+        <section class="section" id="play" aria-labelledby="play-heading">
+          <div class="col">
+            <h2 class="section-heading" id="play-heading">Play</h2>
+            <p class="section-intro">
+              Interactive simulations built in vanilla canvas. Click Space flight to hide the UI
+              and fly directly through the background universe.
+            </p>
+
+            <ul class="play-list">
+              <li>
+                <button type="button" class="play-row" data-launch-play="space">
+                  <span class="play-name">Space flight</span>
+                  <span class="play-desc">Fly unobstructed through procedural star systems, a binary pair, and a black hole.</span>
+                  <span class="play-arrow" aria-hidden="true">Launch →</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="play-row" data-launch-play="matrix">
+                  <span class="play-name">Matrix transform</span>
+                  <span class="play-desc">Drag 2D basis vectors to inspect determinant, trace, and eigenvectors.</span>
+                  <span class="play-arrow" aria-hidden="true">Open →</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="play-row" data-launch-play="arena">
+                  <span class="play-name">Dyson arena</span>
+                  <span class="play-desc">Harvest solar nodes around a star while dodging orbital debris.</span>
+                  <span class="play-arrow" aria-hidden="true">Open →</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Experience & About (placed at the end of the page) -->
+        <section class="section" id="experience" aria-labelledby="exp-heading">
+          <div class="col">
+            <h2 class="section-heading" id="exp-heading">Experience</h2>
+
+            <div class="exp-list">
+              <article class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <h3 class="exp-role">Perception Deployment Engineer</h3>
+                    <p class="exp-org">Megatronix · Beijing</p>
+                  </div>
+                  <span class="exp-date">Jan 2024 – Present</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Cut Sparse 4D lane detector inference from 62&nbsp;ms to 18&nbsp;ms via ONNX graph optimization and AIMET mixed-precision quantization (~0.3% metric loss).</li>
+                  <li>Wrote fused OpenCL preprocessing kernels (UYVY → BGR, crop, resize) handling 7×&nbsp;4K camera streams in 8&nbsp;ms with zero-copy shared DMA buffers.</li>
+                  <li>Built a unified perception inference layer across Qualcomm 8155 / 8255 / 8295 / 8775 with STR sleep support, custom DD3D / Anchor3D memory pools (~3% CPU), &gt;95% AVM parking freespace error reduction, and BEV3D + synchronized IPM queues.</li>
+                </ul>
+              </article>
+
+              <article class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <h3 class="exp-role">Algorithm Engineer</h3>
+                    <p class="exp-org">Baidu · Beijing</p>
+                  </div>
+                  <span class="exp-date">Jun 2023 – Aug 2023</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Compressed LLaMA&nbsp;13B using structured L1 + SVD pruning (−30% parameters) and knowledge distillation under a 1.5% accuracy drop ceiling.</li>
+                  <li>Applied GPTQ &amp; SmoothQuant (W4A8) with FlashAttention&nbsp;2, reducing memory footprint by ~70% and speeding up inference by 2.8×.</li>
+                </ul>
+              </article>
+
+              <article class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <h3 class="exp-role">Financial Analyst Intern</h3>
+                    <p class="exp-org">CCB Principal Asset Management</p>
+                  </div>
+                  <span class="exp-date">2021</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Built FOF risk modeling and statistical cointegration pipelines in Python and R.</li>
+                </ul>
+              </article>
+
+              <article class="exp-item">
+                <div class="exp-head">
+                  <div>
+                    <h3 class="exp-role">Data Analyst Intern</h3>
+                    <p class="exp-org">Bank of China</p>
+                  </div>
+                  <span class="exp-date">2021</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Modeled risk premiums and GLM pricing tables using SQL analytics pipelines.</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="about-block">
+              <div class="about-col">
+                <h3 class="sub-heading">Education</h3>
+                <dl class="edu-list">
+                  <div class="edu-row">
+                    <dt>2022 – 2023</dt>
+                    <dd><strong>Columbia University</strong> · M.A. Statistics</dd>
+                  </div>
+                  <div class="edu-row">
+                    <dt>2019 – 2022</dt>
+                    <dd><strong>The Ohio State University</strong> · B.S. Financial Mathematics</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="about-col">
+                <h3 class="sub-heading">Background</h3>
+                <p class="about-note">
+                  I studied statistics at Columbia and financial mathematics at Ohio State, and
+                  now focus on getting computer vision and deep learning models to run fast on
+                  automotive hardware.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contact Footer -->
+        <footer class="site-footer" id="contact">
+          <div class="col footer-inner">
+            <p class="contact-line">Get in touch.</p>
+            <div class="contact-links">
+              <a href="https://github.com/YLlllllllllll" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/yucheng-lu-431a04233/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            </div>
+          </div>
+        </footer>
+      </div>
     </main>
 
-    <!-- Contact Footer -->
-    <footer class="site-footer" id="contact">
-      <div class="col footer-inner">
-        <p class="contact-line">Get in touch.</p>
-        <div class="contact-links">
-          <a href="https://github.com/YLlllllllllll" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/yucheng-lu-431a04233/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Full-screen Dark Playground Overlay (lazy-loaded on demand) -->
+    <!-- On-demand Dark Playground Overlay for Matrix Transform & Dyson Arena -->
     <div
       class="play-overlay"
       id="play-overlay"
@@ -562,9 +638,6 @@
     >
       <div class="play-topbar">
         <div class="play-tabs" role="tablist" aria-label="Experiments">
-          <button type="button" class="play-tab" role="tab" data-play-tab="space" aria-selected="false">
-            Space flight
-          </button>
           <button type="button" class="play-tab" role="tab" data-play-tab="matrix" aria-selected="false">
             Matrix transform
           </button>
@@ -573,24 +646,6 @@
           </button>
         </div>
         <button type="button" class="play-close" id="play-close">Close</button>
-      </div>
-
-      <!-- Space Flight Panel -->
-      <div class="play-panel play-panel-space" id="play-panel-space" hidden>
-        <canvas id="hyperspace" data-play-mode="overlay" aria-label="Interactive starfield flight"></canvas>
-        <div class="play-space-controls">
-          <span class="play-space-hint">Click / Space: boost · Right-drag: look · Right-click: lock · Ctrl: reverse</span>
-          <div class="play-space-hud">
-            <span id="hud-vel">0.55 c</span>
-            <span id="hud-lock">Free flight</span>
-            <span id="hud-range">—</span>
-            <span id="hud-eta">—</span>
-            <button type="button" class="play-small-btn" id="space-reset">Reset</button>
-          </div>
-        </div>
-        <div class="bh-capture" id="bh-capture" hidden>
-          Event horizon pull — hold <strong>Ctrl</strong> to fire reverse thrusters.
-        </div>
       </div>
 
       <!-- Matrix Transform Panel -->
@@ -663,6 +718,8 @@
       </div>
     </div>
 
+    <script src="js/textures.js" defer></script>
+    <script src="js/hyperspace.js" defer></script>
     <script src="js/site.js" defer></script>
   </body>
 </html>

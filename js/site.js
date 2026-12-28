@@ -1,6 +1,6 @@
-/* Yucheng Lu — V2 site controller
-   Minimalist 4-control film player, highway 44ms distance scale,
-   expandable work notes, lazy Millennium feed, and lazy-loaded Play overlay. */
+/* Yucheng Lu — Sci-Fi Cosmic Tech controller
+   Free Flight toggle, 4-control film player, 44ms highway distance scale,
+   expandable work notes, lazy reading feed, and lazy Matrix / Dyson overlay. */
 (() => {
   /* -----------------------------------------------------------------------
      1. Hairline reading progress & active nav section
@@ -45,11 +45,27 @@
   updateScrollUi();
 
   /* -----------------------------------------------------------------------
-     2. Minimalist 4-control player for "44 Milliseconds"
+     2. Cosmic Free Flight controls (integrates with js/hyperspace.js)
+     ----------------------------------------------------------------------- */
+  const heroFlightBtn = document.getElementById("hero-flight");
+  const flightExitBtn = document.getElementById("flight-exit");
+  const flightResetBtn = document.getElementById("flight-reset");
+  const video = document.getElementById("film-video");
+
+  function enterFreeFlight() {
+    if (video && !video.paused) video.pause();
+    window.SpaceFlight?.toggleFlightView?.(true);
+  }
+
+  heroFlightBtn?.addEventListener("click", enterFreeFlight);
+  flightExitBtn?.addEventListener("click", () => window.SpaceFlight?.toggleFlightView?.(false));
+  flightResetBtn?.addEventListener("click", () => window.SpaceFlight?.resetCourse?.());
+
+  /* -----------------------------------------------------------------------
+     3. Minimalist 4-control player for "44 Milliseconds"
      ----------------------------------------------------------------------- */
   const frame = document.getElementById("cinema-frame");
   const stage = document.getElementById("cinema-stage");
-  const video = document.getElementById("film-video");
   const overlayPlayBtn = document.getElementById("film-overlay-play");
   const toggleBtn = document.getElementById("film-toggle");
   const scrub = document.getElementById("film-scrub");
@@ -58,6 +74,7 @@
   const fsBtn = document.getElementById("film-fs");
   const btsToggle = document.getElementById("bts-toggle");
   const btsDrawer = document.getElementById("bts-drawer");
+  const heroWatch = document.getElementById("hero-watch");
 
   const FALLBACK_DURATION = 22.0;
   let scrubbing = false;
@@ -101,7 +118,6 @@
     const attempt = video.play();
     if (attempt && typeof attempt.catch === "function") {
       attempt.catch(() => {
-        // Fallback if browser blocks unmuted play
         video.muted = true;
         video.play().catch(() => {});
         syncPlayerUi();
@@ -116,6 +132,12 @@
   }
 
   if (video) {
+    heroWatch?.addEventListener("click", (e) => {
+      e.preventDefault();
+      frame?.scrollIntoView({ behavior: "smooth", block: "center" });
+      startPlayback();
+    });
+
     stage?.addEventListener("click", (e) => {
       if (e.target.closest(".film-bar")) return;
       togglePlayback();
@@ -158,10 +180,14 @@
         video.currentTime = target;
       } else {
         video.preload = "auto";
-        video.addEventListener("loadedmetadata", () => {
-          video.currentTime = target;
-          syncPlayerUi();
-        }, { once: true });
+        video.addEventListener(
+          "loadedmetadata",
+          () => {
+            video.currentTime = target;
+            syncPlayerUi();
+          },
+          { once: true }
+        );
         video.load();
       }
       scrubbing = false;
@@ -217,7 +243,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     3. Interactive 44 ms Highway Speed -> Distance Scale
+     4. Interactive 44 ms Highway Speed -> Distance Scale
      ----------------------------------------------------------------------- */
   const speedSlider = document.getElementById("speed-slider");
   const speedOut = document.getElementById("speed-readout");
@@ -239,7 +265,6 @@
     const afterM = mps * 0.018;
     const savedM = mps * 0.044;
 
-    // Scale widths against 140 km/h maximum so dragging physically expands/contracts the scale
     const maxRefM = (140 / 3.6) * 0.062;
     const beforePct = (beforeM / maxRefM) * 100;
     const afterPct = (afterM / maxRefM) * 100;
@@ -266,7 +291,7 @@
   }
 
   /* -----------------------------------------------------------------------
-     4. Expandable Work Notes + Lazy Reading Notes (data/millennium-feed.json)
+     5. Expandable Work Notes + Lazy Reading Notes (data/millennium-feed.json)
      ----------------------------------------------------------------------- */
   let readingLoaded = false;
 
@@ -350,21 +375,19 @@
   });
 
   /* -----------------------------------------------------------------------
-     5. Full-screen Dark Playground Overlay (lazy-loads Space / Matrix / Arena)
+     6. Play Launcher (Space Flight -> Full-Screen Universe; Matrix/Arena -> Overlay)
      ----------------------------------------------------------------------- */
   const playOverlay = document.getElementById("play-overlay");
   const playCloseBtn = document.getElementById("play-close");
   const playTabs = Array.from(document.querySelectorAll("[data-play-tab]"));
   const playPanels = {
-    space: document.getElementById("play-panel-space"),
     matrix: document.getElementById("play-panel-matrix"),
     arena: document.getElementById("play-panel-arena"),
   };
-  const spaceResetBtn = document.getElementById("space-reset");
 
   let activePlayMode = "closed";
   let lastTriggerEl = null;
-  const loadedScripts = new Map();
+  let observatoryPromise = null;
 
   window.AILab = {
     activeTab() {
@@ -372,77 +395,53 @@
     },
   };
 
-  function loadScriptOnce(src) {
-    if (loadedScripts.has(src)) return loadedScripts.get(src);
-    const p = new Promise((resolve, reject) => {
+  function loadObservatoryOnce() {
+    if (observatoryPromise) return observatoryPromise;
+    observatoryPromise = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = src;
+      s.src = "js/observatory.js";
       s.async = false;
       s.onload = () => resolve();
-      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      s.onerror = () => reject(new Error("Failed to load js/observatory.js"));
       document.body.appendChild(s);
     });
-    loadedScripts.set(src, p);
-    return p;
+    return observatoryPromise;
   }
 
-  async function ensurePlayScripts(mode) {
-    if (mode === "space") {
-      await loadScriptOnce("js/textures.js");
-      await loadScriptOnce("js/hyperspace.js");
-    } else if (mode === "matrix" || mode === "arena") {
-      await loadScriptOnce("js/observatory.js");
-    }
-  }
-
-  async function selectPlayMode(mode) {
+  async function selectOverlayTab(mode) {
     activePlayMode = mode;
-
     playTabs.forEach((tab) => {
       tab.setAttribute("aria-selected", String(tab.dataset.playTab === mode));
     });
-
     Object.entries(playPanels).forEach(([key, panel]) => {
       if (panel) panel.hidden = key !== mode;
     });
-
-    // Pause inactive engines immediately
-    if (mode !== "space") {
-      window.SpaceFlight?.setOverlayActive?.(false);
-    }
-
     try {
-      await ensurePlayScripts(mode);
+      await loadObservatoryOnce();
     } catch {
       return;
     }
-
-    // Re-check in case overlay was closed while script was fetching
     if (activePlayMode !== mode) return;
-
-    if (mode === "space") {
-      window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: "closed" } }));
-      window.SpaceFlight?.setOverlayActive?.(true);
-    } else {
-      window.SpaceFlight?.setOverlayActive?.(false);
-      window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: mode } }));
-    }
+    window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: mode } }));
   }
 
   function openPlayOverlay(mode, triggerEl) {
+    if (mode === "space") {
+      enterFreeFlight();
+      return;
+    }
     if (!playOverlay) return;
     lastTriggerEl = triggerEl || document.activeElement;
     if (video && !video.paused) video.pause();
     playOverlay.hidden = false;
     document.body.classList.add("is-play-open");
-    selectPlayMode(mode);
+    selectOverlayTab(mode);
     playCloseBtn?.focus();
   }
 
   function closePlayOverlay() {
     if (!playOverlay || playOverlay.hidden) return;
     activePlayMode = "closed";
-    window.SpaceFlight?.setOverlayActive?.(false);
     window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: "closed" } }));
     playOverlay.hidden = true;
     document.body.classList.remove("is-play-open");
@@ -459,12 +458,11 @@
 
   playTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      selectPlayMode(tab.dataset.playTab || "space");
+      selectOverlayTab(tab.dataset.playTab || "matrix");
     });
   });
 
   playCloseBtn?.addEventListener("click", closePlayOverlay);
-  spaceResetBtn?.addEventListener("click", () => window.SpaceFlight?.resetCourse?.());
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && playOverlay && !playOverlay.hidden) {
