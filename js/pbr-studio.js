@@ -359,7 +359,9 @@ export function createCarbonFiberMaps() {
 }
 
 /* ---------------------------------------------------------------------------
-   6. Qualcomm SoC Silicon Die & Copper Trace Substrate (Survivors Arena)
+   6. Eye-Friendly Matte Anodized Studio Silicon Slab (Brotato-Readability Arena)
+   Low-frequency satin slate panels with soft tonal depth — zero high-frequency
+   emissive grid strobe so bullets, enemies & spawn X markers read effortlessly.
    --------------------------------------------------------------------------- */
 export function createSiliconDieMaps() {
   const size = 512;
@@ -376,82 +378,64 @@ export function createSiliconDieMaps() {
   const em = emC.getContext("2d");
 
   const height = new Float32Array(size * size);
-  height.fill(0.35);
 
-  // Dark emerald-obsidian PCB substrate
-  alb.fillStyle = "#08121b";
-  alb.fillRect(0, 0, size, size);
-  rgh.fillStyle = "rgb(148,148,148)";
-  rgh.fillRect(0, 0, size, size);
+  // Calm matte slate-stone base (comfortable mid-dark luminance for long sessions!)
+  const albImg = alb.createImageData(size, size);
+  const rghImg = rgh.createImageData(size, size);
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      const macro = fbmTileable(u, v, 4, 3);
+      const grain = hash2(x * 0.91, y * 0.91) * 0.25 + macro * 0.75;
+      const idx = (y * size + x) * 4;
+      const base = 28 + grain * 13;
+      albImg.data[idx] = Math.round(base * 0.88);
+      albImg.data[idx + 1] = Math.round(base * 0.98);
+      albImg.data[idx + 2] = Math.round(base * 1.18);
+      albImg.data[idx + 3] = 255;
+
+      // High satin-matte roughness (0.76–0.90) prevents harsh specular moiré shimmer!
+      const rv = Math.round((0.76 + (1 - macro) * 0.14) * 255);
+      rghImg.data[idx] = rv;
+      rghImg.data[idx + 1] = rv;
+      rghImg.data[idx + 2] = rv;
+      rghImg.data[idx + 3] = 255;
+
+      height[y * size + x] = 0.5 + (macro - 0.5) * 0.22 + (grain - 0.5) * 0.06;
+    }
+  }
+  alb.putImageData(albImg, 0, 0);
+  rgh.putImageData(rghImg, 0, 0);
+
+  // Zero glaring emissive grid!
   em.fillStyle = "#000000";
   em.fillRect(0, 0, size, size);
 
-  // Photolithography die block grid
-  for (let gx = 0; gx < size; gx += 64) {
-    for (let gy = 0; gy < size; gy += 64) {
-      const h = hash2(gx * 0.13, gy * 0.29);
-      alb.fillStyle = h > 0.5 ? "#0c1b28" : "#091520";
-      alb.fillRect(gx + 3, gy + 3, 58, 58);
-      rgh.fillStyle = h > 0.5 ? "rgb(68,68,68)" : "rgb(108,108,108)";
-      rgh.fillRect(gx + 3, gy + 3, 58, 58);
-
-      // Fine copper/gold trace bundles inside each tile
-      alb.strokeStyle = h > 0.65 ? "rgba(214, 168, 76, 0.42)" : "rgba(56, 134, 162, 0.34)";
-      alb.lineWidth = 1.4;
-      for (let t = 10; t < 54; t += 8) {
-        alb.beginPath();
-        if (h > 0.5) {
-          alb.moveTo(gx + 6, gy + t);
-          alb.lineTo(gx + 58, gy + t);
-        } else {
-          alb.moveTo(gx + t, gy + 6);
-          alb.lineTo(gx + t, gy + 58);
-        }
-        alb.stroke();
-      }
-    }
-  }
-
-  // Major data-bus channels & glowing optical conduits
-  alb.strokeStyle = "rgba(124, 230, 212, 0.28)";
-  alb.lineWidth = 2.5;
-  em.strokeStyle = "rgba(64, 212, 198, 0.55)";
-  em.lineWidth = 2;
-  for (let p = 0; p < size; p += 128) {
+  // Broad, subtle architectural wafer tile joints (only 2x2 per 512px -> calm spatial orientation!)
+  alb.strokeStyle = "rgba(110, 140, 175, 0.11)";
+  alb.lineWidth = 2;
+  for (let p = 0; p <= size; p += 256) {
     alb.beginPath(); alb.moveTo(p, 0); alb.lineTo(p, size); alb.stroke();
     alb.beginPath(); alb.moveTo(0, p); alb.lineTo(size, p); alb.stroke();
-    em.beginPath(); em.moveTo(p, 0); em.lineTo(p, size); em.stroke();
-    em.beginPath(); em.moveTo(0, p); em.lineTo(size, p); em.stroke();
   }
-
-  // Gold solder-bond pads at intersections
-  for (let y = 0; y < size; y += 64) {
-    for (let x = 0; x < size; x += 64) {
-      alb.fillStyle = "#c99a42";
-      alb.fillRect(x - 4, y - 4, 8, 8);
-      rgh.fillStyle = "rgb(42,42,42)";
-      rgh.fillRect(x - 4, y - 4, 8, 8);
-      if ((x + y) % 128 === 0) {
-        em.fillStyle = "#f0c14b";
-        em.fillRect(x - 2, y - 2, 4, 4);
-      }
-    }
-  }
-
-  for (let y = 0; y < size; y++) {
-    const chY = (y % 64 < 3 || y % 64 > 61) ? 0.12 : 0.65;
-    for (let x = 0; x < size; x++) {
-      const chX = (x % 64 < 3 || x % 64 > 61) ? 0.12 : 0.65;
-      const micro = ((x % 8 === 0) || (y % 8 === 0)) ? 0.08 : 0;
-      height[y * size + x] = Math.min(chX, chY) + micro;
+  // Subtle muted micro-alignment crosshairs at broad slab corners
+  alb.strokeStyle = "rgba(110, 207, 194, 0.16)";
+  alb.lineWidth = 1.5;
+  for (const cx of [128, 384]) {
+    for (const cy of [128, 384]) {
+      alb.beginPath();
+      alb.moveTo(cx - 8, cy); alb.lineTo(cx + 8, cy);
+      alb.moveTo(cx, cy - 8); alb.lineTo(cx, cy + 8);
+      alb.stroke();
     }
   }
 
   return {
-    map: makeCanvasTex(albC, true, 5, 5),
-    roughnessMap: makeCanvasTex(rghC, false, 5, 5),
-    emissiveMap: makeCanvasTex(emC, true, 5, 5),
-    normalMap: (() => { const n = heightToNormalTexture(height, size, 2.8); n.repeat.set(5, 5); return n; })(),
+    map: makeCanvasTex(albC, true, 3, 3),
+    roughnessMap: makeCanvasTex(rghC, false, 3, 3),
+    emissiveMap: makeCanvasTex(emC, true, 3, 3),
+    normalMap: (() => { const n = heightToNormalTexture(height, size, 0.9); n.repeat.set(3, 3); return n; })(),
   };
 }
 
@@ -509,12 +493,12 @@ export function buildEnvironmentProbes(renderer) {
   });
 
   const silicon = makeProbe({
-    bg: 0x050a14,
+    bg: 0x111724,
     lights: [
-      { p: [-8, 12, 8], s: [18, 4], c: 0x8ef2e0, i: 2.6, look: true },
-      { p: [10, 10, -8], s: [18, 4], c: 0xf6c453, i: 2.8, look: true },
-      { p: [0, 15, 0], s: [12, 12], c: 0xc2d8f8, i: 1.5, look: true },
-      { p: [0, -12, 0], s: [20, 20], c: 0x123244, i: 1.1, look: true },
+      { p: [-10, 14, 10], s: [18, 5], c: 0x9fdcd4, i: 1.45, look: true },
+      { p: [12, 12, -10], s: [18, 5], c: 0xe6cb8c, i: 1.5, look: true },
+      { p: [0, 16, 0], s: [14, 14], c: 0xc8d6ec, i: 1.05, look: true },
+      { p: [0, -12, 0], s: [20, 20], c: 0x1d283b, i: 0.85, look: true },
     ],
   });
 

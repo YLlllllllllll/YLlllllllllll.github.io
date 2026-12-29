@@ -32,11 +32,9 @@ import {
   buildHighwayGantry,
   buildDockingStation,
   buildCrewCapsule,
-  buildNpuDrone,
-  buildSiliconEnemy,
 } from "./arcade3d-models.js";
 
-import { RARITY_META, rollUpgradeChoices } from "./roguelike-upgrades.js";
+import { createBrotatoWorld } from "./brotato-world.js";
 
 export function initCosmicArcade3D() {
   const stage = document.querySelector(".arcade-stage");
@@ -75,6 +73,8 @@ export function initCosmicArcade3D() {
      ------------------------------------------------------------------------- */
   const modeBtns = Array.from(document.querySelectorAll("[data-arcade-mode]"));
   const startBtn = document.getElementById("arcade-start");
+  const continueBtn = document.getElementById("arcade-continue");
+  const chassisPickerEl = document.getElementById("chassis-picker");
   const resetBtn = document.getElementById("arcade-reset");
   const sfxBtn = document.getElementById("arcade-sfx");
   const hwyLagBtn = document.getElementById("hwy-lag-toggle");
@@ -84,8 +84,12 @@ export function initCosmicArcade3D() {
   const overlayCopy = document.getElementById("arcade-ov-copy");
   const upgradeModal = document.getElementById("arcade-upgrades");
   const upgradeKickerEl = document.getElementById("arcade-upg-kicker");
+  const shopWalletEl = document.getElementById("arcade-shop-wallet");
   const upgradeCardsEl = document.getElementById("arcade-upgrade-cards");
   const rerollBtn = document.getElementById("arcade-reroll");
+  const nextWaveBtn = document.getElementById("arcade-next-wave");
+  const wepSlotsEl = document.getElementById("arcade-weapon-slots");
+  const wepCountEl = document.getElementById("arcade-wep-count");
   const buildStatsEl = document.getElementById("arcade-build-stats");
   const rcsPad = document.getElementById("dock-rcs-pad");
   const toastEl = document.getElementById("achievement-toast");
@@ -147,7 +151,8 @@ export function initCosmicArcade3D() {
 
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(new THREE.Scene(), camera);
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.34, 0.32, 0.96);
+  // Eye-friendly gentle HDR bloom (eliminates glare fatigue!)
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.24, 0.28, 1.06);
   const outputPass = new OutputPass();
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
@@ -262,13 +267,13 @@ export function initCosmicArcade3D() {
   const hwyHemi = new THREE.HemisphereLight(0x5278b8, 0x161b28, 1.05);
   hwyScene.add(hwyHemi);
 
-  // Wet Rain-Slicked 3-Lane Asphalt Deck (fine-grained tarmac + mirror puddles!)
+  // Wet Rain-Slicked 3-Lane Asphalt Deck (silky glare-free road tarmac)
   const roadMat = new THREE.MeshStandardMaterial({
     map: maps.asphalt.map,
     roughnessMap: maps.asphalt.roughnessMap,
     normalMap: maps.asphalt.normalMap,
-    normalScale: new THREE.Vector2(0.36, 0.36),
-    metalness: 0.22,
+    normalScale: new THREE.Vector2(0.22, 0.22),
+    metalness: 0.2,
     roughness: 1.0,
   });
   const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 240), roadMat);
@@ -429,6 +434,9 @@ export function initCosmicArcade3D() {
     lagQueue: [],
     spawnCd: 0.65,
     gateCd: 1.4,
+    shields: 3,
+    maxShields: 3,
+    invuln: 0,
     cars: [],
     gateObjs: [],
     roadOffset: 0,
@@ -483,10 +491,11 @@ export function initCosmicArcade3D() {
   }
 
   function syncHighwayHud() {
+    const sh = "◆ ".repeat(Math.max(0, hwy.shields)).trim() || "0";
     setHud(
       "Score", String(Math.floor(hwy.score)),
       "Speed", `${Math.round(hwy.speedKmh)} km/h`,
-      "Pipeline", hwy.lagMode62 ? "62 ms LAG" : "18 ms QNN",
+      "Shields", `${sh} · ${hwy.lagMode62 ? "62ms" : "18ms"}`,
       "Best", String(hwyBest)
     );
     if (hwyLagBtn) {
@@ -505,9 +514,14 @@ export function initCosmicArcade3D() {
     hwy.carX = 0;
     hwy.targetX = 0;
     hwy.vx = 0;
+    hwy.shields = 3;
+    hwy.invuln = 0;
     hwy.lagQueue = [];
-    hwy.spawnCd = 0.45;
-    hwy.gateCd = 1.1;
+    hwy.spawnCd = 0.55;
+    hwy.gateCd = 1.05;
+    ego.root.visible = true;
+    if (chassisPickerEl) chassisPickerEl.hidden = true;
+    if (continueBtn) continueBtn.hidden = true;
 
     // Seed immediate live scene traffic so idle & first frame look cinematic!
     const seedConfigs = [
@@ -642,35 +656,49 @@ export function initCosmicArcade3D() {
         hwy.gateCd = 1.65;
       }
 
-      // Advance traffic & check collisions + 3D BEV perception box lag!
+      if (hwy.invuln > 0) {
+        hwy.invuln = Math.max(0, hwy.invuln - dt);
+        ego.root.visible = Math.floor(hwy.invuln * 14) % 2 === 0;
+      } else {
+        ego.root.visible = true;
+      }
+
+      // Advance traffic & forgiving 3-Shield collision system!
       for (let i = hwy.cars.length - 1; i >= 0; i--) {
         const c = hwy.cars[i];
         c.z += (worldSpeed - c.relSpeed * 0.38) * dt;
         c.veh.root.position.set(c.x, 0, c.z);
-        // In 62ms Lag Mode, the 3D perception bounding box visibly lags ~2.8m behind the physical car!
         c.veh.cage.position.z = hwy.lagMode62 ? -2.9 : 0;
-        c.veh.cageMat.color.setHex(hwy.lagMode62 ? 0xff9a52 : 0x7ce6d4);
+        c.veh.cageMat.color.setHex(hwy.lagMode62 ? 0xff9a52 : 0x6ecfc2);
 
         const dz = Math.abs(c.z);
         const dx = Math.abs(c.x - hwy.carX);
-        if (dz < c.veh.halfLen + 1.95 && dx < c.veh.halfWid + 0.72) {
-          // High-impact 3D metallic shatter collision!
-          hwyFracture.burst(new THREE.Vector3(hwy.carX, 0.9, -1.6), 0xf0c14b, 32, 11, 0.08, 18);
-          hwyFracture.burst(new THREE.Vector3(c.x, 1.0, c.z), 0xff5a42, 24, 10, 0.08, 18);
-          shakeMag = 0.55;
+        if (hwy.invuln <= 0 && dz < c.veh.halfLen + 1.55 && dx < c.veh.halfWid + 0.56) {
+          hwy.shields -= 1;
+          hwyFracture.burst(new THREE.Vector3(hwy.carX, 0.9, -1.4), 0xdfc074, 24, 10, 0.08, 17);
+          shakeMag = 0.42;
+          if (hwy.shields > 0) {
+            // Forgiving shield deflection + 1.6s i-frames!
+            hwy.invuln = 1.6;
+            hwy.vx = Math.sign(hwy.carX - c.x || 1) * 8;
+            playTone(220, 0.2, "triangle", 0.06, 95);
+            syncHighwayHud();
+            continue;
+          }
           hwy.state = "gameover";
+          ego.root.visible = true;
           if (Math.floor(hwy.score) > hwyBest) {
             hwyBest = Math.floor(hwy.score);
             localStorage.setItem(HWY_BEST_KEY, String(hwyBest));
           }
-          playTone(115, 0.35, "sawtooth", 0.08, 42);
+          playTone(115, 0.35, "sawtooth", 0.075, 42);
           overlayEl?.classList.remove("is-hidden");
-          if (overlayKicker) overlayKicker.textContent = hwy.lagMode62 ? "COLLISION · 62 MS PIPELINE LAG" : "COLLISION · RUN COMPLETE";
+          if (overlayKicker) overlayKicker.textContent = hwy.lagMode62 ? "SHIELDS DEPLETED · 62 MS PIPELINE LAG" : "SHIELDS DEPLETED · RUN COMPLETE";
           if (overlayTitle) overlayTitle.textContent = `Score ${Math.floor(hwy.score)} · ${hwy.gates} ONNX Gates`;
           if (overlayCopy) {
             overlayCopy.textContent = hwy.lagMode62
               ? "At 180 km/h, 44 ms of perception lag equals 2.2 meters of blind drift. Switch to 18 ms QNN and retry."
-              : "Clean reflex run. Press L mid-drive to feel the 62 ms perception lag penalty firsthand.";
+              : "Every 5 ONNX gates recharges +1 Shield. Press L mid-drive to compare 18 ms QNN vs 62 ms lag.";
           }
           if (startBtn) startBtn.textContent = "Drive Again";
           break;
@@ -681,20 +709,21 @@ export function initCosmicArcade3D() {
         }
       }
 
-      // Advance golden ONNX gates
+      // Advance golden ONNX gates (every 5 gates restores +1 Shield!)
       for (let i = hwy.gateObjs.length - 1; i >= 0; i--) {
         const g = hwy.gateObjs[i];
         g.z += worldSpeed * dt;
         g.group.position.z = g.z;
         g.core.rotation.y += dt * 3.8;
         g.core.rotation.x += dt * 2.2;
-        if (!g.taken && Math.abs(g.z) < 2.2 && Math.abs(g.x - hwy.carX) < 2.05) {
+        if (!g.taken && Math.abs(g.z) < 2.25 && Math.abs(g.x - hwy.carX) < 2.15) {
           g.taken = true;
           hwy.gates++;
           hwy.score += 45;
-          hwyFracture.burst(new THREE.Vector3(g.x, 1.2, 0), 0xf0c14b, 20, 9.5, 0.08, 15);
-          shakeMag = 0.14;
-          playTone(620, 0.12, "triangle", 0.055, 980);
+          if (hwy.gates % 5 === 0 && hwy.shields < hwy.maxShields) hwy.shields++;
+          hwyFracture.burst(new THREE.Vector3(g.x, 1.2, 0), 0xdfc074, 18, 9.0, 0.08, 15);
+          shakeMag = 0.12;
+          playTone(620, 0.12, "triangle", 0.05, 980);
           if (hwy.gates >= 12) unlockPatch("reflex_18ms", "18 ms Reflex");
           hwyScene.remove(g.group);
           hwy.gateObjs.splice(i, 1);
@@ -852,6 +881,8 @@ export function initCosmicArcade3D() {
 
     if (upgradeModal) upgradeModal.hidden = true;
     if (hwyLagBtn) hwyLagBtn.hidden = true;
+    if (chassisPickerEl) chassisPickerEl.hidden = true;
+    if (continueBtn) continueBtn.hidden = true;
     if (rcsPad) rcsPad.hidden = !autoStart;
 
     if (autoStart) {
@@ -944,19 +975,19 @@ export function initCosmicArcade3D() {
       dock.z = clamp(dock.z + dock.vz * dt, 3.5, 24);
       dock.roll += dock.vroll * dt;
 
-      // Guide ring color responds to alignment quality!
+      // Guide ring color responds to alignment quality (generous forgiving docking envelope!)
       const latErr = Math.hypot(dock.x, dock.y);
       const rate = Math.hypot(dock.vx, dock.vy, dock.vz);
       const degErr = Math.abs((dock.roll * 180) / Math.PI);
-      const green = latErr < 0.85 && rate < 1.05 && degErr < 12;
-      stationObj.ringGlowMat.emissive.setHex(green ? 0x45f298 : latErr < 1.8 ? 0xf0c14b : 0xff5a42);
+      const green = latErr < 1.25 && rate < 1.55 && degErr < 18;
+      stationObj.ringGlowMat.emissive.setHex(green ? 0x45f298 : latErr < 2.1 ? 0xdfc074 : 0xe68674);
 
-      // Contact check at IDA docking plane (z <= 3.72)
+      // Contact check at IDA docking plane (z <= 3.72) with forgiving Soft Bumper Deflection!
       if (dock.z <= 3.72) {
-        if (latErr < 0.92 && rate < 1.25 && degErr < 15) {
+        if (latErr < 1.25 && rate < 1.55 && degErr < 18) {
           dock.state = "docked";
           dock.x = 0; dock.y = 0; dock.z = 3.62; dock.roll = 0;
-          dockFracture.burst(new THREE.Vector3(0, 0, 2.2), 0x7ce6d4, 24, 4.5, -20, 0);
+          dockFracture.burst(new THREE.Vector3(0, 0, 2.2), 0x6ecfc2, 24, 4.5, -20, 0);
           unlockPatch("soft_capture", "Soft Capture");
           const score = Math.round(dock.fuel * 10 + Math.max(0, 120 - dock.t * 3));
           if (score > dockBest) {
@@ -972,17 +1003,27 @@ export function initCosmicArcade3D() {
             overlayCopy.textContent = `Contact rate ${rate.toFixed(2)} m/s, roll ${degErr.toFixed(1)}°, elapsed ${dock.t.toFixed(1)} s.`;
           }
           if (startBtn) startBtn.textContent = "Fly Next Approach";
+        } else if (rate < 2.65 && dock.fuel > 15) {
+          // Forgiving Soft Bumper Deflection — gently rebounds instead of instant Game Over!
+          dock.z = 5.4;
+          dock.vz = 0.65;
+          dock.vx *= 0.4;
+          dock.vy *= 0.4;
+          dock.fuel = Math.max(5, dock.fuel - 15);
+          shakeMag = 0.24;
+          dockFracture.burst(new THREE.Vector3(dock.x, dock.y, 2.6), 0xdfc074, 14, 5.5, -20, 0);
+          playTone(210, 0.18, "triangle", 0.055, 115);
         } else {
           dock.state = "failed";
           shakeMag = 0.45;
-          dockFracture.burst(new THREE.Vector3(dock.x, dock.y, 2.6), 0xff5a42, 28, 7.5, -20, 0);
+          dockFracture.burst(new THREE.Vector3(dock.x, dock.y, 2.6), 0xe68674, 24, 7.0, -20, 0);
           playTone(110, 0.32, "sawtooth", 0.07, 45);
           if (rcsPad) rcsPad.hidden = true;
           overlayEl?.classList.remove("is-hidden");
-          if (overlayKicker) overlayKicker.textContent = "ABORT · COLLAR IMPACT";
+          if (overlayKicker) overlayKicker.textContent = "ABORT · HIGH-VELOCITY IMPACT";
           if (overlayTitle) overlayTitle.textContent = "Approach Envelope Exceeded";
           if (overlayCopy) {
-            overlayCopy.textContent = `Offset ${latErr.toFixed(2)} m, rate ${rate.toFixed(2)} m/s, roll ${degErr.toFixed(1)}°. Use Space to stabilize before final contact.`;
+            overlayCopy.textContent = `Offset ${latErr.toFixed(2)} m, rate ${rate.toFixed(2)} m/s, roll ${degErr.toFixed(1)}°. Hold Space to damp velocity before final contact.`;
           }
           if (startBtn) startBtn.textContent = "Retry Approach";
         }
@@ -1026,999 +1067,27 @@ export function initCosmicArcade3D() {
   }
 
   /* =========================================================================
-     WORLD 3: SILICON SURVIVORS (3D Qualcomm SoC Die Arena + Shattering Bosses)
+     WORLD 3: SILICON SURVIVORS (Brotato Wave Shop + Auto-Save + Matte Arena)
      ========================================================================= */
-  const SURV_BEST_KEY = "yl_silicon_survivors_best_v1";
-  let survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0) || 0;
-
-  const survScene = new THREE.Scene();
-  survScene.environment = envProbes.silicon;
-  survScene.background = new THREE.Color(0x040812);
-  survScene.fog = new THREE.FogExp2(0x050a16, 0.015);
-  activeScenes.survivors = survScene;
-
-  const survKey = new THREE.DirectionalLight(0xdcf2ff, 2.4);
-  survKey.position.set(16, 26, 14);
-  survKey.castShadow = true;
-  survKey.shadow.mapSize.set(1024, 1024);
-  survKey.shadow.camera.near = 4;
-  survKey.shadow.camera.far = 70;
-  survKey.shadow.camera.left = -22;
-  survKey.shadow.camera.right = 22;
-  survKey.shadow.camera.top = 22;
-  survKey.shadow.camera.bottom = -22;
-  survScene.add(survKey);
-
-  const survWarmRim = new THREE.DirectionalLight(0xf6b94c, 1.45);
-  survWarmRim.position.set(-18, 12, -16);
-  survScene.add(survWarmRim);
-  survScene.add(new THREE.HemisphereLight(0x88b4e6, 0x101c2c, 0.95));
-
-  // Photolithographic 3D Silicon Die Arena Floor
-  const dieMat = new THREE.MeshStandardMaterial({
-    map: maps.silicon.map,
-    roughnessMap: maps.silicon.roughnessMap,
-    normalMap: maps.silicon.normalMap,
-    emissiveMap: maps.silicon.emissiveMap,
-    emissive: new THREE.Color(0x5ae6d2),
-    emissiveIntensity: 0.72,
-    normalScale: new THREE.Vector2(0.8, 0.8),
-    metalness: 0.62,
-    roughness: 0.85,
+  const brotato = createBrotatoWorld({
+    maps,
+    mats,
+    envProbes,
+    ui: {
+      startBtn, continueBtn, chassisPickerEl, overlayEl, overlayKicker, overlayTitle, overlayCopy,
+      upgradeModal, upgradeKickerEl, shopWalletEl, upgradeCardsEl, rerollBtn, nextWaveBtn,
+      wepSlotsEl, wepCountEl, buildStatsEl, rcsPad, hwyLagBtn,
+    },
+    helpers: {
+      playTone,
+      setHud,
+      unlockPatch,
+      addShake: (v) => { shakeMag = Math.max(shakeMag, v); },
+    },
   });
-  const dieFloor = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), dieMat);
-  dieFloor.rotation.x = -Math.PI / 2;
-  dieFloor.receiveShadow = true;
-  survScene.add(dieFloor);
-
-  // Towering 3D Perimeter SMD Capacitors & Copper Heat-Pipe Rails (tactile die-scale depth!)
-  const ARENA_R = 17.5;
-  const perimeterRing = new THREE.Mesh(new THREE.TorusGeometry(ARENA_R + 0.6, 0.14, 10, 64), mats.copper);
-  perimeterRing.rotation.x = Math.PI / 2;
-  perimeterRing.position.y = 0.16;
-  survScene.add(perimeterRing);
-
-  for (let i = 0; i < 16; i++) {
-    const ang = (i / 16) * Math.PI * 2;
-    const dist = ARENA_R + 2.8 + (i % 2) * 1.6;
-    const capH = 1.6 + (i % 3) * 1.1;
-    const smd = new THREE.Mesh(new RoundedBoxGeometry(2.1, capH, 1.3, 3, 0.08), i % 2 === 0 ? mats.titaniumDark : mats.carbon);
-    smd.position.set(Math.cos(ang) * dist, capH * 0.5, Math.sin(ang) * dist);
-    smd.rotation.y = -ang;
-    smd.castShadow = true;
-    smd.receiveShadow = true;
-    survScene.add(smd);
-    // Gold/silver end-caps
-    const endCap = new THREE.Mesh(new THREE.BoxGeometry(2.16, capH * 0.22, 1.34), mats.goldTrim);
-    endCap.position.set(Math.cos(ang) * dist, capH * 0.85, Math.sin(ang) * dist);
-    endCap.rotation.y = -ang;
-    survScene.add(endCap);
-  }
-
-  // Player Hexagon NPU Drone + 3D Firewall Energy Barrier Dome
-  const drone = buildNpuDrone(mats);
-  drone.root.position.y = 0.72;
-  survScene.add(drone.root);
-
-  const shieldDome = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.42, 1),
-    new THREE.MeshBasicMaterial({ color: 0x7ce6d4, wireframe: true, transparent: true, opacity: 0.42 })
-  );
-  shieldDome.visible = false;
-  drone.root.add(shieldDome);
-
-  // Up to 6 Orbiting Autonomous Guard Nodes (Multi-Agent Orbit)
-  const orbiterMeshes = [];
-  for (let i = 0; i < 6; i++) {
-    const om = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mats.goldHDR);
-    om.visible = false;
-    survScene.add(om);
-    orbiterMeshes.push(om);
-  }
-
-  const survFracture = new FractureSystem(survScene, 240);
-
-  const boltGeo = new THREE.CapsuleGeometry(0.11, 0.55, 6, 10);
-  boltGeo.rotateX(Math.PI / 2);
-  const xpGeo = new THREE.OctahedronGeometry(0.26, 0);
-  const beamGeo = new THREE.CylinderGeometry(0.22, 0.22, 28, 12);
-  beamGeo.rotateZ(Math.PI / 2);
-  const novaGeo = new THREE.TorusGeometry(1.0, 0.08, 8, 42);
-  novaGeo.rotateX(Math.PI / 2);
-  const blastGeo = new THREE.SphereGeometry(1.0, 14, 10);
-  const projVec = new THREE.Vector3();
-
-  const surv = {
-    state: "ready",
-    t: 0,
-    score: 0,
-    wave: 1,
-    level: 1,
-    xp: 0,
-    xpNext: 6,
-    hp: 4,
-    maxHp: 4,
-    invuln: 0,
-    x: 0,
-    z: 0,
-    vx: 0,
-    vz: 0,
-    yaw: 0,
-    speed: 11.2,
-    fireRate: 3.1,
-    fireCd: 0,
-    multiShot: 1,
-    boltSpeed: 26,
-    boltDmg: 1.0,
-    boltScale: 1.0,
-    pierce: 0,
-    bounces: 0,
-    critChance: 0.08,
-    critMult: 1.8,
-    blastLevel: 0,
-    chainJumps: 0,
-    beamLevel: 0,
-    beamCd: 2.4,
-    novaLevel: 0,
-    novaCd: 3.0,
-    vortexLevel: 0,
-    vortexCd: 3.6,
-    turretCount: 0,
-    turretFireMult: 1.0,
-    orbiters: 1,
-    orbitSpeed: 3.2,
-    shieldLevel: 0,
-    shieldReady: false,
-    shieldCd: 0,
-    lifestealLevel: 0,
-    lifestealKills: 0,
-    frostLevel: 0,
-    xpMult: 1.0,
-    scoreMult: 1.0,
-    magnet: 4.8,
-    evolvedVolley: false,
-    evolvedStorm: false,
-    evolvedSwarm: false,
-    rerollsUsed: 0,
-    stacks: {},
-    spawnCd: 0.6,
-    nextBossWave: 2,
-    enemies: [],
-    bolts: [],
-    xps: [],
-    turrets: [],
-    beams: [],
-    arcs: [],
-    novas: [],
-    vortices: [],
-    blasts: [],
-    floats: [],
-    choices: [],
-  };
-
-  function addFloatText(x, y, z, text, color = "#eef2fa", size = 11) {
-    if (surv.floats.length > 26) surv.floats.shift();
-    surv.floats.push({ x, y, z, text, color, size, life: 0.78, maxLife: 0.78 });
-  }
-
-  function spawnMicroserviceTurret() {
-    const idx = surv.turrets.length;
-    const ang = (idx / 4) * Math.PI * 2 + Math.PI / 4;
-    const tx = clamp(surv.x + Math.cos(ang) * 3.8, -ARENA_R + 3, ARENA_R - 3);
-    const tz = clamp(surv.z + Math.sin(ang) * 3.8, -ARENA_R + 3, ARENA_R - 3);
-    const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 0.55, 8), mats.titaniumDark);
-    base.position.y = 0.28;
-    base.castShadow = true;
-    g.add(base);
-    const head = new THREE.Group();
-    head.position.y = 0.66;
-    const pod = new THREE.Mesh(new RoundedBoxGeometry(0.55, 0.34, 0.65, 2, 0.05), mats.titanium);
-    head.add(pod);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.75, 8), mats.goldHDR);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.z = -0.45;
-    head.add(barrel);
-    g.add(head);
-    g.position.set(tx, 0, tz);
-    survScene.add(g);
-    surv.turrets.push({ x: tx, z: tz, cd: 0.4, root: g, head });
-  }
-
-  function spawnShockwaveNova(x, z, maxR, dmg, knock) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xf0c14b, transparent: true, opacity: 0.88 });
-    const mesh = new THREE.Mesh(novaGeo, mat);
-    mesh.position.set(x, 0.38, z);
-    survScene.add(mesh);
-    surv.novas.push({ x, z, r: 0.6, maxR, life: 0.45, maxLife: 0.45, mesh, mat });
-    for (let i = surv.enemies.length - 1; i >= 0; i--) {
-      const e = surv.enemies[i];
-      if (!e) continue;
-      const dx = e.x - x, dz = e.z - z;
-      const d = Math.hypot(dx, dz) || 0.01;
-      if (d < maxR) {
-        e.x += (dx / d) * knock;
-        e.z += (dz / d) * knock;
-        damageSurvEnemy(e, i, dmg, false);
-      }
-    }
-    playTone(260, 0.16, "triangle", 0.05, 110);
-  }
-
-  function spawnLightningArc(x1, z1, x2, z2) {
-    const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * 1.1;
-    const mz = (z1 + z2) * 0.5 + (Math.random() - 0.5) * 1.1;
-    const pts = [
-      new THREE.Vector3(x1, 0.85, z1),
-      new THREE.Vector3(mx, 1.15, mz),
-      new THREE.Vector3(x2, 0.85, z2),
-    ];
-    const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({ color: 0x7ce6d4, transparent: true, opacity: 0.95 });
-    const line = new THREE.Line(geo, mat);
-    survScene.add(line);
-    surv.arcs.push({ line, geo, mat, life: 0.18, maxLife: 0.18 });
-  }
-
-  function spawnBlastSphere(x, z, radius, dmg) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xff7847, transparent: true, opacity: 0.55, wireframe: true });
-    const mesh = new THREE.Mesh(blastGeo, mat);
-    mesh.position.set(x, 0.72, z);
-    mesh.scale.setScalar(0.4);
-    survScene.add(mesh);
-    surv.blasts.push({ mesh, mat, maxR: radius, life: 0.24, maxLife: 0.24 });
-    for (let i = surv.enemies.length - 1; i >= 0; i--) {
-      const e = surv.enemies[i];
-      if (!e) continue;
-      if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) {
-        damageSurvEnemy(e, i, dmg, false);
-      }
-    }
-  }
-
-  function clearSurvEntities() {
-    for (const e of surv.enemies) survScene.remove(e.model.root);
-    for (const b of surv.bolts) survScene.remove(b.mesh);
-    for (const g of surv.xps) survScene.remove(g.mesh);
-    for (const t of surv.turrets) survScene.remove(t.root);
-    for (const bm of surv.beams) survScene.remove(bm.mesh);
-    for (const a of surv.arcs) { survScene.remove(a.line); a.geo.dispose(); a.mat.dispose(); }
-    for (const n of surv.novas) { survScene.remove(n.mesh); n.mat.dispose(); }
-    for (const v of surv.vortices) survScene.remove(v.group);
-    for (const bl of surv.blasts) { survScene.remove(bl.mesh); bl.mat.dispose(); }
-    surv.enemies = [];
-    surv.bolts = [];
-    surv.xps = [];
-    surv.turrets = [];
-    surv.beams = [];
-    surv.arcs = [];
-    surv.novas = [];
-    surv.vortices = [];
-    surv.blasts = [];
-    surv.floats = [];
-    survFracture.clear();
-  }
-
-  function syncSurvHud() {
-    const hullStr = "● ".repeat(Math.max(0, surv.hp)).trim() || "DEAD";
-    const shieldIcon = surv.shieldReady ? " ◆" : "";
-    setHud("Score", String(Math.floor(surv.score)), "Wave", `W${surv.wave} · Lv${surv.level}`, "Hull", hullStr + shieldIcon, "Best", String(Math.floor(survBest)));
-  }
-
-  function spawnSurvEnemy(kind = "spike") {
-    const ang = Math.random() * Math.PI * 2;
-    const rad = ARENA_R - 0.8;
-    const ex = Math.cos(ang) * rad;
-    const ez = Math.sin(ang) * rad;
-    const model = buildSiliconEnemy(kind, mats);
-    model.root.position.set(ex, kind === "boss" ? 1.05 : 0.72, ez);
-    survScene.add(model.root);
-    const hp = kind === "boss" ? 30 + surv.wave * 11 : kind === "heavy" ? 3.5 + surv.wave * 0.75 : 1.25 + surv.wave * 0.3;
-    surv.enemies.push({
-      kind,
-      x: ex,
-      z: ez,
-      hp,
-      maxHp: hp,
-      radius: kind === "boss" ? 2.2 : kind === "heavy" ? 0.95 : 0.68,
-      speed: kind === "boss" ? 2.8 : kind === "heavy" ? 3.2 : 4.6 + surv.wave * 0.25,
-      chill: 0,
-      model,
-      platesBroken: 0,
-    });
-  }
-
-  function renderUpgradeModal() {
-    if (upgradeKickerEl) {
-      upgradeKickerEl.textContent = `LEVEL ${surv.level} · CHOOSE 1 OF 3 (KEYS 1 / 2 / 3 · R TO REROLL)`;
-    }
-    if (rerollBtn) {
-      const cost = surv.rerollsUsed === 0 ? 0 : surv.rerollsUsed * 25;
-      rerollBtn.textContent = cost === 0 ? "Reroll [R] (Free)" : `Reroll [R] (−${cost} pts)`;
-      rerollBtn.disabled = cost > 0 && surv.score < cost;
-    }
-    if (upgradeCardsEl) {
-      upgradeCardsEl.innerHTML = surv.choices
-        .map((u, idx) => {
-          const meta = RARITY_META[u.rarity] || RARITY_META.common;
-          const cur = surv.stacks[u.id] || 0;
-          const lvLabel = u.rarity === "evolution" ? "SYNERGY UNLOCK" : cur === 0 ? "NEW MODULE" : `Lv ${cur} → ${cur + 1} / ${u.maxStacks}`;
-          return (
-            `<button type="button" class="upgrade-card rarity-${u.rarity}" data-upg-idx="${idx}">` +
-              `<div class="upg-top">` +
-                `<span class="upg-key">[${idx + 1}] ${u.tag}</span>` +
-                `<span class="upg-tier" style="color:${meta.color}">${meta.label}</span>` +
-              `</div>` +
-              `<strong>${u.name}</strong>` +
-              `<small>${u.desc}</small>` +
-              `<span class="upg-lv">${lvLabel}</span>` +
-            `</button>`
-          );
-        })
-        .join("");
-      upgradeCardsEl.querySelectorAll("[data-upg-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => pickUpgrade(Number(btn.dataset.upgIdx)));
-      });
-    }
-    if (buildStatsEl) {
-      const stats = [
-        `Bolts <strong>×${surv.multiShot}</strong>`,
-        `ROF <strong>${surv.fireRate.toFixed(1)}/s</strong>`,
-        `DMG <strong>${surv.boltDmg.toFixed(1)}</strong>`,
-        `Crit <strong>${Math.round(surv.critChance * 100)}%</strong>`,
-        `Pierce <strong>+${surv.pierce}</strong>`,
-        `Chain <strong>${surv.chainJumps}</strong>`,
-        `Orbit <strong>${surv.orbiters}</strong>`,
-        `Turrets <strong>${surv.turrets.length}</strong>`,
-        `Hull <strong>${surv.hp}/${surv.maxHp}</strong>`,
-      ];
-      buildStatsEl.innerHTML = stats.map((s) => `<span>${s}</span>`).join("");
-    }
-  }
-
-  function showUpgradeChoices() {
-    surv.state = "upgrade";
-    surv.rerollsUsed = 0;
-    surv.choices = rollUpgradeChoices(surv, 3);
-    renderUpgradeModal();
-    if (upgradeModal) upgradeModal.hidden = false;
-    playTone(520, 0.16, "triangle", 0.055, 780);
-  }
-
-  function rerollUpgradeChoices() {
-    if (surv.state !== "upgrade") return;
-    const cost = surv.rerollsUsed === 0 ? 0 : surv.rerollsUsed * 25;
-    if (cost > 0 && surv.score < cost) return;
-    surv.score = Math.max(0, surv.score - cost);
-    surv.rerollsUsed += 1;
-    surv.choices = rollUpgradeChoices(surv, 3);
-    renderUpgradeModal();
-    syncSurvHud();
-    playTone(440, 0.09, "sine", 0.04, 620);
-  }
-
-  function pickUpgrade(idx) {
-    if (surv.state !== "upgrade" || !surv.choices[idx]) return;
-    const choice = surv.choices[idx];
-    surv.stacks[choice.id] = (surv.stacks[choice.id] || 0) + 1;
-    choice.apply(surv, {
-      spawnTurret: spawnMicroserviceTurret,
-      empPulse: () => spawnShockwaveNova(surv.x, surv.z, 8.5, surv.boltDmg * 1.4, 3.2),
-    });
-    if (choice.rarity === "evolution") {
-      addFloatText(surv.x, 1.8, surv.z, `★ ${choice.name.toUpperCase()}!`, "#ffd86b", 13);
-      playTone(523, 0.25, "triangle", 0.07, 1046);
-    } else {
-      playTone(660, 0.12, "triangle", 0.055, 990);
-    }
-    surv.state = "playing";
-    if (upgradeModal) upgradeModal.hidden = true;
-    syncSurvHud();
-  }
-
-  function resetSurvivors(autoStart = false) {
-    clearSurvEntities();
-    surv.state = autoStart ? "playing" : "ready";
-    surv.t = 0;
-    surv.score = 0;
-    surv.wave = 1;
-    surv.level = 1;
-    surv.xp = 0;
-    surv.xpNext = 6;
-    surv.hp = 4;
-    surv.maxHp = 4;
-    surv.invuln = 0;
-    surv.x = 0;
-    surv.z = 0;
-    surv.vx = 0;
-    surv.vz = 0;
-    surv.speed = 11.2;
-    surv.fireRate = 3.1;
-    surv.fireCd = 0.2;
-    surv.multiShot = 1;
-    surv.boltSpeed = 26;
-    surv.boltDmg = 1.0;
-    surv.boltScale = 1.0;
-    surv.pierce = 0;
-    surv.bounces = 0;
-    surv.critChance = 0.08;
-    surv.critMult = 1.8;
-    surv.blastLevel = 0;
-    surv.chainJumps = 0;
-    surv.beamLevel = 0;
-    surv.beamCd = 2.4;
-    surv.novaLevel = 0;
-    surv.novaCd = 2.8;
-    surv.vortexLevel = 0;
-    surv.vortexCd = 3.4;
-    surv.turretCount = 0;
-    surv.turretFireMult = 1.0;
-    surv.orbiters = 1;
-    surv.orbitSpeed = 3.2;
-    surv.shieldLevel = 0;
-    surv.shieldReady = false;
-    surv.shieldCd = 0;
-    surv.lifestealLevel = 0;
-    surv.lifestealKills = 0;
-    surv.frostLevel = 0;
-    surv.xpMult = 1.0;
-    surv.scoreMult = 1.0;
-    surv.magnet = 4.8;
-    surv.evolvedVolley = false;
-    surv.evolvedStorm = false;
-    surv.evolvedSwarm = false;
-    surv.rerollsUsed = 0;
-    surv.stacks = {};
-    surv.spawnCd = 0.4;
-    surv.nextBossWave = 2;
-
-    // Seed immediate live Silicon Die action so enemies & shattering start right away!
-    const seedCount = autoStart ? 5 : 6;
-    for (let i = 0; i < seedCount; i++) {
-      spawnSurvEnemy(i % 3 === 0 ? "heavy" : "spike");
-      const e = surv.enemies[surv.enemies.length - 1];
-      if (e) {
-        const ang = (i / seedCount) * Math.PI * 2 + 0.4;
-        const rad = autoStart ? 7.8 + (i % 2) * 2.4 : 9.2;
-        e.x = Math.cos(ang) * rad;
-        e.z = Math.sin(ang) * rad;
-        e.model.root.position.set(e.x, 0.72, e.z);
-      }
-    }
-
-    if (upgradeModal) upgradeModal.hidden = true;
-    if (rcsPad) rcsPad.hidden = true;
-    if (hwyLagBtn) hwyLagBtn.hidden = true;
-
-    if (autoStart) {
-      overlayEl?.classList.add("is-hidden");
-      playTone(300, 0.14, "triangle", 0.05, 580);
-    } else {
-      overlayEl?.classList.remove("is-hidden");
-      if (overlayKicker) overlayKicker.textContent = "SILICON SURVIVORS · 20 ROGUELIKE UPGRADES · 3 WEAPON EVOLUTIONS";
-      if (overlayTitle) overlayTitle.textContent = "Hold the 18 ms perimeter";
-      if (overlayCopy) {
-        overlayCopy.textContent =
-          "Brotato × Vampire Survivors on a 3D Qualcomm silicon die. Build synergies across 20 upgrades (Parallel Computing, FP4 Acceleration, Chain-of-Thought Arc, Microservice Turrets, Explosive Gradients) + 3 Weapon Evolutions.";
-      }
-      if (startBtn) startBtn.textContent = "Launch Run";
-    }
-    syncSurvHud();
-  }
-
-  function damageSurvEnemy(e, idx, rawDmg, allowCrit = true) {
-    if (!e || surv.enemies[idx] !== e) {
-      idx = surv.enemies.indexOf(e);
-      if (idx < 0) return false;
-    }
-    let dmg = rawDmg;
-    let isCrit = false;
-    if (allowCrit && Math.random() < surv.critChance) {
-      isCrit = true;
-      dmg *= surv.critMult;
-      survFracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xf0c14b, 6, 6.2, 0.1, 14);
-      addFloatText(e.x, 1.5, e.z, `CRIT ${dmg.toFixed(1)}!`, "#ffd86b", 12);
-    }
-    if (surv.frostLevel > 0) e.chill = 2.4;
-
-    e.hp -= dmg;
-    if (e.kind === "boss" && e.model.armorPlates.length) {
-      const pctLost = 1 - Math.max(0, e.hp) / e.maxHp;
-      const shouldBreak = Math.min(4, Math.floor(pctLost * 4));
-      while (e.platesBroken < shouldBreak) {
-        const plate = e.model.armorPlates[e.platesBroken];
-        if (plate && plate.visible) {
-          plate.visible = false;
-          const wp = new THREE.Vector3();
-          plate.getWorldPosition(wp);
-          survFracture.burst(wp, 0x9ab0cc, 18, 9.5, 0.12, 16);
-          shakeMag = Math.max(shakeMag, 0.25);
-          playTone(190, 0.14, "sawtooth", 0.06, 90);
-        }
-        e.platesBroken++;
-      }
-    }
-    if (e.hp <= 0) {
-      const col = e.kind === "boss" ? 0xf0c14b : e.kind === "heavy" ? 0xffb84d : 0xff5242;
-      survFracture.burst(new THREE.Vector3(e.x, 0.85, e.z), col, e.kind === "boss" ? 42 : 14, e.kind === "boss" ? 11 : 7.0, 0.1, 16);
-      shakeMag = Math.max(shakeMag, e.kind === "boss" ? 0.42 : isCrit ? 0.14 : 0.08);
-      playTone(e.kind === "boss" ? 140 : 420, 0.12, "triangle", 0.042, e.kind === "boss" ? 55 : 210);
-
-      const drops = e.kind === "boss" ? 6 : e.kind === "heavy" ? 2 : 1;
-      for (let d = 0; d < drops; d++) {
-        const xm = new THREE.Mesh(xpGeo, mats.goldHDR);
-        const ox = (Math.random() - 0.5) * 1.2;
-        const oz = (Math.random() - 0.5) * 1.2;
-        xm.position.set(e.x + ox, 0.55, e.z + oz);
-        survScene.add(xm);
-        surv.xps.push({ x: e.x + ox, z: e.z + oz, mesh: xm, val: e.kind === "boss" ? 3 : 1 });
-      }
-
-      if (surv.lifestealLevel > 0) {
-        surv.lifestealKills += 1;
-        const need = Math.max(8, 21 - surv.lifestealLevel * 3);
-        if (surv.lifestealKills >= need) {
-          surv.lifestealKills = 0;
-          if (surv.hp < surv.maxHp) {
-            surv.hp++;
-            addFloatText(surv.x, 1.8, surv.z, "+1 HULL", "#4af298", 12);
-          }
-        }
-      }
-
-      const basePts = e.kind === "boss" ? 120 : e.kind === "heavy" ? 25 : 10;
-      surv.score += Math.round(basePts * surv.scoreMult);
-      if (surv.score >= 100) unlockPatch("first_run", "Perimeter Held");
-      if (e.kind === "boss") unlockPatch("boss_clear", "Outlier Slayer");
-      if (surv.score > survBest) {
-        survBest = surv.score;
-        localStorage.setItem(SURV_BEST_KEY, String(survBest));
-      }
-
-      survScene.remove(e.model.root);
-      const curIdx = surv.enemies.indexOf(e);
-      if (curIdx >= 0) surv.enemies.splice(curIdx, 1);
-      syncSurvHud();
-      return true;
-    }
-    return false;
-  }
-
-  function updateSurvivors(dt) {
-    survFracture.update(dt);
-    drone.gyroA.rotation.x += dt * 2.4;
-    drone.gyroA.rotation.y += dt * 1.6;
-    drone.gyroB.rotation.z -= dt * 3.1;
-    drone.core.rotation.y += dt * 2.8;
-
-    // Firewall Energy Barrier Dome visibility & subtle spin
-    shieldDome.visible = surv.shieldReady;
-    if (shieldDome.visible) {
-      shieldDome.rotation.y += dt * 1.4;
-      shieldDome.rotation.x = Math.sin(globalT * 2.2) * 0.25;
-    }
-
-    // Animate orbiting golden guard crystals (up to 6!)
-    for (let i = 0; i < orbiterMeshes.length; i++) {
-      const om = orbiterMeshes[i];
-      om.visible = i < surv.orbiters;
-      if (om.visible) {
-        const ang = globalT * surv.orbitSpeed + (i / surv.orbiters) * Math.PI * 2;
-        om.position.set(surv.x + Math.cos(ang) * 2.45, 0.78, surv.z + Math.sin(ang) * 2.45);
-        om.rotation.y += dt * 4.5;
-      }
-    }
-
-    // Decay transient 3D VFX (Attention Beams, Chain Lightning, Novas, Blasts, Floating Text)
-    for (let i = surv.beams.length - 1; i >= 0; i--) {
-      const b = surv.beams[i];
-      b.life -= dt;
-      b.mat.opacity = Math.max(0, b.life / b.maxLife);
-      if (b.life <= 0) { survScene.remove(b.mesh); b.mat.dispose(); surv.beams.splice(i, 1); }
-    }
-    for (let i = surv.arcs.length - 1; i >= 0; i--) {
-      const a = surv.arcs[i];
-      a.life -= dt;
-      a.mat.opacity = Math.max(0, a.life / a.maxLife);
-      if (a.life <= 0) { survScene.remove(a.line); a.geo.dispose(); a.mat.dispose(); surv.arcs.splice(i, 1); }
-    }
-    for (let i = surv.novas.length - 1; i >= 0; i--) {
-      const n = surv.novas[i];
-      n.life -= dt;
-      const prog = 1 - Math.max(0, n.life / n.maxLife);
-      n.mesh.scale.setScalar(0.6 + prog * n.maxR);
-      n.mat.opacity = Math.max(0, (1 - prog) * 0.85);
-      if (n.life <= 0) { survScene.remove(n.mesh); n.mat.dispose(); surv.novas.splice(i, 1); }
-    }
-    for (let i = surv.blasts.length - 1; i >= 0; i--) {
-      const bl = surv.blasts[i];
-      bl.life -= dt;
-      const prog = 1 - Math.max(0, bl.life / bl.maxLife);
-      bl.mesh.scale.setScalar(0.35 + prog * bl.maxR);
-      bl.mat.opacity = Math.max(0, (1 - prog) * 0.6);
-      if (bl.life <= 0) { survScene.remove(bl.mesh); bl.mat.dispose(); surv.blasts.splice(i, 1); }
-    }
-    for (let i = surv.floats.length - 1; i >= 0; i--) {
-      const f = surv.floats[i];
-      f.life -= dt;
-      f.y += dt * 1.4;
-      if (f.life <= 0) surv.floats.splice(i, 1);
-    }
-
-    if (surv.state === "playing") {
-      surv.t += dt;
-      surv.invuln = Math.max(0, surv.invuln - dt);
-      surv.wave = 1 + Math.floor(surv.t / 18);
-
-      // Recharge Firewall Barrier shield
-      if (surv.shieldLevel > 0 && !surv.shieldReady) {
-        surv.shieldCd -= dt;
-        if (surv.shieldCd <= 0) {
-          surv.shieldReady = true;
-          addFloatText(surv.x, 1.7, surv.z, "SHIELD READY", "#7ce6d4", 10);
-          syncSurvHud();
-        }
-      }
-
-      // Movement (WASD / Arrows / pointer drag)
-      let mx = 0, mz = 0;
-      if (keys.KeyA || keys.ArrowLeft) mx -= 1;
-      if (keys.KeyD || keys.ArrowRight) mx += 1;
-      if (keys.KeyW || keys.ArrowUp) mz -= 1;
-      if (keys.KeyS || keys.ArrowDown) mz += 1;
-      if (pointer.down) {
-        mx = pointer.nx * 1.5;
-        mz = pointer.ny * 1.5;
-      }
-      const mlen = Math.hypot(mx, mz);
-      if (mlen > 0.01) {
-        mx /= Math.max(1, mlen);
-        mz /= Math.max(1, mlen);
-      }
-      surv.vx = THREE.MathUtils.lerp(surv.vx, mx * surv.speed, dt * 11);
-      surv.vz = THREE.MathUtils.lerp(surv.vz, mz * surv.speed, dt * 11);
-      surv.x += surv.vx * dt;
-      surv.z += surv.vz * dt;
-      const distR = Math.hypot(surv.x, surv.z);
-      if (distR > ARENA_R - 1.1) {
-        surv.x = (surv.x / distR) * (ARENA_R - 1.1);
-        surv.z = (surv.z / distR) * (ARENA_R - 1.1);
-      }
-
-      drone.root.position.set(surv.x, 0.72 + Math.sin(globalT * 5.2) * 0.09, surv.z);
-      drone.root.rotation.z = THREE.MathUtils.lerp(drone.root.rotation.z, -surv.vx * 0.028, 0.2);
-      drone.root.rotation.x = THREE.MathUtils.lerp(drone.root.rotation.x, surv.vz * 0.025, 0.2);
-
-      // Spawn enemies & Wave Boss
-      surv.spawnCd -= dt;
-      if (surv.spawnCd <= 0 && surv.enemies.length < 34) {
-        const heavy = surv.wave >= 2 && Math.random() < 0.28;
-        spawnSurvEnemy(heavy ? "heavy" : "spike");
-        surv.spawnCd = Math.max(0.28, 0.92 - surv.wave * 0.08);
-      }
-      if (surv.wave >= surv.nextBossWave && !surv.enemies.some((e) => e.kind === "boss")) {
-        spawnSurvEnemy("boss");
-        surv.nextBossWave += 2;
-      }
-
-      // Auto-target nearest enemy & fire parallel railgun volley
-      surv.fireCd -= dt;
-      let nearest = null, bestD = Infinity;
-      for (const e of surv.enemies) {
-        const d = Math.hypot(e.x - surv.x, e.z - surv.z);
-        if (d < bestD) { bestD = d; nearest = e; }
-      }
-      if (nearest) {
-        drone.root.rotation.y = Math.atan2(surv.x - nearest.x, surv.z - nearest.z);
-        if (surv.fireCd <= 0) {
-          surv.fireCd = 1 / surv.fireRate;
-          const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
-          const boltMat = surv.evolvedVolley ? mats.goldHDR : mats.cyanHDR;
-          for (let s = 0; s < surv.multiShot; s++) {
-            const spread = (s - (surv.multiShot - 1) * 0.5) * 0.13;
-            const ang = baseAng + spread;
-            const bm = new THREE.Mesh(boltGeo, boltMat);
-            bm.position.set(surv.x, 0.78, surv.z);
-            bm.rotation.y = -ang + Math.PI / 2;
-            bm.scale.setScalar(surv.boltScale);
-            survScene.add(bm);
-            surv.bolts.push({
-              x: surv.x, z: surv.z,
-              vx: Math.cos(ang) * surv.boltSpeed, vz: Math.sin(ang) * surv.boltSpeed,
-              life: 1.4, mesh: bm, dmg: surv.boltDmg,
-              pierceLeft: surv.pierce, bouncesLeft: surv.bounces, hitSet: new Set(),
-            });
-          }
-          playTone(760, 0.045, "sine", 0.02, 520);
-        }
-      }
-
-      // Active Weapon: Attention Beam (Piercing 3D Golden Laser Ray!)
-      if (surv.beamLevel > 0 && nearest) {
-        surv.beamCd -= dt;
-        if (surv.beamCd <= 0) {
-          surv.beamCd = Math.max(1.3, 3.6 - surv.beamLevel * 0.42);
-          const ang = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
-          const bx = Math.cos(ang), bz = Math.sin(ang);
-          const bMat = new THREE.MeshBasicMaterial({ color: surv.evolvedStorm ? 0xffd86b : 0xf0c14b, transparent: true, opacity: 0.92 });
-          const bMesh = new THREE.Mesh(beamGeo, bMat);
-          bMesh.position.set(surv.x + bx * 14, 0.85, surv.z + bz * 14);
-          bMesh.rotation.y = -ang;
-          bMesh.scale.set(1, surv.evolvedStorm ? 2.4 : 1.0 + surv.beamLevel * 0.22, surv.evolvedStorm ? 2.4 : 1.0 + surv.beamLevel * 0.22);
-          survScene.add(bMesh);
-          surv.beams.push({ mesh: bMesh, mat: bMat, life: 0.26, maxLife: 0.26 });
-          const beamHalfW = surv.evolvedStorm ? 1.85 : 1.05;
-          for (let j = surv.enemies.length - 1; j >= 0; j--) {
-            const e = surv.enemies[j];
-            if (!e) continue;
-            const rx = e.x - surv.x, rz = e.z - surv.z;
-            const along = rx * bx + rz * bz;
-            const perp = Math.abs(-rx * bz + rz * bx);
-            if (along > 0 && along < 28 && perp < e.radius + beamHalfW) {
-              damageSurvEnemy(e, j, surv.boltDmg * (1.8 + surv.beamLevel * 0.65), true);
-            }
-          }
-          shakeMag = Math.max(shakeMag, 0.12);
-          playTone(320, 0.18, "sawtooth", 0.04, 880);
-        }
-      }
-
-      // Active Weapon: Shockwave Broadcast Nova
-      if (surv.novaLevel > 0) {
-        surv.novaCd -= dt;
-        if (surv.novaCd <= 0) {
-          surv.novaCd = Math.max(1.8, 4.4 - surv.novaLevel * 0.5);
-          spawnShockwaveNova(surv.x, surv.z, 5.4 + surv.novaLevel * 1.15, surv.boltDmg * (1.15 + surv.novaLevel * 0.45), 2.2);
-        }
-      }
-
-      // Active Weapon: Thermal Singularity Gravity Vortex
-      if (surv.vortexLevel > 0) {
-        surv.vortexCd -= dt;
-        if (surv.vortexCd <= 0 && nearest) {
-          surv.vortexCd = Math.max(2.6, 5.2 - surv.vortexLevel * 0.65);
-          const vg = new THREE.Group();
-          const disc = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 10, 32), mats.goldHDR);
-          disc.rotation.x = Math.PI / 2;
-          vg.add(disc);
-          const hole = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 12), mats.carbon);
-          vg.add(hole);
-          vg.position.set(nearest.x, 0.52, nearest.z);
-          survScene.add(vg);
-          surv.vortices.push({ x: nearest.x, z: nearest.z, life: 3.4, tick: 0, group: vg, disc });
-        }
-      }
-      for (let i = surv.vortices.length - 1; i >= 0; i--) {
-        const v = surv.vortices[i];
-        v.life -= dt;
-        v.tick += dt;
-        v.disc.rotation.z += dt * 5.2;
-        for (let j = surv.enemies.length - 1; j >= 0; j--) {
-          const e = surv.enemies[j];
-          if (!e) continue;
-          const dx = v.x - e.x, dz = v.z - e.z;
-          const d = Math.hypot(dx, dz) || 0.01;
-          if (d < 6.4) {
-            const pull = e.kind === "boss" ? 1.4 : 4.8;
-            e.x += (dx / d) * pull * dt;
-            e.z += (dz / d) * pull * dt;
-            if (v.tick >= 0.25 && d < 3.6) {
-              damageSurvEnemy(e, j, surv.boltDmg * (0.45 + surv.vortexLevel * 0.25), false);
-            }
-          }
-        }
-        if (v.tick >= 0.25) v.tick = 0;
-        if (v.life <= 0) { survScene.remove(v.group); surv.vortices.splice(i, 1); }
-      }
-
-      // Active Weapon: Autonomous 3D Microservice Turrets
-      for (const tur of surv.turrets) {
-        tur.cd -= dt;
-        let tNear = null, tDist = 14;
-        for (const e of surv.enemies) {
-          const d = Math.hypot(e.x - tur.x, e.z - tur.z);
-          if (d < tDist) { tDist = d; tNear = e; }
-        }
-        if (tNear) {
-          tur.head.rotation.y = Math.atan2(tur.x - tNear.x, tur.z - tNear.z);
-          if (tur.cd <= 0) {
-            tur.cd = 0.68 / surv.turretFireMult;
-            const ang = Math.atan2(tNear.z - tur.z, tNear.x - tur.x);
-            const bm = new THREE.Mesh(boltGeo, mats.goldHDR);
-            bm.position.set(tur.x, 0.72, tur.z);
-            bm.rotation.y = -ang + Math.PI / 2;
-            bm.scale.setScalar(0.85);
-            survScene.add(bm);
-            surv.bolts.push({
-              x: tur.x, z: tur.z, vx: Math.cos(ang) * 30, vz: Math.sin(ang) * 30,
-              life: 1.0, mesh: bm, dmg: surv.boltDmg * 0.85,
-              pierceLeft: 0, bouncesLeft: 0, hitSet: new Set(),
-            });
-          }
-        }
-      }
-
-      // Update plasma bolts (with Sparse Pruning pierce, Recursive Reflection bounce, Chain Lightning & Explosive Gradient!)
-      for (let i = surv.bolts.length - 1; i >= 0; i--) {
-        const b = surv.bolts[i];
-        b.x += b.vx * dt;
-        b.z += b.vz * dt;
-        b.life -= dt;
-        b.mesh.position.set(b.x, 0.78, b.z);
-        let removeBolt = false;
-
-        for (let j = surv.enemies.length - 1; j >= 0; j--) {
-          const e = surv.enemies[j];
-          if (!e || b.hitSet.has(e)) continue;
-          if (Math.hypot(e.x - b.x, e.z - b.z) < e.radius + 0.42) {
-            b.hitSet.add(e);
-            const hx = e.x, hz = e.z;
-            damageSurvEnemy(e, j, b.dmg, true);
-
-            // Explosive Gradient AoE Blast
-            if (surv.blastLevel > 0) {
-              spawnBlastSphere(hx, hz, 2.1 + surv.blastLevel * 0.55, b.dmg * (0.45 + surv.blastLevel * 0.2));
-            }
-            // Chain-of-Thought Lightning Arcs
-            if (surv.chainJumps > 0) {
-              let cx = hx, cz = hz;
-              const visited = new Set([e]);
-              for (let c = 0; c < surv.chainJumps; c++) {
-                let nextE = null, bestC = 6.2;
-                for (const cand of surv.enemies) {
-                  if (visited.has(cand)) continue;
-                  const dc = Math.hypot(cand.x - cx, cand.z - cz);
-                  if (dc < bestC) { bestC = dc; nextE = cand; }
-                }
-                if (!nextE) break;
-                visited.add(nextE);
-                spawnLightningArc(cx, cz, nextE.x, nextE.z);
-                cx = nextE.x; cz = nextE.z;
-                damageSurvEnemy(nextE, surv.enemies.indexOf(nextE), b.dmg * 0.65, false);
-              }
-            }
-
-            if (b.pierceLeft > 0) {
-              b.pierceLeft--;
-            } else if (b.bouncesLeft > 0) {
-              b.bouncesLeft--;
-              let nextT = null, bestB = 11;
-              for (const cand of surv.enemies) {
-                if (b.hitSet.has(cand)) continue;
-                const db = Math.hypot(cand.x - b.x, cand.z - b.z);
-                if (db < bestB) { bestB = db; nextT = cand; }
-              }
-              if (nextT) {
-                const nang = Math.atan2(nextT.z - b.z, nextT.x - b.x);
-                const sp = Math.hypot(b.vx, b.vz);
-                b.vx = Math.cos(nang) * sp;
-                b.vz = Math.sin(nang) * sp;
-                b.mesh.rotation.y = -nang + Math.PI / 2;
-              } else {
-                removeBolt = true;
-              }
-            } else {
-              removeBolt = true;
-            }
-            if (removeBolt) break;
-          }
-        }
-        if (removeBolt || b.life <= 0) {
-          survScene.remove(b.mesh);
-          surv.bolts.splice(i, 1);
-        }
-      }
-
-      // Update enemies + frost chill + orbiter shield damage + Firewall Barrier block
-      for (let i = surv.enemies.length - 1; i >= 0; i--) {
-        const e = surv.enemies[i];
-        if (!e) continue;
-        if (e.chill > 0) e.chill = Math.max(0, e.chill - dt);
-        const effSpeed = e.chill > 0 ? e.speed * (1 - Math.min(0.58, 0.34 + surv.frostLevel * 0.08)) : e.speed;
-        const dx = surv.x - e.x, dz = surv.z - e.z;
-        const dist = Math.max(0.01, Math.hypot(dx, dz));
-        e.x += (dx / dist) * effSpeed * dt;
-        e.z += (dz / dist) * effSpeed * dt;
-        e.model.root.position.set(e.x, e.kind === "boss" ? 1.05 : 0.72, e.z);
-        if (e.model.spinPart) e.model.spinPart.rotation.y += dt * (e.kind === "boss" ? 1.2 : 3.2);
-
-        for (let k = 0; k < surv.orbiters; k++) {
-          const op = orbiterMeshes[k].position;
-          if (Math.hypot(op.x - e.x, op.z - e.z) < e.radius + 0.48) {
-            damageSurvEnemy(e, i, (2.2 + surv.orbiters * 0.35) * dt * 6, false);
-            break;
-          }
-        }
-        if (surv.enemies[i] !== e) continue;
-
-        if (dist < e.radius + 0.85 && surv.invuln <= 0) {
-          if (surv.shieldReady) {
-            surv.shieldReady = false;
-            surv.shieldCd = Math.max(4.5, 14 - surv.shieldLevel * 2);
-            surv.invuln = 0.8;
-            survFracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0x7ce6d4, 22, 9.5, 0.1, 15);
-            addFloatText(surv.x, 1.8, surv.z, "FIREWALL BLOCK!", "#7ce6d4", 12);
-            playTone(540, 0.14, "sine", 0.06, 260);
-            syncSurvHud();
-            continue;
-          }
-          surv.hp--;
-          surv.invuln = 1.0;
-          shakeMag = 0.4;
-          survFracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0xff5a42, 18, 8.5, 0.1, 16);
-          playTone(130, 0.25, "sawtooth", 0.075, 52);
-          syncSurvHud();
-          if (surv.hp <= 0) {
-            surv.state = "gameover";
-            overlayEl?.classList.remove("is-hidden");
-            if (overlayKicker) overlayKicker.textContent = `THERMAL THROTTLE · WAVE ${surv.wave}`;
-            if (overlayTitle) overlayTitle.textContent = `Final Score ${Math.floor(surv.score)}`;
-            if (overlayCopy) overlayCopy.textContent = `Reached Level ${surv.level} on the Qualcomm silicon die. Best: ${Math.floor(survBest)}.`;
-            if (startBtn) startBtn.textContent = "Relaunch Run";
-            break;
-          }
-        }
-      }
-
-      // Magnetically vacuum golden XP crystals (scaled by Reinforcement Reward xpMult!)
-      for (let i = surv.xps.length - 1; i >= 0; i--) {
-        const g = surv.xps[i];
-        g.mesh.rotation.y += dt * 4;
-        const dx = surv.x - g.x, dz = surv.z - g.z;
-        const d = Math.hypot(dx, dz);
-        if (d < surv.magnet) {
-          g.x += (dx / Math.max(0.05, d)) * 16.5 * dt;
-          g.z += (dz / Math.max(0.05, d)) * 16.5 * dt;
-          g.mesh.position.set(g.x, 0.55, g.z);
-        }
-        if (d < 1.15) {
-          surv.xp += g.val * surv.xpMult;
-          survScene.remove(g.mesh);
-          surv.xps.splice(i, 1);
-          playTone(880, 0.05, "sine", 0.025, 1180);
-          if (surv.xp >= surv.xpNext) {
-            surv.xp -= surv.xpNext;
-            surv.level++;
-            surv.xpNext = Math.round(surv.xpNext * 1.42 + 3);
-            syncSurvHud();
-            showUpgradeChoices();
-            break;
-          }
-        }
-      }
-    } else if (surv.state === "ready") {
-      // Gentle idle patrol over illuminated silicon die
-      surv.x = Math.sin(globalT * 0.65) * 3.2;
-      surv.z = Math.cos(globalT * 0.5) * 2.2;
-      drone.root.position.set(surv.x, 0.72 + Math.sin(globalT * 4) * 0.08, surv.z);
-      for (let i = 0; i < surv.enemies.length; i++) {
-        const e = surv.enemies[i];
-        const ang = globalT * 0.35 + (i / surv.enemies.length) * Math.PI * 2;
-        e.x = Math.cos(ang) * 9.5;
-        e.z = Math.sin(ang) * 9.5;
-        e.model.root.position.set(e.x, 0.72, e.z);
-        if (e.model.spinPart) e.model.spinPart.rotation.y += dt * 2.4;
-      }
-    }
-
-    // Dynamic Isometric / Close / Cinematic Camera for Silicon Survivors
-    camera.fov = THREE.MathUtils.lerp(camera.fov, 46, 0.12);
-    camera.updateProjectionMatrix();
-    const sx = (Math.random() - 0.5) * shakeMag;
-    const sy = (Math.random() - 0.5) * shakeMag;
-
-    if (camRig === "close") {
-      camera.position.lerp(new THREE.Vector3(surv.x + sx, 9.2 + sy, surv.z + 9.4), 0.14);
-      camera.lookAt(surv.x, 0.5, surv.z);
-    } else if (camRig === "cinema") {
-      const a = globalT * 0.24;
-      camera.position.lerp(new THREE.Vector3(surv.x + Math.cos(a) * 16 + sx, 11.5 + sy, surv.z + Math.sin(a) * 16), 0.08);
-      camera.lookAt(surv.x, 0.5, surv.z);
-    } else {
-      camera.position.lerp(new THREE.Vector3(surv.x * 0.72 + sx, 16.5 + sy, surv.z * 0.72 + 13.8), 0.12);
-      camera.lookAt(surv.x * 0.85, 0.4, surv.z * 0.85);
-    }
-  }
+  activeScenes.survivors = brotato.scene;
+  const resetSurvivors = (autoStart = false) => brotato.reset(autoStart);
+  const updateSurvivors = (dt) => brotato.update(dt, globalT, keys, pointer, camera, camRig, shakeMag);
 
   /* =========================================================================
      2D Crisp Vector HUD Overlay (Cockpit Crosshair / LiDAR Telemetry / Boss Bar)
@@ -2089,47 +1158,7 @@ export function initCosmicArcade3D() {
         hudCtx.textAlign = "left";
       }
     } else {
-      hudCtx.fillStyle = "rgba(124, 230, 212, 0.88)";
-      hudCtx.fillText(`QUALCOMM 8295 SILICON DIE · WAVE ${surv.wave} · LV ${surv.level}`, 14, 22);
-
-      // XP bar along top edge
-      if (surv.state === "playing") {
-        const xpPct = clamp(surv.xp / surv.xpNext, 0, 1);
-        hudCtx.fillStyle = "rgba(196, 214, 242, 0.14)";
-        hudCtx.fillRect(0, 0, W, 3);
-        hudCtx.fillStyle = "#f0c14b";
-        hudCtx.fillRect(0, 0, W * xpPct, 3);
-      }
-
-      // Projected 3D → 2D Floating Combat Callouts (Crits, Shield Blocks, Evolutions!)
-      for (const f of surv.floats) {
-        projVec.set(f.x, f.y, f.z).project(camera);
-        if (projVec.z > 1) continue;
-        const sx = (projVec.x * 0.5 + 0.5) * W;
-        const sy = (-projVec.y * 0.5 + 0.5) * H;
-        hudCtx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
-        hudCtx.font = `600 ${f.size}px ui-monospace, monospace`;
-        hudCtx.fillStyle = f.color;
-        hudCtx.textAlign = "center";
-        hudCtx.fillText(f.text, sx, sy);
-      }
-      hudCtx.globalAlpha = 1;
-      hudCtx.textAlign = "left";
-
-      // Boss armor HP bar when Wave Boss is on field!
-      const boss = surv.enemies.find((e) => e.kind === "boss");
-      if (boss) {
-        const bw = Math.min(340, W * 0.45);
-        const bx = (W - bw) * 0.5;
-        hudCtx.fillStyle = "rgba(8, 12, 22, 0.78)";
-        hudCtx.fillRect(bx, 14, bw, 12);
-        hudCtx.fillStyle = "#ff5242";
-        hudCtx.fillRect(bx + 2, 16, (bw - 4) * clamp(boss.hp / boss.maxHp, 0, 1), 8);
-        hudCtx.fillStyle = "#eef2fa";
-        hudCtx.textAlign = "center";
-        hudCtx.fillText(`MEMORY BOTTLENECK TITAN · ARMOR ${4 - boss.platesBroken}/4`, W * 0.5, 40);
-        hudCtx.textAlign = "left";
-      }
+      brotato.drawHud(hudCtx, W, H, camera);
     }
   }
 
@@ -2154,8 +1183,9 @@ export function initCosmicArcade3D() {
       camera.lookAt(dock.x * 0.4, dock.y * 0.4 - 0.25, dock.z * 0.25);
     } else {
       camera.fov = 46;
-      camera.position.set(surv.x * 0.72, 16.5, surv.z * 0.72 + 13.8);
-      camera.lookAt(surv.x * 0.85, 0.4, surv.z * 0.85);
+      const sp = brotato.getPos();
+      camera.position.set(sp.x * 0.72, 16.5, sp.z * 0.72 + 13.8);
+      camera.lookAt(sp.x * 0.85, 0.4, sp.z * 0.85);
     }
     camera.updateProjectionMatrix();
   }
@@ -2259,14 +1289,11 @@ export function initCosmicArcade3D() {
       camRig = rig;
       camBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.camRig === rig));
     },
-    debugOpenUpgrades() {
+    debugOpenShop() {
       if (mode !== "survivors") switchArcadeMode("survivors");
-      if (surv.state !== "playing") resetSurvivors(true);
-      showUpgradeChoices();
+      brotato.debugOpenShop();
     },
   };
-
-  rerollBtn?.addEventListener("click", rerollUpgradeChoices);
 
   modeBtns.forEach((btn) => {
     btn.addEventListener("click", () => switchArcadeMode(btn.dataset.arcadeMode || "highway"));
@@ -2337,12 +1364,7 @@ export function initCosmicArcade3D() {
 
   window.addEventListener("keydown", (e) => {
     if (e.target.closest("input, textarea")) return;
-    if (surv.state === "upgrade") {
-      if (e.key === "1") { e.preventDefault(); pickUpgrade(0); return; }
-      if (e.key === "2") { e.preventDefault(); pickUpgrade(1); return; }
-      if (e.key === "3") { e.preventDefault(); pickUpgrade(2); return; }
-      if (e.key === "r" || e.key === "R") { e.preventDefault(); rerollUpgradeChoices(); return; }
-    }
+    if (mode === "survivors" && brotato.handleKeyDown(e, keys, pointer)) return;
     if (mode === "highway" && (e.key === "l" || e.key === "L")) {
       hwy.lagMode62 = !hwy.lagMode62;
       syncHighwayHud();
@@ -2351,7 +1373,7 @@ export function initCosmicArcade3D() {
     const activePlay =
       (mode === "highway" && hwy.state === "playing") ||
       (mode === "dock" && dock.state === "playing") ||
-      (mode === "survivors" && surv.state === "playing");
+      (mode === "survivors" && brotato.getState() === "playing");
     if (activePlay && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
       e.preventDefault();
     }

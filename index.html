@@ -518,21 +518,45 @@
                 <canvas id="arcade-hud-canvas" aria-hidden="true"></canvas>
 
                 <div class="arcade-overlay" id="arcade-overlay">
-                  <p class="arcade-kicker" id="arcade-ov-kicker">18 MS HIGHWAY RUN · WEBGL2 PBR · PRESS L FOR 62 MS LAG</p>
+                  <p class="arcade-kicker" id="arcade-ov-kicker">18 MS HIGHWAY RUN · WEBGL2 PBR · 3 SHIELDS</p>
                   <h3 class="arcade-title" id="arcade-ov-title">Feel 44 ms at 180 km/h</h3>
                   <p class="arcade-copy" id="arcade-ov-copy">
-                    A/D, Arrows or drag to weave across wet dusk asphalt. Smash golden ONNX gates and toggle 18 ms QNN vs 62 ms lag mid-run to see BEV boxes ghost-lag.
+                    A/D, Arrows or drag to weave across wet dusk asphalt. Smash golden ONNX gates to recharge shields and press L to toggle 18 ms vs 62 ms perception lag.
                   </p>
-                  <button type="button" class="action-primary" id="arcade-start">Start Drive</button>
+                  <div class="chassis-picker" id="chassis-picker" hidden aria-label="Select starter chassis"></div>
+                  <div class="overlay-actions">
+                    <button type="button" class="action-primary" id="arcade-continue" hidden>Continue Saved Run</button>
+                    <button type="button" class="action-primary" id="arcade-start">Start Drive</button>
+                  </div>
                 </div>
 
-                <div class="arcade-upgrades" id="arcade-upgrades" hidden role="dialog" aria-label="Choose upgrade">
-                  <div class="upgrade-head">
-                    <p class="arcade-kicker" id="arcade-upg-kicker">LEVEL UP · CHOOSE 1 OF 3 (KEYS 1 / 2 / 3 · R TO REROLL)</p>
-                    <button type="button" class="mini-btn" id="arcade-reroll">Reroll (Free)</button>
+                <!-- Brotato-Style Inter-Wave Shop & Level-Up Bay (Auto-Saved after every Wave) -->
+                <div class="arcade-upgrades" id="arcade-upgrades" hidden role="dialog" aria-label="Wave Shop and Upgrades">
+                  <div class="brotato-shell">
+                    <div class="brotato-main">
+                      <div class="upgrade-head">
+                        <div>
+                          <p class="arcade-kicker" id="arcade-upg-kicker">WAVE 1 CLEARED · SHOP (AUTO-SAVED)</p>
+                          <p class="shop-wallet" id="arcade-shop-wallet">◈ 0 Credits</p>
+                        </div>
+                        <div class="shop-head-actions">
+                          <button type="button" class="mini-btn" id="arcade-reroll">Reroll [R] (◈ 6)</button>
+                          <button type="button" class="action-primary shop-go-btn" id="arcade-next-wave">Go · Wave 2 →</button>
+                        </div>
+                      </div>
+                      <div class="upgrade-cards" id="arcade-upgrade-cards"></div>
+                    </div>
+                    <aside class="brotato-side" aria-label="Weapons and character stats">
+                      <div class="side-block">
+                        <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/6 · CLICK MATCH TO MERGE)</span>
+                        <div class="weapon-slots" id="arcade-weapon-slots"></div>
+                      </div>
+                      <div class="side-block">
+                        <span class="side-label">CHASSIS STATS</span>
+                        <div class="build-stats-grid" id="arcade-build-stats"></div>
+                      </div>
+                    </aside>
                   </div>
-                  <div class="upgrade-cards" id="arcade-upgrade-cards"></div>
-                  <div class="build-stats-bar" id="arcade-build-stats"></div>
                 </div>
 
                 <div class="dock-rcs-pad" id="dock-rcs-pad" hidden aria-label="RCS Thruster controls">

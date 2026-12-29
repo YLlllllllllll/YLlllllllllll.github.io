@@ -13,6 +13,7 @@
     .filter((item) => item.el);
 
   let scrollTick = false;
+  let wasScrolled = false;
   function updateScrollUi() {
     scrollTick = false;
     const doc = document.documentElement;
@@ -20,6 +21,12 @@
     const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
     if (progressBar) {
       progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+    }
+
+    const scrolledPastHero = window.scrollY > Math.min(360, window.innerHeight * 0.42);
+    if (scrolledPastHero !== wasScrolled) {
+      wasScrolled = scrolledPastHero;
+      document.body.classList.toggle("is-scrolled", scrolledPastHero);
     }
 
     const probe = window.scrollY + Math.min(200, window.innerHeight * 0.28);

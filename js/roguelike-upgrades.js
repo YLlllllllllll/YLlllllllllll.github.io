@@ -1,297 +1,411 @@
-/* Roguelike Upgrade & Weapon Evolution Catalog (Brotato × Vampire Survivors Inspired)
-   20 distinct upgrades + 3 Weapon Evolutions with rarity tiers, stack caps, trade-offs,
-   and 1-to-1 intuitive AI / Systems engineering metaphors. */
+/* Brotato-Inspired Saveable Roguelike Catalog
+   - 4 Playable Starter Chassis
+   - 7 Mergeable Weapon Types (6 Weapon Slots, Tiers I -> IV, auto-combine matching tiers!)
+   - 16 Distinct Shop Items (with clear Brotato-style + / - stat lines)
+   - 6 Level-Up Stat Cards (picked at wave end before entering the Shop)
+   - Persistent localStorage Auto-Save / Resume Run */
 
-export const RARITY_META = {
-  common: { label: "COMMON", weight: 52, color: "#9fb5d6" },
-  rare: { label: "RARE", weight: 30, color: "#7ce6d4" },
-  epic: { label: "EPIC", weight: 14, color: "#c292ff" },
-  legendary: { label: "LEGENDARY", weight: 6, color: "#f0c14b" },
-  evolution: { label: "★ EVOLUTION", weight: 100, color: "#ffd86b" },
-};
+export const SAVE_KEY = "yl_brotato_save_v1";
 
-export const ROGUELIKE_UPGRADES = [
-  /* --- Active Weapons & Core Ballistics --- */
+export const TIER_META = [
+  null,
+  { tier: 1, label: "TIER I", name: "common", color: "#9eb4d4", priceMult: 1.0, powerMult: 1.0 },
+  { tier: 2, label: "TIER II", name: "rare", color: "#6ecfc2", priceMult: 1.85, powerMult: 1.55 },
+  { tier: 3, label: "TIER III", name: "epic", color: "#c296ff", priceMult: 3.0, powerMult: 2.25 },
+  { tier: 4, label: "TIER IV", name: "legendary", color: "#e8c266", priceMult: 4.6, powerMult: 3.25 },
+];
+
+export const STARTER_CHASSIS = [
   {
-    id: "parallel",
-    tag: "CONCURRENCY",
-    rarity: "common",
-    maxStacks: 6,
-    name: "Parallel Computing",
-    desc: "+1 parallel bolt fired simultaneously per volley.",
-    apply(s) { s.multiShot = Math.min(7, s.multiShot + 1); },
+    id: "balanced",
+    name: "Balanced Core",
+    tag: "ALL-ROUNDER",
+    summary: "22 HP · +5% Armor · Starts with 2× Parallel Railgun",
+    stats: { maxHp: 22, armor: 5, dodge: 5, dmgPct: 0, aspdPct: 0, critPct: 10, movePct: 0, harvestPct: 10, regen: 0.4 },
+    startWeapons: [{ id: "railgun", tier: 1 }, { id: "railgun", tier: 1 }],
   },
   {
+    id: "ranger",
+    name: "Parallel Ranger",
+    tag: "HIGH DPS",
+    summary: "18 HP · +20% Fire Rate · +10% Crit · Parallel Railgun + Chain Coil",
+    stats: { maxHp: 18, armor: 0, dodge: 12, dmgPct: 10, aspdPct: 20, critPct: 18, movePct: 10, harvestPct: 0, regen: 0.2 },
+    startWeapons: [{ id: "railgun", tier: 2 }, { id: "chain", tier: 1 }],
+  },
+  {
+    id: "engineer",
+    name: "Swarm Engineer",
+    tag: "TURRETS + ORBIT",
+    summary: "20 HP · Starts w/ Microservice Turret + Multi-Agent Orbit",
+    stats: { maxHp: 20, armor: 8, dodge: 5, dmgPct: 0, aspdPct: 10, critPct: 8, movePct: 5, harvestPct: 20, regen: 0.5 },
+    startWeapons: [{ id: "turret", tier: 1 }, { id: "orbit", tier: 1 }, { id: "railgun", tier: 1 }],
+  },
+  {
+    id: "tank",
+    name: "Armored Tank",
+    tag: "HIGH TOLERANCE",
+    summary: "32 HP · +18% Armor · +1.0 HP/s Regen · Shockwave + Railgun",
+    stats: { maxHp: 32, armor: 18, dodge: 8, dmgPct: 5, aspdPct: 0, critPct: 8, movePct: 0, harvestPct: 5, regen: 1.0 },
+    startWeapons: [{ id: "nova", tier: 1 }, { id: "railgun", tier: 1 }],
+  },
+];
+
+export const WEAPONS_CATALOG = [
+  {
+    id: "railgun",
+    kind: "weapon",
+    tag: "CONCURRENCY",
+    name: "Parallel Railgun",
+    basePrice: 18,
+    desc: "Fires parallel plasma bolts at nearest target. Higher tiers fire extra simultaneous bolts.",
+  },
+  {
+    id: "laser",
+    kind: "weapon",
+    tag: "PIERCE LASER",
+    name: "Attention Beam",
+    basePrice: 24,
+    desc: "Periodically sweeps a piercing golden laser ray through an entire line of enemies.",
+  },
+  {
+    id: "chain",
+    kind: "weapon",
+    tag: "LIGHTNING",
+    name: "Chain-of-Thought Coil",
+    basePrice: 22,
+    desc: "Unleashes high-voltage cyan arcs jumping across nearby enemy clusters.",
+  },
+  {
+    id: "turret",
+    kind: "weapon",
+    tag: "ENGINEER",
+    name: "Microservice Turret",
+    basePrice: 25,
+    desc: "Deploys an autonomous 3D silicon turret on the arena floor that tracks & fires gold tracers.",
+  },
+  {
+    id: "orbit",
+    kind: "weapon",
+    tag: "SWARM",
+    name: "Multi-Agent Orbit",
+    basePrice: 20,
+    desc: "Launches autonomous golden guard crystals circling your chassis to shred incoming swarms.",
+  },
+  {
+    id: "nova",
+    kind: "weapon",
+    tag: "KNOCKBACK",
+    name: "Shockwave Ring",
+    basePrice: 21,
+    desc: "Pulses an expanding 3D golden shockwave knocking swarms safely away.",
+  },
+  {
+    id: "vortex",
+    kind: "weapon",
+    tag: "GRAVITY",
+    name: "Thermal Singularity",
+    basePrice: 26,
+    desc: "Drops a 3D gravity vortex on enemy packs that pulls them inward & deals continuous DoT.",
+  },
+];
+
+export const SHOP_ITEMS = [
+  {
     id: "fp4",
+    kind: "item",
+    tier: 1,
     tag: "VELOCITY",
-    rarity: "common",
-    maxStacks: 6,
-    name: "FP4 Acceleration",
-    desc: "+26% fire rate & +24% bolt flight speed via 4-bit execution.",
-    apply(s) { s.fireRate *= 1.26; s.boltSpeed = Math.min(62, s.boltSpeed * 1.24); },
+    name: "FP4 Accelerator",
+    price: 20,
+    pros: ["+20% Attack Speed", "+22% Bolt Velocity"],
+    cons: [],
+    apply(s) { s.aspdPct += 20; s.boltSpeed = Math.min(62, s.boltSpeed * 1.22); },
   },
   {
     id: "evolve",
+    kind: "item",
+    tier: 1,
     tag: "POWER",
-    rarity: "common",
-    maxStacks: 6,
     name: "Model Evolution",
-    desc: "+35% weapon damage & larger high-energy rounds per generation.",
-    apply(s) { s.boltDmg *= 1.35; s.boltScale = Math.min(2.0, s.boltScale + 0.16); },
+    price: 22,
+    pros: ["+24% All Damage", "Larger high-energy rounds"],
+    cons: [],
+    apply(s) { s.dmgPct += 24; s.boltScale = Math.min(1.9, s.boltScale + 0.14); },
+  },
+  {
+    id: "plating",
+    kind: "item",
+    tier: 1,
+    tag: "DEFENSE",
+    name: "Titanium Plating",
+    price: 18,
+    pros: ["+6 Max HP", "+8% Armor"],
+    cons: [],
+    apply(s) { s.maxHp += 6; s.hp = Math.min(s.maxHp, s.hp + 6); s.armor = Math.min(65, s.armor + 8); },
+  },
+  {
+    id: "coolant",
+    kind: "item",
+    tier: 1,
+    tag: "REGEN",
+    name: "Liquid Coolant Loop",
+    price: 19,
+    pros: ["+4 Max HP", "+1.2 HP/s Regeneration"],
+    cons: [],
+    apply(s) { s.maxHp += 4; s.hp = Math.min(s.maxHp, s.hp + 4); s.regen += 1.2; },
+  },
+  {
+    id: "prefetch",
+    kind: "item",
+    tier: 1,
+    tag: "PREFETCH",
+    name: "Prefetch Magnet",
+    price: 16,
+    pros: ["+45% Credit Magnet", "+10% Move Speed"],
+    cons: [],
+    apply(s) { s.magnet = Math.min(16, s.magnet * 1.45); s.movePct += 10; },
+  },
+  {
+    id: "evader",
+    kind: "item",
+    tier: 2,
+    tag: "EVASION",
+    name: "Phase Evader",
+    price: 26,
+    pros: ["+12% Dodge Chance", "+10% Move Speed", "Faster Dash cooldown"],
+    cons: [],
+    apply(s) { s.dodge = Math.min(60, s.dodge + 12); s.movePct += 10; s.dashCdMax = Math.max(1.1, s.dashCdMax - 0.25); },
   },
   {
     id: "prune",
+    kind: "item",
+    tier: 2,
     tag: "PIERCE",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Sparse Pruning",
-    desc: "Bolts pierce +1 additional enemy straight through dense swarms.",
+    name: "Sparse Pruner",
+    price: 28,
+    pros: ["+1 Bolt Pierce through swarms"],
+    cons: [],
     apply(s) { s.pierce += 1; },
   },
   {
     id: "recurse",
+    kind: "item",
+    tier: 2,
     tag: "RICOCHET",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Recursive Reflection",
-    desc: "Bolts ricochet +1 time toward the next closest enemy on hit.",
+    name: "Recursive Mirror",
+    price: 30,
+    pros: ["+1 Bolt Ricochet bounce to nearest enemy"],
+    cons: [],
     apply(s) { s.bounces += 1; },
   },
   {
     id: "crit",
+    kind: "item",
+    tier: 2,
     tag: "CRITICAL",
-    rarity: "rare",
-    maxStacks: 5,
-    name: "Hallucination Crit",
-    desc: "+15% critical hit chance & +35% crit damage multiplier.",
-    apply(s) { s.critChance = Math.min(0.85, s.critChance + 0.15); s.critMult += 0.35; },
-  },
-  {
-    id: "exploding",
-    tag: "SPLASH",
-    rarity: "epic",
-    maxStacks: 4,
-    name: "Explosive Gradient",
-    desc: "Hits detonate a 3D blast wave damaging all enemies in radius.",
-    apply(s) { s.blastLevel += 1; },
-  },
-  {
-    id: "chain",
-    tag: "CHAIN",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Chain-of-Thought Arc",
-    desc: "Impacts arc cyan lightning across +1 nearby enemy (stacking jumps).",
-    apply(s) { s.chainJumps += 1; },
-  },
-  {
-    id: "beam",
-    tag: "LASER",
-    rarity: "epic",
-    maxStacks: 4,
-    name: "Attention Beam",
-    desc: "Periodically sweeps a piercing golden laser ray through an entire line.",
-    apply(s) { s.beamLevel += 1; },
-  },
-  {
-    id: "nova",
-    tag: "NOVA",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Shockwave Broadcast",
-    desc: "Pulses an expanding 3D golden ring knocking back & damaging swarms.",
-    apply(s) { s.novaLevel += 1; },
-  },
-  {
-    id: "vortex",
-    tag: "GRAVITY",
-    rarity: "epic",
-    maxStacks: 3,
-    name: "Thermal Singularity",
-    desc: "Drops a 3D gravity vortex that pulls enemies inward & deals DoT.",
-    apply(s) { s.vortexLevel += 1; },
-  },
-  {
-    id: "turret",
-    tag: "TURRET",
-    rarity: "epic",
-    maxStacks: 4,
-    name: "Microservice Turret",
-    desc: "Deploys an autonomous 3D silicon gun turret onto the arena floor.",
-    apply(s, hooks) { s.turretCount = Math.min(4, s.turretCount + 1); hooks?.spawnTurret?.(); },
-  },
-
-  /* --- Defense, Orbitals & Sustain --- */
-  {
-    id: "swarm",
-    tag: "SWARM",
-    rarity: "common",
-    maxStacks: 5,
-    name: "Multi-Agent Orbit",
-    desc: "Deploy +1 orbiting guard crystal & +20% orbital spin velocity.",
-    apply(s) { s.orbiters = Math.min(6, s.orbiters + 1); s.orbitSpeed *= 1.2; },
-  },
-  {
-    id: "firewall",
-    tag: "SHIELD",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Firewall Barrier",
-    desc: "Regenerating 3D energy dome blocks 1 full hit every 12s (−2s per stack).",
-    apply(s) { s.shieldLevel += 1; s.shieldReady = true; s.shieldCd = 0; },
-  },
-  {
-    id: "lifesteal",
-    tag: "SUSTAIN",
-    rarity: "rare",
-    maxStacks: 3,
-    name: "Adaptive Lifesteal",
-    desc: "Eliminating enemies restores +1 Hull every 18 kills (−3 kills/stack).",
-    apply(s) { s.lifestealLevel += 1; },
-  },
-  {
-    id: "checkpoint",
-    tag: "RECOVERY",
-    rarity: "common",
-    maxStacks: 5,
-    name: "Checkpoint Restore",
-    desc: "Restore +1 Hull, gain +1 Max Hull & unleash a knockback EMP pulse.",
-    apply(s, hooks) {
-      s.maxHp = Math.min(8, s.maxHp + 1);
-      s.hp = Math.min(s.maxHp, s.hp + 1);
-      hooks?.empPulse?.();
-    },
-  },
-
-  /* --- Mobility, Control, Economy & Brotato Trade-Offs --- */
-  {
-    id: "prefetch",
-    tag: "PREFETCH",
-    rarity: "common",
-    maxStacks: 4,
-    name: "Prefetch Pipeline",
-    desc: "+50% XP shard magnet radius & +12% drone thruster speed.",
-    apply(s) { s.magnet *= 1.5; s.speed *= 1.12; },
+    name: "Hallucination Scope",
+    price: 28,
+    pros: ["+14% Crit Chance", "+30% Crit Multiplier"],
+    cons: [],
+    apply(s) { s.critPct = Math.min(85, s.critPct + 14); s.critMult += 0.3; },
   },
   {
     id: "freeze",
+    kind: "item",
+    tier: 2,
     tag: "CROWD CTRL",
-    rarity: "rare",
-    maxStacks: 3,
-    name: "KV-Cache Freeze",
-    desc: "Hits chill enemies (−38% move speed for 2.5s) for crisp kiting.",
+    name: "KV-Cache Frost",
+    price: 26,
+    pros: ["Hits chill enemies (−36% speed for 2.5s)"],
+    cons: [],
     apply(s) { s.frostLevel += 1; },
   },
   {
     id: "rlhf",
+    kind: "item",
+    tier: 2,
     tag: "ECONOMY",
-    rarity: "rare",
-    maxStacks: 4,
-    name: "Reinforcement Reward",
-    desc: "+30% XP gained & +25% Score from every shattered enemy.",
-    apply(s) { s.xpMult += 0.3; s.scoreMult += 0.25; },
+    name: "Reinforcement Bonus",
+    price: 24,
+    pros: ["+25% Compute Credits", "+25% XP Gain"],
+    cons: [],
+    apply(s) { s.harvestPct += 25; },
+  },
+  {
+    id: "firewall",
+    kind: "item",
+    tier: 3,
+    tag: "SHIELD",
+    name: "Firewall Barrier",
+    price: 38,
+    pros: ["3D Energy Dome blocks 1 full hit every 10s"],
+    cons: [],
+    apply(s) { s.shieldLevel += 1; s.shieldReady = true; s.shieldCd = 0; },
+  },
+  {
+    id: "exploding",
+    kind: "item",
+    tier: 3,
+    tag: "SPLASH",
+    name: "Explosive Gradient",
+    price: 42,
+    pros: ["Hits trigger a 3D AoE blast wave"],
+    cons: [],
+    apply(s) { s.blastLevel += 1; },
+  },
+  {
+    id: "lifesteal",
+    kind: "item",
+    tier: 3,
+    tag: "SUSTAIN",
+    name: "Adaptive Lifesteal",
+    price: 36,
+    pros: ["Every 10 kills restores +2 HP"],
+    cons: [],
+    apply(s) { s.lifestealLevel += 1; },
   },
   {
     id: "overclock",
+    kind: "item",
+    tier: 4,
     tag: "TRADE-OFF",
-    rarity: "legendary",
-    maxStacks: 2,
-    name: "Overclocked Trade-Off",
-    desc: "+55% Fire Rate & +35% Damage — costs −1 Max Hull (Glass Cannon).",
-    canOffer(s) { return s.maxHp >= 3; },
-    apply(s) {
-      s.fireRate *= 1.55;
-      s.boltDmg *= 1.35;
-      s.maxHp = Math.max(2, s.maxHp - 1);
-      s.hp = Math.min(s.hp, s.maxHp);
-    },
+    name: "Overclocked Core",
+    price: 48,
+    pros: ["+45% Attack Speed", "+28% Damage"],
+    cons: ["−4 Max HP"],
+    apply(s) { s.aspdPct += 45; s.dmgPct += 28; s.maxHp = Math.max(10, s.maxHp - 4); s.hp = Math.min(s.hp, s.maxHp); },
+  },
+  {
+    id: "supercomp",
+    kind: "item",
+    tier: 4,
+    tag: "SYNERGY",
+    name: "Supercomputer Cluster",
+    price: 58,
+    pros: ["+1 Parallel Bolt on ALL Railguns", "+25% Damage", "+1 Pierce"],
+    cons: [],
+    apply(s) { s.bonusParallel += 1; s.dmgPct += 25; s.pierce += 1; },
   },
 ];
 
-/* Vampire-Survivors Style Weapon Evolutions (appear once paired builds reach threshold!) */
-export const WEAPON_EVOLUTIONS = [
-  {
-    id: "evo_cluster",
-    tag: "EVOLUTION",
-    rarity: "evolution",
-    maxStacks: 1,
-    name: "Supercomputer Volley",
-    desc: "Synergy (Parallel ×3 + FP4 ×2): Golden hyper-bolts, +2 bolts, +40% ROF, +2 pierce!",
-    canOffer(s) { return (s.stacks.parallel || 0) >= 3 && (s.stacks.fp4 || 0) >= 2; },
-    apply(s) {
-      s.evolvedVolley = true;
-      s.multiShot = Math.min(9, s.multiShot + 2);
-      s.fireRate *= 1.4;
-      s.pierce += 2;
-    },
-  },
-  {
-    id: "evo_storm",
-    tag: "EVOLUTION",
-    rarity: "evolution",
-    maxStacks: 1,
-    name: "Reasoning Storm",
-    desc: "Synergy (Chain ×2 + Beam ×2): Triple-width Attention Laser + 6-jump lightning storm!",
-    canOffer(s) { return (s.stacks.chain || 0) >= 2 && (s.stacks.beam || 0) >= 2; },
-    apply(s) {
-      s.evolvedStorm = true;
-      s.chainJumps += 3;
-      s.beamLevel += 2;
-    },
-  },
-  {
-    id: "evo_hive",
-    tag: "EVOLUTION",
-    rarity: "evolution",
-    maxStacks: 1,
-    name: "Autonomous Swarm OS",
-    desc: "Synergy (Orbit ×3 + Turret ×2): Max 6 hyper-orbiters + 2× turret fire rate!",
-    canOffer(s) { return (s.stacks.swarm || 0) >= 3 && (s.stacks.turret || 0) >= 2; },
-    apply(s) {
-      s.evolvedSwarm = true;
-      s.orbiters = 6;
-      s.orbitSpeed *= 1.65;
-      s.turretFireMult *= 2.0;
-    },
-  },
+export const LEVEL_STAT_CARDS = [
+  { id: "st_hp", tier: 1, tag: "SURVIVABILITY", name: "+6 Max HP", desc: "Boost hull capacity & heal immediately.", apply(s) { s.maxHp += 6; s.hp = Math.min(s.maxHp, s.hp + 6); } },
+  { id: "st_dmg", tier: 2, tag: "POWER", name: "+18% Damage", desc: "Scales every weapon, turret, beam & nova.", apply(s) { s.dmgPct += 18; } },
+  { id: "st_aspd", tier: 2, tag: "VELOCITY", name: "+18% Attack Speed", desc: "Faster firing across all equipped weapons.", apply(s) { s.aspdPct += 18; } },
+  { id: "st_armor", tier: 1, tag: "DEFENSE", name: "+8% Armor & +0.6 Regen", desc: "Cuts incoming hit damage & heals steadily.", apply(s) { s.armor = Math.min(65, s.armor + 8); s.regen += 0.6; } },
+  { id: "st_dodge", tier: 2, tag: "AGILITY", name: "+10% Dodge & +8% Speed", desc: "Chance to completely phase through hits.", apply(s) { s.dodge = Math.min(60, s.dodge + 10); s.movePct += 8; } },
+  { id: "st_crit", tier: 3, tag: "PRECISION", name: "+12% Crit & +20% Harvest", desc: "Bigger gold crits + more shop credits.", apply(s) { s.critPct = Math.min(85, s.critPct + 12); s.harvestPct += 20; } },
 ];
 
-export function rollUpgradeChoices(surv, count = 3) {
-  const picks = [];
+export function rollLevelUpStats(count = 4) {
+  return LEVEL_STAT_CARDS.slice().sort(() => Math.random() - 0.5).slice(0, count);
+}
 
-  // 1. Check if any Vampire-Survivors Weapon Evolution is eligible — guarantee 1 slot!
-  const evoEligible = WEAPON_EVOLUTIONS.filter(
-    (u) => !(surv.stacks[u.id]) && u.canOffer(surv)
-  );
-  if (evoEligible.length) {
-    picks.push(evoEligible[Math.floor(Math.random() * evoEligible.length)]);
-  }
+function rollTierForWave(wave) {
+  const r = Math.random();
+  const t4 = wave >= 5 ? Math.min(0.18, (wave - 4) * 0.04) : 0;
+  const t3 = wave >= 3 ? Math.min(0.28, (wave - 2) * 0.07) : 0.03;
+  const t2 = wave >= 2 ? Math.min(0.42, 0.18 + wave * 0.05) : 0.16;
+  if (r < t4) return 4;
+  if (r < t4 + t3) return 3;
+  if (r < t4 + t3 + t2) return 2;
+  return 1;
+}
 
-  // 2. Build weighted candidate pool (higher waves increase Rare/Epic/Legendary odds like Brotato!)
-  const luckBonus = Math.min(1.6, 1 + (surv.wave - 1) * 0.16 + (surv.level - 1) * 0.05);
-  const candidates = ROGUELIKE_UPGRADES.filter((u) => {
-    const cur = surv.stacks[u.id] || 0;
-    if (cur >= u.maxStacks) return false;
-    if (u.canOffer && !u.canOffer(surv)) return false;
-    return true;
-  });
-
-  const pool = candidates.slice();
-  while (picks.length < count && pool.length > 0) {
-    let totalW = 0;
-    const weights = pool.map((u) => {
-      const base = RARITY_META[u.rarity]?.weight || 20;
-      const w = u.rarity === "common" ? base : base * luckBonus;
-      totalW += w;
-      return w;
-    });
-    let r = Math.random() * totalW;
-    let chosenIdx = 0;
-    for (let i = 0; i < pool.length; i++) {
-      r -= weights[i];
-      if (r <= 0) { chosenIdx = i; break; }
+export function rollShopOffers(wave, existingOffers = []) {
+  const offers = [];
+  for (let slot = 0; slot < 4; slot++) {
+    const prev = existingOffers[slot];
+    if (prev && prev.locked && !prev.bought) {
+      offers.push({ ...prev });
+      continue;
     }
-    picks.push(pool.splice(chosenIdx, 1)[0]);
+    // Classic Brotato shop balance: ~45% weapons, ~55% passive items
+    const wantWeapon = slot === 0 || Math.random() < 0.42;
+    if (wantWeapon) {
+      const w = WEAPONS_CATALOG[Math.floor(Math.random() * WEAPONS_CATALOG.length)];
+      const tier = rollTierForWave(wave);
+      const tm = TIER_META[tier];
+      const price = Math.round(w.basePrice * tm.priceMult * (1 + (wave - 1) * 0.08));
+      offers.push({
+        kind: "weapon",
+        id: w.id,
+        tier,
+        tag: w.tag,
+        name: w.name,
+        desc: w.desc,
+        price,
+        locked: false,
+        bought: false,
+      });
+    } else {
+      const maxTier = wave >= 4 ? 4 : wave >= 2 ? 3 : 2;
+      const eligible = SHOP_ITEMS.filter((it) => it.tier <= maxTier);
+      const it = eligible[Math.floor(Math.random() * eligible.length)];
+      const price = Math.round(it.price * (1 + (wave - 1) * 0.07));
+      offers.push({
+        kind: "item",
+        id: it.id,
+        tier: it.tier,
+        tag: it.tag,
+        name: it.name,
+        pros: it.pros,
+        cons: it.cons,
+        price,
+        locked: false,
+        bought: false,
+      });
+    }
   }
-  return picks;
+  return offers;
+}
+
+export function tryEquipOrMergeWeapon(weapons, weaponId, tier) {
+  // Brotato signature: if you own a matching weapon of the same tier (< 4), merge into Tier+1!
+  if (tier < 4) {
+    const matchIdx = weapons.findIndex((w) => w.id === weaponId && w.tier === tier);
+    if (matchIdx >= 0 && weapons.length >= 6) {
+      weapons[matchIdx].tier += 1;
+      return { ok: true, merged: true, newTier: weapons[matchIdx].tier };
+    }
+    if (matchIdx >= 0 && weapons.length < 6) {
+      // Allow filling empty slot first OR merging if already 2+ copies, or direct fill!
+      // Filling empty slot gives immediate extra fire power; if full (6), auto-merge!
+      weapons.push({ id: weaponId, tier });
+      return { ok: true, merged: false, newTier: tier };
+    }
+  }
+  if (weapons.length < 6) {
+    weapons.push({ id: weaponId, tier });
+    return { ok: true, merged: false, newTier: tier };
+  }
+  return { ok: false, reason: "All 6 weapon slots full (buy matching Tier to merge!)" };
+}
+
+export function canAffordOrMergeWeapon(weapons, weaponId, tier) {
+  if (weapons.length < 6) return true;
+  if (tier < 4 && weapons.some((w) => w.id === weaponId && w.tier === tier)) return true;
+  return false;
+}
+
+export function saveBrotatoRun(payload) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...payload, savedAt: Date.now() }));
+  } catch {}
+}
+
+export function loadBrotatoRun() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data.wave !== "number" || !Array.isArray(data.weapons)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export function clearBrotatoRun() {
+  try { localStorage.removeItem(SAVE_KEY); } catch {}
 }

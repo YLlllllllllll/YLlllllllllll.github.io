@@ -4,18 +4,18 @@
    bottom 44 Milliseconds film & Experience timeline. */
 
 :root {
-  --void: #05070e;
-  --panel: rgba(8, 13, 24, 0.84);
-  --panel-solid: #080d18;
-  --panel-alt: rgba(14, 21, 37, 0.78);
-  --ink: #eef2fa;
-  --ink-secondary: #a7b3c9;
-  --ink-muted: #76849e;
-  --rule: rgba(196, 214, 242, 0.13);
-  --rule-strong: rgba(196, 214, 242, 0.28);
-  --cyan: #7ce6d4;
-  --gold: #f0c14b;
-  --fail: #ff826b;
+  --void: #0f1522;
+  --panel: rgba(20, 27, 41, 0.96);
+  --panel-solid: #141b29;
+  --panel-alt: rgba(25, 34, 50, 0.94);
+  --ink: #dde4ef;
+  --ink-secondary: #a2aec4;
+  --ink-muted: #7b88a0;
+  --rule: rgba(188, 206, 232, 0.14);
+  --rule-strong: rgba(188, 206, 232, 0.26);
+  --cyan: #6ecfc2;
+  --gold: #dfc074;
+  --fail: #e68674;
 
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -84,6 +84,19 @@ button {
   height: 100%;
   z-index: 0;
   display: block;
+  opacity: 0.74;
+  filter: saturate(0.76) contrast(0.94);
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+
+body.is-scrolled:not(.is-flight-view) #hyperspace {
+  opacity: 0.18;
+  filter: saturate(0.45) brightness(0.72);
+}
+
+body.is-flight-view #hyperspace {
+  opacity: 1;
+  filter: none;
 }
 
 .cosmos-vignette {
@@ -91,8 +104,12 @@ button {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 80% 58% at 50% 26%, transparent 32%, rgba(4, 6, 12, 0.58) 100%);
-  transition: opacity 0.3s ease;
+  background: radial-gradient(ellipse 84% 62% at 50% 24%, rgba(15, 21, 34, 0.24) 0%, rgba(15, 21, 34, 0.72) 100%);
+  transition: opacity 0.35s ease, background 0.4s ease;
+}
+
+body.is-scrolled:not(.is-flight-view) .cosmos-vignette {
+  background: linear-gradient(180deg, rgba(15, 21, 34, 0.82) 0%, rgba(15, 21, 34, 0.88) 100%);
 }
 
 body.is-flight-view .site-header,
@@ -1092,10 +1109,77 @@ section[id] {
 }
 
 .arcade-upgrades {
-  background: rgba(5, 8, 16, 0.88);
+  background: rgba(15, 21, 34, 0.96);
   backdrop-filter: blur(10px);
   overflow-y: auto;
-  padding: 18px 20px;
+  padding: 14px 16px;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.chassis-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 780px);
+  margin: 4px 0 6px;
+}
+
+.chassis-card {
+  border: 1px solid var(--rule-strong);
+  background: rgba(20, 27, 42, 0.92);
+  padding: 9px 10px;
+  text-align: left;
+  display: grid;
+  gap: 3px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.chassis-card.is-selected {
+  border-color: var(--cyan);
+  background: rgba(30, 44, 62, 0.96);
+}
+
+.chassis-card span {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+
+.chassis-card strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.chassis-card small {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.brotato-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  align-items: start;
+}
+
+.brotato-main {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 
 .upgrade-head {
@@ -1103,62 +1187,63 @@ section[id] {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  width: min(100%, 710px);
+  gap: 8px 12px;
+}
+
+.shop-wallet {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.shop-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shop-go-btn {
+  padding: 7px 14px;
+  font-size: 0.82rem;
 }
 
 .upgrade-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 710px);
-  gap: 12px;
-  margin-top: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .upgrade-card {
   border: 1px solid var(--rule-strong);
   border-top-width: 2px;
-  background: rgba(11, 17, 32, 0.96);
-  padding: 13px 14px;
+  background: rgba(23, 31, 46, 0.98);
+  padding: 11px 12px;
   text-align: left;
   display: grid;
   align-content: start;
-  gap: 7px;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  gap: 5px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.upgrade-card:hover {
-  transform: translateY(-2px);
+.upgrade-card:hover:not(.is-bought):not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.upgrade-card.is-bought {
+  opacity: 0.42;
+}
+
+.upgrade-card.is-locked {
+  box-shadow: inset 0 0 0 1px rgba(223, 192, 116, 0.6);
 }
 
 .upgrade-card.rarity-common { border-top-color: #8ba3c7; }
-.upgrade-card.rarity-common:hover { border-color: #9fb5d6; }
-
-.upgrade-card.rarity-rare {
-  border-top-color: #7ce6d4;
-  box-shadow: inset 0 14px 28px -22px rgba(124, 230, 212, 0.45);
-}
-.upgrade-card.rarity-rare:hover { border-color: #7ce6d4; }
-
-.upgrade-card.rarity-epic {
-  border-top-color: #c292ff;
-  box-shadow: inset 0 14px 28px -20px rgba(194, 146, 255, 0.55);
-}
-.upgrade-card.rarity-epic:hover { border-color: #c292ff; }
-
-.upgrade-card.rarity-legendary {
-  border-color: rgba(240, 193, 75, 0.55);
-  border-top-color: #f0c14b;
-  box-shadow: inset 0 18px 34px -22px rgba(240, 193, 75, 0.65);
-}
-.upgrade-card.rarity-legendary:hover { border-color: #f0c14b; }
-
-.upgrade-card.rarity-evolution {
-  border-color: #ffd86b;
-  border-top-width: 3px;
-  background: linear-gradient(180deg, rgba(46, 36, 14, 0.96), rgba(14, 18, 32, 0.98));
-  box-shadow: 0 0 24px rgba(240, 193, 75, 0.25);
-}
+.upgrade-card.rarity-rare { border-top-color: #6ecfc2; }
+.upgrade-card.rarity-epic { border-top-color: #c296ff; }
+.upgrade-card.rarity-legendary { border-top-color: #e8c266; border-color: rgba(232, 194, 102, 0.5); }
 
 .upg-top {
   display: flex;
@@ -1169,66 +1254,176 @@ section[id] {
 
 .upg-key {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--ink-muted);
 }
 
 .upg-tier {
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.05em;
 }
 
-.upg-lv {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  color: var(--cyan);
-  margin-top: auto;
-}
-
 .upgrade-card strong {
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   color: var(--ink);
   line-height: 1.25;
 }
 
 .upgrade-card small {
-  font-size: 0.79rem;
+  font-size: 0.76rem;
   color: var(--ink-secondary);
-  line-height: 1.42;
+  line-height: 1.38;
 }
 
-.build-stats-bar {
-  width: min(100%, 710px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--rule);
-  background: rgba(8, 13, 24, 0.88);
+.upg-lines {
+  display: grid;
+  gap: 2px;
   font-family: var(--mono);
   font-size: 0.72rem;
+}
+
+.upg-pro { color: #7be0a8; }
+.upg-con { color: #e88b7a; }
+
+.upg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.upg-buy-btn {
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  border: 1px solid var(--cyan);
+  background: rgba(110, 207, 194, 0.12);
+  color: var(--ink);
+}
+
+.upg-buy-btn:disabled {
+  opacity: 0.4;
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.upg-lock-btn {
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  border: 1px solid var(--rule);
+  background: transparent;
   color: var(--ink-secondary);
 }
 
-.build-stats-bar strong {
+.upg-lock-btn.is-locked {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(223, 192, 116, 0.12);
+}
+
+.brotato-side {
+  display: grid;
+  gap: 10px;
+  border-left: 1px solid var(--rule);
+  padding-left: 12px;
+}
+
+.side-block {
+  display: grid;
+  gap: 6px;
+}
+
+.side-label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.06em;
+}
+
+.side-label i { font-style: normal; color: var(--cyan); }
+
+.weapon-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wep-slot {
+  border: 1px solid var(--rule);
+  background: rgba(18, 25, 38, 0.94);
+  padding: 6px 7px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink);
+  display: grid;
+  gap: 2px;
+}
+
+.wep-slot.is-empty {
+  color: var(--ink-muted);
+  border-style: dashed;
+  text-align: center;
+  padding: 10px 6px;
+}
+
+.wep-slot.can-merge {
+  border-color: var(--gold);
+  cursor: pointer;
+}
+
+.wep-slot em {
+  font-style: normal;
+  font-size: 0.62rem;
+}
+
+.build-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  color: var(--ink-secondary);
+  background: rgba(18, 25, 38, 0.85);
+  border: 1px solid var(--rule);
+  padding: 8px 9px;
+}
+
+.build-stats-grid strong {
   color: var(--ink);
   font-weight: 500;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 820px) {
+  .brotato-shell {
+    grid-template-columns: 1fr;
+  }
+  .brotato-side {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+    padding-left: 0;
+    padding-top: 10px;
+  }
+  .chassis-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
   .arcade-upgrades {
-    justify-content: flex-start;
-    padding: 12px;
+    padding: 10px;
   }
   .upgrade-cards {
     grid-template-columns: 1fr;
     gap: 8px;
   }
-  .upgrade-card {
-    padding: 10px 12px;
-    gap: 4px;
+  .chassis-picker {
+    grid-template-columns: 1fr;
   }
 }
 
