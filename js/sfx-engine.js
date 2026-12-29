@@ -104,6 +104,29 @@ export function createSfxEngine() {
         noiseBurst(c, t, 0.16, "bandpass", 900, 2400, 0.038, 1.4);
         break;
       }
+      case "shootFlamer": {
+        if (t - lastShotTime < 0.055) return;
+        lastShotTime = t;
+        noiseBurst(c, t, 0.1, "bandpass", 620, 1550, 0.032, 0.9);
+        oscTone(c, t, 220, 140, 0.08, "sawtooth", 0.014);
+        break;
+      }
+      case "shootBoomerang": {
+        oscTone(c, t, 480, 760, 0.11, "triangle", 0.034);
+        oscTone(c, t, 760, 420, 0.11, "sine", 0.024, 0.06);
+        noiseBurst(c, t, 0.09, "bandpass", 1800, 2900, 0.02, 2.2);
+        break;
+      }
+      case "keystonePick": {
+        [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          oscTone(c, t, f, f * 1.03, 0.28, "triangle", 0.052, idx * 0.055);
+        });
+        break;
+      }
+      case "enemyShot": {
+        oscTone(c, t, 640, 320, 0.085, "sawtooth", 0.024);
+        break;
+      }
       case "novaPulse": {
         oscTone(c, t, 190, 42, 0.28, "sine", 0.085);
         oscTone(c, t, 540, 270, 0.22, "triangle", 0.042);

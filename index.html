@@ -524,6 +524,7 @@
                     A/D, Arrows or drag to weave across wet dusk asphalt. Smash golden ONNX gates to recharge shields and press L to toggle 18 ms vs 62 ms perception lag.
                   </p>
                   <div class="chassis-picker" id="chassis-picker" hidden aria-label="Select starter chassis"></div>
+                  <div class="starter-weapon-picker" id="weapon-starter-picker" hidden aria-label="Select starting weapon"></div>
                   <div class="overlay-actions">
                     <button type="button" class="action-primary" id="arcade-continue" hidden>Continue Saved Run</button>
                     <button type="button" class="action-primary" id="arcade-start">Start Drive</button>
@@ -548,8 +549,9 @@
                     </div>
                     <aside class="brotato-side" aria-label="Weapons and character stats">
                       <div class="side-block">
-                        <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/6 · MERGE OR SELL)</span>
+                        <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/<i id="arcade-wep-max">6</i> · MERGE OR SELL)</span>
                         <div class="weapon-slots" id="arcade-weapon-slots"></div>
+                        <div class="set-bonuses-bar" id="arcade-set-bonuses"></div>
                       </div>
                       <div class="side-block">
                         <span class="side-label">CHASSIS STATS</span>

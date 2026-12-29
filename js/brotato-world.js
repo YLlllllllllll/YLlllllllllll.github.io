@@ -1,9 +1,13 @@
-/* Brotato-Style Round-by-Round 3D Silicon Survivors World
-   - True Brotato 20-Wave Campaign (+ Endless): Wave Start Banner -> Timed Combat -> Wave Clear Vacuum + Interest/Harvesting Payout -> Loot Crate Claim/Recycle -> Level-Up Stat Picker -> 4-Slot Wave Shop (Buy / Lock / Reroll / Merge / Sell) -> Auto-Save!
-   - 9 Supercharged 3D Weapons (Parallel Railgun, Batch Scattergun, Homing Micro-Missiles, Twin Attention Beam, Chain-of-Thought Lightning, Microservice Turret, Multi-Agent Plasma Blades, Seismic Shockwave Nova, Supernova Black Hole)
-   - Breakable Data Caches (Brotato Trees) dropping Medkits & Free Loot Crates
-   - Finance / Economy Builds: Compound Piggy Bank Interest, +5%/Wave Snowballing Harvesting, Shop Coupons, Recycling, XP Gain Accelerators & Luck
-   - Full Procedural Web Audio SFX integration */
+/* Brotato-Style Full-Depth 3D Silicon Survivors World (v3)
+   - 10 Radically Distinct Characters (One-Armed Titan, Blood Demon, Quant Investor, Chaos Gambler,
+     Hyper Speedster, Ramming Bull, Swarm Magnet, Swarm Engineer, Glass Prodigy, Balanced Core)
+   - 11 Distinct 3D Weapons across 4 Brotato Set Classes (BALLISTIC / TECH / AOE / ELEMENTAL)
+     including Thermal Flamer (burn cone) & Recursive Boomerang (piercing returning chakrams)
+   - 10 Ultra-Strong Keystone Talents (超强天赋与代价) drafted at Milestone Waves (3/6/9/12/15) & rare shop slots
+   - Smooth Linear XP Curve (14 + (L-1)*10) + Wave-Scaled Monster XP/Credit Drops (1 + (W-1)*0.48)
+   - 6 Diverse Enemy Archetypes: Spike, Heavy, Sniper (laser aim + dodgeable orb), Charger (telegraphed rush),
+     Splitter (splits into 3 Mini Shards), and Armored Boss (radial bullet rings + destructible plates)
+   - Full Auto-Save, 20-Wave Campaign (+ Endless), Finance/Interest/Harvesting & Web Audio SFX */
 
 import * as THREE from "./vendor/three/three.module.min.js";
 import { RoundedBoxGeometry } from "./vendor/three/geometries/RoundedBoxGeometry.js";
@@ -12,10 +16,16 @@ import { buildNpuDrone, buildSiliconEnemy } from "./arcade3d-models.js";
 import {
   MAX_CAMPAIGN_WAVES,
   TIER_META,
+  xpNeededForLevel,
+  waveDropMultiplier,
+  WEAPON_SET_BONUSES,
+  computeWeaponSetStats,
   STARTER_CHASSIS,
   WEAPONS_CATALOG,
+  KEYSTONE_TALENTS,
   SHOP_ITEMS,
   rollLevelUpStats,
+  rollKeystoneChoices,
   rollShopOffers,
   rollCrateItem,
   applyDiscount,
@@ -28,6 +38,8 @@ import {
 } from "./roguelike-upgrades.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+const MILESTONE_WAVES = new Set([3, 6, 9, 12, 15]);
 
 export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   const { sfx, setHud, unlockPatch, addShake } = helpers;
@@ -126,14 +138,33 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     orbiterMeshes.push(om);
   }
 
-  const fracture = new FractureSystem(scene, 260);
+  const fracture = new FractureSystem(scene, 280);
 
-  // Reusable Geometries
+  // Reusable Geometries & Materials
   const boltGeo = new THREE.CapsuleGeometry(0.14, 0.64, 6, 10);
   boltGeo.rotateX(Math.PI / 2);
   const pelletGeo = new THREE.SphereGeometry(0.16, 8, 8);
   const missileGeo = new THREE.ConeGeometry(0.18, 0.72, 8);
   missileGeo.rotateX(Math.PI / 2);
+  const flameGeo = new THREE.SphereGeometry(0.32, 8, 8);
+  const flameMatBase = new THREE.MeshStandardMaterial({
+    color: 0xff9a44,
+    emissive: 0xff5a1f,
+    emissiveIntensity: 1.75,
+    roughness: 0.35,
+    transparent: true,
+    opacity: 0.88,
+  });
+  const boomerRingGeo = new THREE.TorusGeometry(0.68, 0.11, 8, 24);
+  boomerRingGeo.rotateX(Math.PI / 2);
+  const boomerBladeGeo = new THREE.BoxGeometry(1.36, 0.08, 0.2);
+  const enemyBulletGeo = new THREE.SphereGeometry(0.28, 10, 10);
+  const enemyBulletMat = new THREE.MeshStandardMaterial({
+    color: 0xff9f5a,
+    emissive: 0xff5428,
+    emissiveIntensity: 2.1,
+    roughness: 0.25,
+  });
   const xpGeo = new THREE.OctahedronGeometry(0.26, 0);
   const medGeo = new THREE.BoxGeometry(0.48, 0.24, 0.48);
   const crateGeo = new RoundedBoxGeometry(0.66, 0.66, 0.66, 2, 0.08);
@@ -151,14 +182,28 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   teleCrossGeo.rotateX(-Math.PI / 2);
   const projVec = new THREE.Vector3();
 
+  function createBoomerangMesh(tier) {
+    const g = new THREE.Group();
+    const mat = tier >= 3 ? mats.goldHDR : mats.cyanHDR;
+    g.add(new THREE.Mesh(boomerRingGeo, mat));
+    const b1 = new THREE.Mesh(boomerBladeGeo, mats.titanium);
+    const b2 = new THREE.Mesh(boomerBladeGeo, mats.titanium);
+    b2.rotation.y = Math.PI / 2;
+    g.add(b1, b2);
+    return g;
+  }
+
   /* -------------------------------------------------------------------------
-     Full Brotato Run State
+     Full Brotato v3 Run State
      ------------------------------------------------------------------------- */
   let selectedChassisId = "balanced";
+  let selectedWeaponId = "railgun";
 
   const surv = {
-    state: "ready", // "ready" | "playing" | "waveclear" | "crate" | "levelup" | "shop" | "gameover"
+    state: "ready", // "ready" | "playing" | "waveclear" | "keystone" | "crate" | "levelup" | "shop" | "gameover"
     chassisId: "balanced",
+    trait: "balanced",
+    maxSlots: 6,
     wave: 1,
     waveDuration: 22,
     waveTimeLeft: 22,
@@ -169,26 +214,29 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     lastPayoutSummary: "",
     level: 1,
     xp: 0,
-    xpNext: 10,
+    xpNext: xpNeededForLevel(1),
+    pendingKeystones: 0,
     pendingLevelUps: 0,
     pendingCrates: 0,
     activeCrateItem: null,
+    keystoneChoices: [],
+    keystonesOwned: {},
     credits: 0,
     score: 0,
     hp: 24,
     maxHp: 24,
     armor: 6,
     dodge: 8,
-    regen: 0.6,
+    regen: 0.7,
     dmgPct: 5,
     aspdPct: 5,
     critPct: 12,
     critMult: 1.85,
     movePct: 5,
-    harvesting: 10,
+    harvesting: 12,
     interestPct: 0,
-    xpGainPct: 10,
-    luck: 10,
+    xpGainPct: 20,
+    luck: 12,
     discountPct: 0,
     recyclePct: 0,
     extraCaches: 0,
@@ -213,6 +261,19 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     dashDirX: 0,
     dashDirZ: 0,
     invuln: 0,
+    // Keystone & Character Passive Flags
+    bloodPact: false,
+    bloodKills: 0,
+    demonKills: 0,
+    resonanceNova: false,
+    attackCounter: 0,
+    dashBlackHole: false,
+    setMastery: false,
+    enemySpeedMult: 1.0,
+    enemyHpMult: 1.0,
+    spawnDensityMult: 1.0,
+    creditGainPct: 0,
+    rerollPenalty: 0,
     x: 0,
     z: 0,
     vx: 0,
@@ -226,9 +287,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     spawnCd: 0.55,
     bossSpawnedThisWave: false,
     enemies: [],
-    caches: [], // Breakable Data Caches (Brotato Trees!)
+    enemyBullets: [],
+    caches: [],
     telegraphs: [],
     bolts: [],
+    flames: [],
+    boomerangs: [],
     missiles: [],
     drops: [],
     medkits: [],
@@ -242,15 +306,41 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     floats: [],
   };
 
+  /* Live Derived Combat Stats (Base + Active Weapon Class Set Bonuses + Speedster Scaling) */
+  function getEffectiveStats() {
+    const setB = computeWeaponSetStats(surv.weapons, surv.setMastery);
+    const movePct = surv.movePct + setB.movePct;
+    const speedsterDmg = surv.trait === "speedster" ? Math.max(0, Math.round(movePct * 1.5)) : 0;
+    return {
+      setB,
+      movePct,
+      speedsterDmg,
+      dmgPct: surv.dmgPct + setB.dmgPct + speedsterDmg,
+      aspdPct: Math.max(-55, surv.aspdPct + setB.aspdPct),
+      critPct: clamp(surv.critPct + setB.critPct, 0, 95),
+      pierce: surv.pierce + setB.pierce,
+      armor: clamp(surv.armor + setB.armor, -20, 78),
+      dodge: clamp(surv.dodge + setB.dodge, 0, 70),
+      xpGainPct: surv.xpGainPct + setB.xpGainPct,
+      harvesting: surv.harvesting + setB.harvestingBonus,
+      blastScale: 1 + setB.blastScale,
+      regen: surv.trait === "demon" || surv.bloodPact ? 0 : surv.regen,
+    };
+  }
+
   function serializeRun() {
     return {
       chassisId: surv.chassisId,
+      trait: surv.trait,
+      maxSlots: surv.maxSlots,
       wave: surv.wave,
       level: surv.level,
       xp: surv.xp,
       xpNext: surv.xpNext,
+      pendingKeystones: surv.pendingKeystones,
       pendingLevelUps: surv.pendingLevelUps,
       pendingCrates: surv.pendingCrates,
+      keystonesOwned: { ...surv.keystonesOwned },
       credits: Math.floor(surv.credits),
       score: Math.floor(surv.score),
       maxHp: surv.maxHp,
@@ -282,12 +372,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       lifestealLevel: surv.lifestealLevel,
       magnet: surv.magnet,
       dashCdMax: surv.dashCdMax,
+      bloodPact: surv.bloodPact,
+      resonanceNova: surv.resonanceNova,
+      dashBlackHole: surv.dashBlackHole,
+      setMastery: surv.setMastery,
+      enemySpeedMult: surv.enemySpeedMult,
+      enemyHpMult: surv.enemyHpMult,
+      spawnDensityMult: surv.spawnDensityMult,
+      creditGainPct: surv.creditGainPct,
+      rerollPenalty: surv.rerollPenalty,
       weapons: surv.weapons.map((w) => ({ id: w.id, tier: w.tier })),
       itemsOwned: { ...surv.itemsOwned },
       shopOffers: surv.shopOffers.map((o) => ({ ...o })),
       shopRerolls: surv.shopRerolls,
       lastPayoutSummary: surv.lastPayoutSummary,
-      inShop: surv.state === "shop" || surv.state === "levelup" || surv.state === "crate",
+      inShop: surv.state === "shop" || surv.state === "levelup" || surv.state === "crate" || surv.state === "keystone",
     };
   }
 
@@ -296,15 +395,30 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function addFloatText(x, y, z, text, color = "#dde4ef", size = 11) {
-    if (surv.floats.length > 28) surv.floats.shift();
-    surv.floats.push({ x, y, z, text, color, size, life: 0.82, maxLife: 0.82 });
+    if (surv.floats.length > 30) surv.floats.shift();
+    surv.floats.push({ x, y, z, text, color, size, life: 0.85, maxLife: 0.85 });
+  }
+
+  function removeEnemyAimLine(e) {
+    if (e.aimLine) {
+      scene.remove(e.aimLine);
+      e.aimLine.geometry.dispose();
+      e.aimLine.material.dispose();
+      e.aimLine = null;
+    }
   }
 
   function clearArenaEntities() {
-    for (const e of surv.enemies) scene.remove(e.model.root);
+    for (const e of surv.enemies) {
+      removeEnemyAimLine(e);
+      scene.remove(e.model.root);
+    }
+    for (const eb of surv.enemyBullets) scene.remove(eb.mesh);
     for (const ca of surv.caches) scene.remove(ca.group);
     for (const tg of surv.telegraphs) { scene.remove(tg.group); tg.mat.dispose(); }
     for (const b of surv.bolts) scene.remove(b.mesh);
+    for (const fl of surv.flames) { scene.remove(fl.mesh); fl.mat.dispose(); }
+    for (const bm of surv.boomerangs) scene.remove(bm.mesh);
     for (const ms of surv.missiles) scene.remove(ms.mesh);
     for (const g of surv.drops) scene.remove(g.mesh);
     for (const m of surv.medkits) scene.remove(m.mesh);
@@ -316,9 +430,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (const v of surv.vortices) scene.remove(v.group);
     for (const bl of surv.blasts) { scene.remove(bl.mesh); bl.mat.dispose(); }
     surv.enemies = [];
+    surv.enemyBullets = [];
     surv.caches = [];
     surv.telegraphs = [];
     surv.bolts = [];
+    surv.flames = [];
+    surv.boomerangs = [];
     surv.missiles = [];
     surv.drops = [];
     surv.medkits = [];
@@ -406,7 +523,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   /* -------------------------------------------------------------------------
-     Telegraphed Red X Spawner
+     Telegraphed Red X Spawner & 6 Enemy Archetypes
      ------------------------------------------------------------------------- */
   function queueTelegraphedSpawn(kind = "spike") {
     let ex = 0, ez = 0;
@@ -418,7 +535,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       if (Math.hypot(ex - surv.x, ez - surv.z) > 6.2) break;
     }
     const group = new THREE.Group();
-    const mat = new THREE.MeshBasicMaterial({ color: kind === "boss" ? 0xe8c266 : 0xe67262, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
+    const color = kind === "boss" ? 0xe8c266 : kind === "sniper" ? 0xffa652 : kind === "splitter" ? 0x76e0d4 : 0xe67262;
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(teleRingGeo, mat);
     const bar1 = new THREE.Mesh(teleCrossGeo, mat);
     bar1.rotation.y = Math.PI / 4;
@@ -427,51 +545,97 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     group.add(ring, bar1, bar2);
     group.position.set(ex, 0.06, ez);
     if (kind === "boss") group.scale.setScalar(2.1);
-    else if (kind === "heavy") group.scale.setScalar(1.3);
+    else if (kind === "heavy" || kind === "charger") group.scale.setScalar(1.3);
     scene.add(group);
-    surv.telegraphs.push({ x: ex, z: ez, kind, timer: 1.05, maxTimer: 1.05, group, mat });
+    surv.telegraphs.push({ x: ex, z: ez, kind, timer: 1.0, maxTimer: 1.0, group, mat });
   }
 
   function materializeEnemy(x, z, kind) {
     const model = buildSiliconEnemy(kind, mats);
-    model.root.position.set(x, kind === "boss" ? 1.05 : 0.72, z);
+    model.root.position.set(x, kind === "boss" ? 1.05 : kind === "mini" ? 0.52 : 0.72, z);
     scene.add(model.root);
-    const scaleW = 1 + (surv.wave - 1) * 0.25;
-    const hp = kind === "boss" ? 42 * scaleW : kind === "heavy" ? 5.6 * scaleW : 2.0 * scaleW;
+    const scaleW = (1 + (surv.wave - 1) * 0.25) * surv.enemyHpMult;
+    const baseHp =
+      kind === "boss" ? 44 :
+      kind === "heavy" ? 5.8 :
+      kind === "splitter" ? 4.2 :
+      kind === "charger" ? 4.0 :
+      kind === "sniper" ? 2.8 :
+      kind === "mini" ? 1.25 : 2.0;
+    const hp = baseHp * scaleW;
+    const baseSpeed =
+      kind === "boss" ? 2.8 :
+      kind === "heavy" ? 2.95 :
+      kind === "sniper" ? 3.2 :
+      kind === "charger" ? 3.4 :
+      kind === "splitter" ? 3.3 :
+      kind === "mini" ? Math.min(7.2, 5.2 + surv.wave * 0.18) :
+      Math.min(6.2, 3.7 + surv.wave * 0.18);
+
     surv.enemies.push({
       kind,
       x,
       z,
       hp,
       maxHp: hp,
-      contactDmg: kind === "boss" ? 6 : kind === "heavy" ? 4 : 3,
-      radius: kind === "boss" ? 2.15 : kind === "heavy" ? 0.95 : 0.68,
-      speed: kind === "boss" ? 2.8 : kind === "heavy" ? 3.0 : Math.min(6.2, 3.7 + surv.wave * 0.2),
+      contactDmg: kind === "boss" ? 6 : kind === "heavy" || kind === "charger" ? 4 : kind === "mini" ? 2 : 3,
+      radius: kind === "boss" ? 2.15 : kind === "heavy" ? 0.95 : kind === "splitter" || kind === "charger" ? 0.85 : kind === "mini" ? 0.48 : 0.68,
+      speed: baseSpeed * surv.enemySpeedMult,
       chill: 0,
       stun: 0,
+      burn: 0,
+      burnTick: 0,
+      burnDps: 0,
+      // AI state for Sniper, Charger & Boss ranged attacks
+      aiCd: kind === "sniper" ? 1.4 + Math.random() * 0.8 : kind === "charger" ? 1.6 + Math.random() * 0.7 : 2.8,
+      aiPhase: "move", // "move" | "aim" | "charge"
+      aiTimer: 0,
+      aimDirX: 0,
+      aimDirZ: 0,
+      aimLine: null,
       model,
       platesBroken: 0,
     });
   }
 
+  function spawnEnemyBullet(x, z, vx, vz, dmg) {
+    const mesh = new THREE.Mesh(enemyBulletGeo, enemyBulletMat);
+    mesh.position.set(x, 0.85, z);
+    scene.add(mesh);
+    surv.enemyBullets.push({ x, z, vx, vz, dmg, life: 3.4, mesh });
+  }
+
   /* -------------------------------------------------------------------------
      Supercharged 3D Weapon FX & Combat Helpers
      ------------------------------------------------------------------------- */
+  function spawnVortexAt(x, z, tier, pm, life = 3.2) {
+    const vg = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.TorusGeometry(2.4 + tier * 0.32, 0.15, 10, 36), mats.goldHDR);
+    disc.rotation.x = Math.PI / 2;
+    vg.add(disc);
+    vg.add(new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12), mats.carbon));
+    vg.position.set(x, 0.55, z);
+    scene.add(vg);
+    surv.vortices.push({ x, z, life, tick: 0, dmg: 1.6 * pm, boomDmg: 4.5 * pm, group: vg, disc });
+    sfx.play("vortexDrop");
+  }
+
   function spawnShockwaveNova(x, z, maxR, dmg, knock) {
-    // Dual seismic rings for strong tactile feel!
+    const eff = getEffectiveStats();
+    const scaledR = maxR * eff.blastScale;
     for (let rIdx = 0; rIdx < 2; rIdx++) {
       const mat = new THREE.MeshBasicMaterial({ color: rIdx === 0 ? 0xe8c266 : 0x6ecfc2, transparent: true, opacity: 0.9 - rIdx * 0.2 });
       const mesh = new THREE.Mesh(novaGeo, mat);
       mesh.position.set(x, 0.36 + rIdx * 0.12, z);
       scene.add(mesh);
-      surv.novas.push({ x, z, maxR: maxR * (1 - rIdx * 0.22), life: 0.44 + rIdx * 0.08, maxLife: 0.44 + rIdx * 0.08, mesh, mat });
+      surv.novas.push({ x, z, maxR: scaledR * (1 - rIdx * 0.22), life: 0.44 + rIdx * 0.08, maxLife: 0.44 + rIdx * 0.08, mesh, mat });
     }
     for (let i = surv.enemies.length - 1; i >= 0; i--) {
       const e = surv.enemies[i];
       if (!e) continue;
       const dx = e.x - x, dz = e.z - z;
       const d = Math.hypot(dx, dz) || 0.01;
-      if (d < maxR) {
+      if (d < scaledR) {
         const push = e.kind === "boss" ? knock * 0.35 : knock;
         e.x = clamp(e.x + (dx / d) * push, -ARENA_R + 1, ARENA_R - 1);
         e.z = clamp(e.z + (dz / d) * push, -ARENA_R + 1, ARENA_R - 1);
@@ -482,7 +646,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     sfx.play("novaPulse");
   }
 
-  function spawnLightningArc(x1, z1, x2, z2) {
+  function spawnLightningArc(x1, z1, x2, z2, colorHex = 0x7ef5e8) {
     const mx1 = x1 + (x2 - x1) * 0.33 + (Math.random() - 0.5) * 1.1;
     const mz1 = z1 + (z2 - z1) * 0.33 + (Math.random() - 0.5) * 1.1;
     const mx2 = x1 + (x2 - x1) * 0.67 + (Math.random() - 0.5) * 1.1;
@@ -494,24 +658,26 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       new THREE.Vector3(x2, 0.9, z2),
     ];
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    const mat = new THREE.LineBasicMaterial({ color: 0x7ef5e8, transparent: true, opacity: 1.0 });
+    const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 1.0 });
     const line = new THREE.Line(geo, mat);
     scene.add(line);
     surv.arcs.push({ line, geo, mat, life: 0.24, maxLife: 0.24 });
   }
 
   function spawnBlastSphere(x, z, radius, dmg, withSound = true) {
+    const eff = getEffectiveStats();
+    const scaledR = radius * eff.blastScale;
     const mat = new THREE.MeshBasicMaterial({ color: 0xf29a58, transparent: true, opacity: 0.65, wireframe: true });
     const mesh = new THREE.Mesh(blastGeo, mat);
     mesh.position.set(x, 0.72, z);
     mesh.scale.setScalar(0.5);
     scene.add(mesh);
-    surv.blasts.push({ mesh, mat, maxR: radius, life: 0.28, maxLife: 0.28 });
+    surv.blasts.push({ mesh, mat, maxR: scaledR, life: 0.28, maxLife: 0.28 });
     fracture.burst(new THREE.Vector3(x, 0.85, z), 0xf0b858, 12, 8.2, 0.1, 15);
     for (let i = surv.enemies.length - 1; i >= 0; i--) {
       const e = surv.enemies[i];
       if (!e) continue;
-      if (Math.hypot(e.x - x, e.z - z) < radius + e.radius) damageEnemy(e, i, dmg, false);
+      if (Math.hypot(e.x - x, e.z - z) < scaledR + e.radius) damageEnemy(e, i, dmg, false);
     }
     if (withSound) sfx.play("explosion");
   }
@@ -563,7 +729,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     fracture.burst(new THREE.Vector3(ca.x, 0.9, ca.z), 0x6ecfc2, 6, 5.5, 0.1, 14);
     if (ca.hp <= 0) {
       fracture.burst(new THREE.Vector3(ca.x, 0.9, ca.z), 0x7be0a8, 16, 7.2, 0.1, 14);
-      // Always drops a Green Medkit (+5 HP) AND has Luck-scaled chance for a Free Loot Crate!
       const mm = new THREE.Mesh(medGeo, mats.greenHDR);
       mm.position.set(ca.x + 0.5, 0.48, ca.z);
       scene.add(mm);
@@ -578,17 +743,29 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
   }
 
+  function triggerResonanceHook(target) {
+    if (!surv.resonanceNova || !target) return;
+    surv.attackCounter += 1;
+    if (surv.attackCounter >= 4) {
+      surv.attackCounter = 0;
+      spawnBlastSphere(target.x, target.z, 5.5, 5.5, true);
+      addFloatText(target.x, 1.85, target.z, "RESONANCE!", "#ff9b6a", 12);
+    }
+  }
+
   function damageEnemy(e, idx, rawDmg, allowCrit = true, knockX = 0, knockZ = 0) {
     if (!e || surv.enemies[idx] !== e) {
       idx = surv.enemies.indexOf(e);
       if (idx < 0) return false;
     }
-    let dmg = rawDmg * (1 + surv.dmgPct / 100);
-    if ((e.kind === "heavy" || e.kind === "boss") && surv.bossDmgPct > 0) {
+    const eff = getEffectiveStats();
+    let dmg = rawDmg * Math.max(0.35, 1 + eff.dmgPct / 100);
+    const isElite = e.kind === "heavy" || e.kind === "charger" || e.kind === "boss";
+    if (isElite && surv.bossDmgPct > 0) {
       dmg *= 1 + surv.bossDmgPct / 100;
     }
     let isCrit = false;
-    if (allowCrit && Math.random() < surv.critPct / 100) {
+    if (allowCrit && Math.random() < eff.critPct / 100) {
       isCrit = true;
       dmg *= surv.critMult;
       fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xdfc074, 7, 6.5, 0.1, 14);
@@ -597,7 +774,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
     if (surv.frostLevel > 0) e.chill = 2.8;
     if (knockX || knockZ) {
-      const kMult = e.kind === "boss" ? 0.18 : e.kind === "heavy" ? 0.5 : 1.0;
+      const kMult = e.kind === "boss" ? 0.18 : e.kind === "heavy" || e.kind === "charger" ? 0.48 : 1.0;
       e.x = clamp(e.x + knockX * kMult, -ARENA_R + 1, ARENA_R - 1);
       e.z = clamp(e.z + knockZ * kMult, -ARENA_R + 1, ARENA_R - 1);
     }
@@ -621,36 +798,83 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
 
     if (e.hp <= 0) {
-      const col = e.kind === "boss" ? 0xdfc074 : e.kind === "heavy" ? 0xe8a866 : 0xe67262;
+      const col = e.kind === "boss" ? 0xdfc074 : e.kind === "splitter" ? 0x6ecfc2 : e.kind === "heavy" || e.kind === "charger" ? 0xe8a866 : 0xe67262;
       fracture.burst(new THREE.Vector3(e.x, 0.85, e.z), col, e.kind === "boss" ? 42 : 14, e.kind === "boss" ? 11 : 7.0, 0.1, 16);
       addShake(e.kind === "boss" ? 0.36 : isCrit ? 0.11 : 0.05);
       sfx.play(e.kind === "boss" ? "explosion" : "enemyShatter");
 
-      // Compute Credit drops (+ Elite Bounty bonus!)
-      const drops = e.kind === "boss" ? 9 : e.kind === "heavy" ? 3 : 1;
-      for (let d = 0; d < drops; d++) {
+      // Wave-Scaled Monster XP & Credit Drops (Stronger late-wave enemies drop MUCH more!)
+      const dropScale = waveDropMultiplier(surv.wave);
+      const dropCfg =
+        e.kind === "boss" ? { count: 8, base: 6.0 } :
+        e.kind === "heavy" ? { count: 3, base: 3.6 } :
+        e.kind === "charger" || e.kind === "splitter" ? { count: 2, base: 2.8 } :
+        e.kind === "mini" ? { count: 1, base: 1.6 } :
+        { count: 1, base: 2.5 };
+      const orbVal = Math.max(2, Math.round(dropCfg.base * dropScale));
+
+      for (let d = 0; d < dropCfg.count; d++) {
         const xm = new THREE.Mesh(xpGeo, mats.goldHDR);
         const ox = (Math.random() - 0.5) * 1.25;
         const oz = (Math.random() - 0.5) * 1.25;
         xm.position.set(e.x + ox, 0.52, e.z + oz);
         scene.add(xm);
-        surv.drops.push({ x: e.x + ox, z: e.z + oz, mesh: xm, val: e.kind === "boss" ? 6 : e.kind === "heavy" ? 4 : 2 });
+        surv.drops.push({ x: e.x + ox, z: e.z + oz, mesh: xm, val: orbVal });
       }
-      if ((e.kind === "heavy" || e.kind === "boss") && surv.eliteBounty > 0) {
+
+      if (isElite && surv.eliteBounty > 0) {
         surv.credits += surv.eliteBounty;
         addFloatText(e.x, 1.9, e.z, `+◈ ${surv.eliteBounty} BOUNTY`, "#e8c266", 11);
       }
 
+      // Singularity Dash Keystone: Elite kills instantly reset Dash!
+      if (isElite && surv.dashBlackHole && surv.dashCd > 0) {
+        surv.dashCd = 0;
+        addFloatText(surv.x, 1.9, surv.z, "DASH RESET!", "#6ecfc2", 11);
+      }
+
+      // Splitter Archetype: Splits into 3 fast Mini-Shards on death!
+      if (e.kind === "splitter" && surv.enemies.length < 48) {
+        for (let m = 0; m < 3; m++) {
+          const ang = (m / 3) * Math.PI * 2 + Math.random() * 0.5;
+          const mx = clamp(e.x + Math.cos(ang) * 1.2, -ARENA_R + 1, ARENA_R - 1);
+          const mz = clamp(e.z + Math.sin(ang) * 1.2, -ARENA_R + 1, ARENA_R - 1);
+          materializeEnemy(mx, mz, "mini");
+        }
+      }
+
       // Luck-scaled Medkit & Golden Loot Crate drops!
       const luckBonus = surv.luck * 0.004;
-      if (e.kind === "boss" || (e.kind === "heavy" && Math.random() < Math.min(0.65, 0.22 + luckBonus))) {
+      if (e.kind === "boss" || (isElite && Math.random() < Math.min(0.65, 0.22 + luckBonus))) {
         spawnLootCrate(e.x, e.z);
         addFloatText(e.x, 2.0, e.z, "LOOT CRATE!", "#e8c266", 12);
-      } else if (Math.random() < Math.min(0.45, (e.kind === "heavy" ? 0.38 : 0.08) + luckBonus) && surv.medkits.length < 7) {
+      } else if (Math.random() < Math.min(0.45, (isElite ? 0.36 : 0.075) + luckBonus) && surv.medkits.length < 7) {
         const mm = new THREE.Mesh(medGeo, mats.greenHDR);
         mm.position.set(e.x, 0.48, e.z);
         scene.add(mm);
         surv.medkits.push({ x: e.x, z: e.z, mesh: mm });
+      }
+
+      // Blood Demon Passive (+1 Max HP permanently every 12 kills!)
+      if (surv.trait === "demon") {
+        surv.demonKills += 1;
+        if (surv.demonKills >= 12) {
+          surv.demonKills = 0;
+          surv.maxHp += 1;
+          surv.hp = Math.min(surv.maxHp, surv.hp + 1);
+          addFloatText(surv.x, 2.0, surv.z, "+1 MAX HP!", "#ff8874", 12);
+        }
+      }
+
+      // Blood Pact Keystone (Every 5 kills heals +3 HP & +1% permanent Damage!)
+      if (surv.bloodPact) {
+        surv.bloodKills += 1;
+        if (surv.bloodKills >= 5) {
+          surv.bloodKills = 0;
+          surv.hp = Math.min(surv.maxHp, surv.hp + 3);
+          surv.dmgPct += 1;
+          addFloatText(surv.x, 2.1, surv.z, "+3 HP · +1% DMG", "#ff8874", 12);
+        }
       }
 
       if (surv.lifestealLevel > 0) {
@@ -665,7 +889,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      const pts = Math.round((e.kind === "boss" ? 180 : e.kind === "heavy" ? 35 : 14) * (1 + surv.xpGainPct / 200));
+      const pts = Math.round((e.kind === "boss" ? 200 : isElite ? 40 : 16) * dropScale);
       surv.score += pts;
       if (surv.score >= 100) unlockPatch("first_run", "Perimeter Held");
       if (e.kind === "boss") unlockPatch("boss_clear", "Outlier Slayer");
@@ -674,6 +898,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         localStorage.setItem(SURV_BEST_KEY, String(Math.floor(survBest)));
       }
 
+      removeEnemyAimLine(e);
       scene.remove(e.model.root);
       const curIdx = surv.enemies.indexOf(e);
       if (curIdx >= 0) surv.enemies.splice(curIdx, 1);
@@ -683,42 +908,107 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     return false;
   }
 
+  /* Shared Player Hit Resolution (Melee + Sniper/Boss Plasma Orbs) */
+  function applyPlayerHit(rawDmg) {
+    if (surv.invuln > 0 || surv.state !== "playing") return false;
+    const eff = getEffectiveStats();
+    if (Math.random() < eff.dodge / 100) {
+      surv.invuln = 0.65;
+      addFloatText(surv.x, 1.8, surv.z, "DODGE!", "#6ecfc2", 12);
+      sfx.play("dodge");
+      return false;
+    }
+    if (surv.shieldReady) {
+      surv.shieldReady = false;
+      surv.shieldCd = Math.max(4.5, 10 - surv.shieldLevel * 1.5);
+      surv.invuln = 0.9;
+      fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0x6ecfc2, 18, 8.5, 0.1, 15);
+      addFloatText(surv.x, 1.8, surv.z, "SHIELD BLOCK!", "#6ecfc2", 12);
+      sfx.play("shieldBlock");
+      return false;
+    }
+    const dmgTaken = Math.max(1, Math.round(rawDmg * (1 - eff.armor / 100)));
+    surv.hp = Math.max(0, surv.hp - dmgTaken);
+    surv.invuln = 1.2;
+    addShake(0.3);
+    fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0xe68674, 14, 7.5, 0.1, 16);
+    addFloatText(surv.x, 1.8, surv.z, `−${dmgTaken} HP`, "#e68674", 12);
+    sfx.play("playerHit");
+
+    // Ramming Bull Character Passive: taking hits triggers an instant 9m Counter-Nova!
+    if (surv.trait === "bull") {
+      spawnShockwaveNova(surv.x, surv.z, 9.0, 5.2 + surv.maxHp * 0.14, 5.5);
+      addFloatText(surv.x, 2.2, surv.z, "COUNTER NOVA!", "#e8c266", 13);
+    }
+
+    syncHud();
+    if (surv.hp <= 0) {
+      surv.state = "gameover";
+      clearBrotatoRun();
+      if (ui.overlayEl) {
+        ui.overlayEl.classList.remove("is-hidden");
+        ui.overlayEl.classList.add("is-picker-mode");
+      }
+      if (ui.chassisPickerEl) { ui.chassisPickerEl.hidden = false; renderChassisPicker(); }
+      if (ui.weaponStarterPickerEl) { ui.weaponStarterPickerEl.hidden = false; renderWeaponStarterPicker(); }
+      if (ui.continueBtn) ui.continueBtn.hidden = true;
+      if (ui.overlayKicker) ui.overlayKicker.textContent = `RUN ENDED · WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} · LV ${surv.level}`;
+      if (ui.overlayTitle) ui.overlayTitle.textContent = `Score ${Math.floor(surv.score)}`;
+      if (ui.overlayCopy) ui.overlayCopy.textContent = `Try Ramming Bull (44 HP Counter-Nova), One-Armed Titan (2.4×), or Quant Investor. Best: ${Math.floor(survBest)}.`;
+      if (ui.startBtn) ui.startBtn.textContent = "Start New Run";
+      return true;
+    }
+    return false;
+  }
+
   /* -------------------------------------------------------------------------
      True Brotato Wave Clear Sequence:
-     Slow-Mo Vacuum -> Harvesting & Piggy Bank Interest Payout -> Crates -> Level-Up -> Shop!
+     Vacuum -> Harvesting & Piggy Bank Interest -> Milestone Keystone -> Crates -> Level-Up -> Shop!
      ------------------------------------------------------------------------- */
   function startWaveClearSequence() {
     surv.state = "waveclear";
-    surv.waveClearTimer = 1.2;
+    surv.waveClearTimer = 1.15;
 
-    // Vaporize remaining enemies & telegraphs cleanly
     for (const e of surv.enemies) {
-      fracture.burst(new THREE.Vector3(e.x, 0.85, e.z), 0xdfc074, 10, 5.5, 0.1, 14);
+      removeEnemyAimLine(e);
+      fracture.burst(new THREE.Vector3(e.x, 0.85, e.z), 0xdfc074, 8, 5.2, 0.1, 14);
       scene.remove(e.model.root);
     }
     surv.enemies = [];
+    for (const eb of surv.enemyBullets) scene.remove(eb.mesh);
+    surv.enemyBullets = [];
     for (const tg of surv.telegraphs) { scene.remove(tg.group); tg.mat.dispose(); }
     surv.telegraphs = [];
 
-    // Compute Brotato Round Economy Payouts (Wave Bonus + Harvesting + Compound Piggy Bank Interest!)
-    const waveBonus = 18 + surv.wave * 7;
-    const harvestPay = Math.round(surv.harvesting);
+    const eff = getEffectiveStats();
+    const waveBonus = 20 + surv.wave * 8;
+    const harvestPay = Math.round(eff.harvesting);
     const interestPay = surv.interestPct > 0 ? Math.round(surv.credits * (surv.interestPct / 100)) : 0;
 
-    // Harvesting compounds +5% every single wave just like Brotato!
-    if (surv.harvesting > 0) surv.harvesting = Math.round(surv.harvesting * 1.05 + 1);
-
+    if (surv.harvesting > 0) surv.harvesting = Math.round(surv.harvesting * 1.06 + 1);
     surv.credits += waveBonus + harvestPay + interestPay;
-    // Harvesting also grants XP (boosted by XP Gain %)!
-    const harvestXp = harvestPay * (1 + surv.xpGainPct / 100);
-    grantXp(harvestXp);
+
+    // Harvesting also feeds linear XP scaled by XP Gain %!
+    grantXp(harvestPay * (1 + eff.xpGainPct / 100));
 
     const parts = [`Wave +◈${waveBonus}`];
     if (harvestPay > 0) parts.push(`Harvest +◈${harvestPay}`);
     if (interestPay > 0) parts.push(`Interest(${surv.interestPct}%) +◈${interestPay}`);
-    surv.lastPayoutSummary = parts.join(" · ");
 
-    surv.bannerText = surv.wave === MAX_CAMPAIGN_WAVES ? `CAMPAIGN VICTORY · WAVE 20!` : `WAVE ${surv.wave} CLEARED!`;
+    // Swarm Engineer Passive: Free Turret every 3 Waves!
+    if (surv.trait === "engineer" && surv.wave % 3 === 0) {
+      const res = tryEquipOrMergeWeapon(surv.weapons, "turret", 1, surv.maxSlots);
+      if (res.ok) parts.push(res.merged ? "Free Turret MERGE!" : "Free Turret!");
+      else { surv.credits += 30; parts.push("Eng Bonus +◈30"); }
+    }
+
+    surv.lastPayoutSummary = parts.join(" · ");
+    const isMilestone = MILESTONE_WAVES.has(surv.wave) || (surv.wave >= 20 && surv.wave % 5 === 0);
+    surv.bannerText = surv.wave === MAX_CAMPAIGN_WAVES
+      ? `CAMPAIGN VICTORY · WAVE 20!`
+      : isMilestone
+        ? `MILESTONE WAVE ${surv.wave} · KEYSTONE READY!`
+        : `WAVE ${surv.wave} CLEARED!`;
     surv.bannerSub = surv.lastPayoutSummary;
     surv.bannerTimer = 1.3;
 
@@ -728,10 +1018,10 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function finishWaveClearToIntermission() {
-    // Collect any remaining floor drops & crates cleanly
+    const eff = getEffectiveStats();
     for (const d of surv.drops) {
-      surv.credits += d.val;
-      grantXp(d.val * (1 + surv.xpGainPct / 100));
+      surv.credits += Math.round(d.val * (1 + surv.creditGainPct / 100));
+      grantXp(d.val * (1 + eff.xpGainPct / 100));
       scene.remove(d.mesh);
     }
     surv.drops = [];
@@ -745,15 +1035,29 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (const ca of surv.caches) scene.remove(ca.group);
     surv.caches = [];
 
-    surv.hp = surv.maxHp; // Full heal between rounds!
+    // Milestone Waves (3, 6, 9, 12, 15, 20...) grant a Free Keystone Talent Draft!
+    if ((MILESTONE_WAVES.has(surv.wave) || (surv.wave >= 20 && surv.wave % 5 === 0)) && rollKeystoneChoices(surv.keystonesOwned, 1).length) {
+      surv.pendingKeystones += 1;
+    }
+
+    surv.hp = surv.maxHp;
     surv.shopRerolls = 0;
-    surv.shopOffers = rollShopOffers(surv.wave + 1, surv.shopOffers, surv.luck, surv.discountPct);
+    surv.shopOffers = rollShopOffers(surv.wave + 1, surv.shopOffers, surv.luck, surv.discountPct, surv.weapons, surv.keystonesOwned);
 
     advanceIntermissionPhase();
   }
 
   function advanceIntermissionPhase() {
-    if (surv.pendingCrates > 0) {
+    if (surv.pendingKeystones > 0) {
+      const choices = rollKeystoneChoices(surv.keystonesOwned, 3);
+      if (choices.length) {
+        surv.state = "keystone";
+        surv.keystoneChoices = choices;
+      } else {
+        surv.pendingKeystones = 0;
+        return advanceIntermissionPhase();
+      }
+    } else if (surv.pendingCrates > 0) {
       surv.state = "crate";
       surv.activeCrateItem = rollCrateItem(surv.wave + 1, surv.luck);
     } else if (surv.pendingLevelUps > 0) {
@@ -768,13 +1072,14 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     syncHud();
   }
 
+  /* Smooth Linear XP Curve (fixes exponential late-game wall!) */
   function grantXp(amount) {
     surv.xp += amount;
     while (surv.xp >= surv.xpNext) {
       surv.xp -= surv.xpNext;
       surv.level += 1;
       surv.pendingLevelUps += 1;
-      surv.xpNext = Math.round(surv.xpNext * 1.38 + 8);
+      surv.xpNext = xpNeededForLevel(surv.level);
       addFloatText(surv.x, 2.0, surv.z, `LEVEL ${surv.level}!`, "#e8c266", 13);
       sfx.play("levelUp");
     }
@@ -782,12 +1087,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   /* -------------------------------------------------------------------------
      Brotato 2-Pane Intermission Modal:
+     0) Milestone Keystone Talent Draft (超强天赋与代价)
      1) Loot Crate Claim / Recycle
      2) Level-Up Stat Picker (4 cards)
-     3) 4-Slot Brotato Shop (Buy / Lock / Discounted Reroll / Merge & Sell Weapons)
+     3) 4-Slot Brotato Shop + Weapon Class Set Bonuses Sidebar
      ------------------------------------------------------------------------- */
   function renderSidePanel() {
+    const eff = getEffectiveStats();
     if (ui.wepCountEl) ui.wepCountEl.textContent = String(surv.weapons.length);
+    if (ui.wepMaxEl) ui.wepMaxEl.textContent = String(surv.maxSlots);
+
     if (ui.wepSlotsEl) {
       const counts = {};
       for (const w of surv.weapons) {
@@ -797,7 +1106,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
       const html = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < surv.maxSlots; i++) {
         const w = surv.weapons[i];
         if (!w) {
           html.push(`<div class="wep-slot is-empty">Empty Slot</div>`);
@@ -851,20 +1160,46 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       });
     }
 
+    // Active Weapon Class Set Bonuses + Keystone Badges
+    if (ui.setBonusesEl) {
+      const badges = [];
+      for (const b of eff.setB.activeBadges) {
+        const multTag = surv.setMastery ? " ×2" : "";
+        badges.push(
+          `<span class="set-badge" style="border-color:${b.color};color:${b.color}" title="${b.label}">` +
+            `${b.name} (${b.count})${multTag}` +
+          `</span>`
+        );
+      }
+      const ksIds = Object.keys(surv.keystonesOwned);
+      for (const kid of ksIds) {
+        const ks = KEYSTONE_TALENTS.find((k) => k.id === kid);
+        if (ks) {
+          badges.push(`<span class="set-badge is-keystone" title="${ks.pros.join(" · ")}">★ ${ks.name}</span>`);
+        }
+      }
+      ui.setBonusesEl.innerHTML = badges.length
+        ? badges.join("")
+        : `<span class="set-empty">Hold 2+ weapons of same class for Set Bonuses</span>`;
+    }
+
     if (ui.buildStatsEl) {
+      const ch = STARTER_CHASSIS.find((c) => c.id === surv.chassisId);
       const rows = [
+        ["Hero", ch ? ch.name.split(" ")[0] : surv.chassisId],
         ["Max HP", `${surv.maxHp}`],
-        ["Armor", `${surv.armor}%`],
-        ["Dodge", `${surv.dodge}%`],
-        ["Regen", `${surv.regen.toFixed(1)}/s`],
-        ["Damage", `+${surv.dmgPct}%`],
-        ["Atk Spd", `+${surv.aspdPct}%`],
-        ["Crit", `${surv.critPct}%`],
-        ["Harvest", `${surv.harvesting}`],
+        ["Armor", `${eff.armor}%`],
+        ["Dodge", `${eff.dodge}%`],
+        ["Regen", `${eff.regen.toFixed(1)}/s`],
+        ["Damage", `${eff.dmgPct >= 0 ? "+" : ""}${eff.dmgPct}%`],
+        ["Atk Spd", `${eff.aspdPct >= 0 ? "+" : ""}${eff.aspdPct}%`],
+        ["Crit", `${eff.critPct}%`],
+        ["Speed", `${eff.movePct >= 0 ? "+" : ""}${eff.movePct}%`],
+        ["Harvest", `${eff.harvesting}`],
         ["Interest", `${surv.interestPct}%`],
-        ["XP Gain", `+${surv.xpGainPct}%`],
+        ["XP Gain", `+${eff.xpGainPct}%`],
         ["Luck", `${surv.luck}`],
-        ["Discount", `−${surv.discountPct}%`],
+        ["Drop×", `${waveDropMultiplier(surv.wave).toFixed(1)}×`],
       ];
       ui.buildStatsEl.innerHTML = rows.map(([k, v]) => `<span>${k} <strong>${v}</strong></span>`).join("");
     }
@@ -877,7 +1212,47 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       ui.shopWalletEl.textContent = `◈ ${Math.floor(surv.credits)} Credits${payNote}`;
     }
 
-    // Phase A: Brotato Loot Crate Claim / Recycle!
+    // Phase 0: Milestone Keystone Talent Draft (超强天赋与代价!)
+    if (surv.state === "keystone") {
+      if (ui.upgradeKickerEl) {
+        ui.upgradeKickerEl.textContent = `★ MILESTONE WAVE ${surv.wave} · PICK 1 ULTRA-STRONG KEYSTONE TALENT (OR SKIP)`;
+      }
+      if (ui.rerollBtn) ui.rerollBtn.hidden = true;
+      if (ui.nextWaveBtn) ui.nextWaveBtn.hidden = true;
+      if (ui.upgradeCardsEl) {
+        ui.upgradeCardsEl.innerHTML =
+          surv.keystoneChoices
+            .map(
+              (ks, idx) =>
+                `<div class="upgrade-card rarity-keystone">` +
+                  `<div class="upg-top"><span class="upg-key">[${idx + 1}] ${ks.tag}</span><span class="upg-tier" style="color:#ff9b7a">KEYSTONE</span></div>` +
+                  `<strong>${ks.name}</strong>` +
+                  `<div class="upg-lines">` +
+                    ks.pros.map((p) => `<span class="upg-pro">${p.startsWith("+") ? p : `+ ${p}`}</span>`).join("") +
+                    ks.cons.map((c) => `<span class="upg-con">${c.startsWith("−") || c.startsWith("-") ? c : `− ${c}`}</span>`).join("") +
+                  `</div>` +
+                  `<div class="upg-foot">` +
+                    `<button type="button" class="upg-buy-btn is-keystone-btn" data-ks-idx="${idx}">[${idx + 1}] Bind Keystone</button>` +
+                  `</div>` +
+                `</div>`
+            )
+            .join("") +
+          `<div class="upgrade-card rarity-common" style="justify-content:center">` +
+            `<div class="upg-top"><span class="upg-key">[0] NO TRADE-OFF</span><span class="upg-tier">SAFE</span></div>` +
+            `<strong>Decline Keystone</strong>` +
+            `<small>Skip risky trade-offs and receive +◈ 35 Credits instead.</small>` +
+            `<div class="upg-foot"><button type="button" class="upg-lock-btn" id="ks-skip-btn">[0] Take +◈ 35</button></div>` +
+          `</div>`;
+
+        ui.upgradeCardsEl.querySelectorAll("[data-ks-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => pickKeystone(Number(btn.dataset.ksIdx)));
+        });
+        document.getElementById("ks-skip-btn")?.addEventListener("click", () => pickKeystone(-1));
+      }
+      return;
+    }
+
+    // Phase A: Brotato Loot Crate Claim / Recycle
     if (surv.state === "crate" && surv.activeCrateItem) {
       const it = surv.activeCrateItem;
       const tm = TIER_META[it.tier] || TIER_META[1];
@@ -907,7 +1282,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       return;
     }
 
-    // Phase B: Brotato Level-Up Stat Picker!
+    // Phase B: Brotato Level-Up Stat Picker
     if (surv.state === "levelup") {
       if (ui.upgradeKickerEl) {
         ui.upgradeKickerEl.textContent = `LEVEL ${surv.level} UPGRADE (${surv.pendingLevelUps} LEFT) · PICK 1 FREE STAT (KEYS 1–4)`;
@@ -934,11 +1309,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       return;
     }
 
-    // Phase C: Authentic Brotato 4-Slot Wave Shop!
+    // Phase C: Authentic Brotato 4-Slot Wave Shop (supports Weapons, Items & Rare Shop Keystones!)
     if (ui.upgradeKickerEl) {
       ui.upgradeKickerEl.textContent = `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} CLEARED · BROTATO SHOP · AUTO-SAVED ✓`;
     }
-    const rawReroll = 6 + surv.shopRerolls * 4 + surv.wave * 2;
+    const rawReroll = Math.round((6 + surv.shopRerolls * 4 + surv.wave * 2) * (1 + surv.rerollPenalty));
     const rerollCost = applyDiscount(rawReroll, surv.discountPct);
     if (ui.rerollBtn) {
       ui.rerollBtn.hidden = false;
@@ -955,9 +1330,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         .map((offer, idx) => {
           const tm = TIER_META[offer.tier] || TIER_META[1];
           const isWeapon = offer.kind === "weapon";
-          const canSlot = !isWeapon || canAffordOrMergeWeapon(surv.weapons, offer.id, offer.tier);
+          const isKeystone = offer.kind === "keystone";
+          const canSlot = !isWeapon || canAffordOrMergeWeapon(surv.weapons, offer.id, offer.tier, surv.maxSlots);
           const canBuy = !offer.bought && surv.credits >= offer.price && canSlot;
-          const willMerge = isWeapon && surv.weapons.length >= 6 && canSlot;
+          const willMerge = isWeapon && surv.weapons.length >= surv.maxSlots && canSlot;
+          const rarityClass = isKeystone ? "rarity-keystone" : `rarity-${tm.name}`;
           const bodyHtml = isWeapon
             ? `<small>${offer.desc}</small>`
             : `<div class="upg-lines">` +
@@ -965,16 +1342,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
                 (offer.cons || []).map((c) => `<span class="upg-con">${c}</span>`).join("") +
               `</div>`;
           return (
-            `<div class="upgrade-card rarity-${tm.name} ${offer.bought ? "is-bought" : ""} ${offer.locked ? "is-locked" : ""}">` +
+            `<div class="upgrade-card ${rarityClass} ${offer.bought ? "is-bought" : ""} ${offer.locked ? "is-locked" : ""}">` +
               `<div class="upg-top">` +
-                `<span class="upg-key">[${idx + 1}] ${isWeapon ? "WEAPON · " : ""}${offer.tag}</span>` +
-                `<span class="upg-tier" style="color:${tm.color}">${tm.label}</span>` +
+                `<span class="upg-key">[${idx + 1}] ${isWeapon ? "WEAPON · " : isKeystone ? "★ " : ""}${offer.tag}</span>` +
+                `<span class="upg-tier" style="color:${isKeystone ? "#ff9b7a" : tm.color}">${isKeystone ? "KEYSTONE" : tm.label}</span>` +
               `</div>` +
               `<strong>${offer.name}</strong>` +
               bodyHtml +
               `<div class="upg-foot">` +
-                `<button type="button" class="upg-buy-btn" data-shop-buy="${idx}" ${canBuy ? "" : "disabled"}>` +
-                  `${offer.bought ? "SOLD" : !canSlot ? "SLOTS FULL" : willMerge ? `MERGE ◈ ${offer.price}` : `BUY ◈ ${offer.price}`}` +
+                `<button type="button" class="upg-buy-btn ${isKeystone ? "is-keystone-btn" : ""}" data-shop-buy="${idx}" ${canBuy ? "" : "disabled"}>` +
+                  `${offer.bought ? "SOLD" : !canSlot ? `SLOTS FULL (${surv.maxSlots})` : willMerge ? `MERGE ◈ ${offer.price}` : `BUY ◈ ${offer.price}`}` +
                 `</button>` +
                 `<button type="button" class="upg-lock-btn ${offer.locked ? "is-locked" : ""}" data-shop-lock="${idx}" ${offer.bought ? "disabled" : ""}>` +
                   `${offer.locked ? "🔒 Locked" : "Lock"}` +
@@ -992,6 +1369,23 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         btn.addEventListener("click", () => toggleLockSlot(Number(btn.dataset.shopLock)));
       });
     }
+  }
+
+  function pickKeystone(idx) {
+    if (surv.state !== "keystone") return;
+    if (idx < 0) {
+      surv.credits += 35;
+      sfx.play("shopSell");
+    } else {
+      const ks = surv.keystoneChoices[idx];
+      if (!ks) return;
+      ks.apply(surv);
+      surv.keystonesOwned[ks.id] = true;
+      sfx.play("keystonePick");
+    }
+    surv.pendingKeystones = Math.max(0, surv.pendingKeystones - 1);
+    surv.keystoneChoices = [];
+    advanceIntermissionPhase();
   }
 
   function resolveCrate(take) {
@@ -1024,9 +1418,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const offer = surv.shopOffers[idx];
     if (!offer || offer.bought || surv.credits < offer.price) return;
     if (offer.kind === "weapon") {
-      const res = tryEquipOrMergeWeapon(surv.weapons, offer.id, offer.tier);
+      const res = tryEquipOrMergeWeapon(surv.weapons, offer.id, offer.tier, surv.maxSlots);
       if (!res.ok) return;
       sfx.play(res.merged ? "shopMerge" : "shopBuy");
+    } else if (offer.kind === "keystone") {
+      const ks = KEYSTONE_TALENTS.find((k) => k.id === offer.id);
+      if (ks) {
+        ks.apply(surv);
+        surv.keystonesOwned[ks.id] = true;
+      }
+      sfx.play("keystonePick");
     } else {
       const item = SHOP_ITEMS.find((x) => x.id === offer.id);
       if (item) {
@@ -1055,11 +1456,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   function rerollShop() {
     if (surv.state !== "shop") return;
-    const cost = applyDiscount(6 + surv.shopRerolls * 4 + surv.wave * 2, surv.discountPct);
+    const rawReroll = Math.round((6 + surv.shopRerolls * 4 + surv.wave * 2) * (1 + surv.rerollPenalty));
+    const cost = applyDiscount(rawReroll, surv.discountPct);
     if (surv.credits < cost) return;
     surv.credits -= cost;
     surv.shopRerolls += 1;
-    surv.shopOffers = rollShopOffers(surv.wave + 1, surv.shopOffers, surv.luck, surv.discountPct);
+    surv.shopOffers = rollShopOffers(surv.wave + 1, surv.shopOffers, surv.luck, surv.discountPct, surv.weapons, surv.keystonesOwned);
     persistRun();
     renderIntermissionModal();
     syncHud();
@@ -1077,10 +1479,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.state = "playing";
     surv.waveDuration = Math.min(50, 20 + surv.wave * 3);
     surv.waveTimeLeft = surv.waveDuration;
+    const dropScale = waveDropMultiplier(surv.wave).toFixed(1);
     surv.bannerText = `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES}`;
     surv.bannerSub = surv.interestPct > 0
-      ? `Hold Unspent ◈ for +${surv.interestPct}% Piggy Bank Interest!`
-      : `Survive ${surv.waveDuration}s · Break Green Data Caches for Crates`;
+      ? `Drop Scale ${dropScale}× · Hold ◈ for +${surv.interestPct}% Piggy Bank Interest!`
+      : `Survive ${surv.waveDuration}s · Enemy XP/◈ Drops ${dropScale}×`;
     surv.bannerTimer = 1.45;
     surv.hp = surv.maxHp;
     surv.invuln = 0.9;
@@ -1098,49 +1501,103 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
     rebuildTurretsForWave();
     spawnDataCaches(2 + surv.extraCaches);
-    for (let i = 0; i < 4; i++) queueTelegraphedSpawn(i === 0 && surv.wave >= 2 ? "heavy" : "spike");
+    for (let i = 0; i < 4; i++) queueTelegraphedSpawn(pickEnemyKindForWave(i === 0));
     materializeEnemy(-9.2, -6.5, "spike");
-    materializeEnemy(9.2, -5.8, "spike");
+    materializeEnemy(9.2, -5.8, surv.wave >= 2 ? "sniper" : "spike");
 
     if (ui.upgradeModal) ui.upgradeModal.hidden = true;
-    if (ui.overlayEl) ui.overlayEl.classList.add("is-hidden");
+    if (ui.overlayEl) {
+      ui.overlayEl.classList.add("is-hidden");
+      ui.overlayEl.classList.remove("is-picker-mode");
+    }
     if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
+    if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
     if (ui.continueBtn) ui.continueBtn.hidden = true;
     persistRun();
     syncHud();
     sfx.play("waveStart");
   }
 
+  function pickEnemyKindForWave(allowSpecial = true) {
+    if (!allowSpecial) return "spike";
+    const r = Math.random();
+    if (surv.wave >= 4 && r < 0.17) return "splitter";
+    if (surv.wave >= 3 && r < 0.34) return "charger";
+    if (surv.wave >= 2 && r < 0.52) return "sniper";
+    if (surv.wave >= 2 && r < 0.68) return "heavy";
+    return "spike";
+  }
+
   /* -------------------------------------------------------------------------
-     Starter Chassis Picker & Persistent Save / Resume
+     2-Step Brotato Launch Picker (10 Characters × 11 Weapons = 110 Starts!)
      ------------------------------------------------------------------------- */
   function renderChassisPicker() {
     if (!ui.chassisPickerEl) return;
-    ui.chassisPickerEl.innerHTML = STARTER_CHASSIS.map(
-      (c) =>
+    ui.chassisPickerEl.innerHTML = STARTER_CHASSIS.map((c) => {
+      const proLine = c.pros[0] || "";
+      const conLine = c.cons[0] ? `<em class="ch-con">${c.cons[0]}</em>` : "";
+      return (
         `<button type="button" class="chassis-card ${c.id === selectedChassisId ? "is-selected" : ""}" data-chassis="${c.id}">` +
-          `<span>${c.tag}</span><strong>${c.name}</strong><small>${c.summary}</small>` +
+          `<span>${c.tag}</span>` +
+          `<strong>${c.name}</strong>` +
+          `<small class="ch-pro">${proLine}</small>` +
+          conLine +
         `</button>`
-    ).join("");
+      );
+    }).join("");
     ui.chassisPickerEl.querySelectorAll("[data-chassis]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedChassisId = btn.dataset.chassis || "balanced";
+        const ch = STARTER_CHASSIS.find((x) => x.id === selectedChassisId);
+        if (ch?.defaultWeapon) selectedWeaponId = ch.defaultWeapon;
         renderChassisPicker();
+        renderWeaponStarterPicker();
         sfx.play("shopLock", 1);
       });
     });
   }
 
-  function applyNewChassis(chassisId) {
+  function renderWeaponStarterPicker() {
+    if (!ui.weaponStarterPickerEl) return;
+    const pills = WEAPONS_CATALOG.map((w) => {
+      const clsMeta = WEAPON_SET_BONUSES[w.wClass];
+      const dotColor = clsMeta ? clsMeta.color : "#6ecfc2";
+      return (
+        `<button type="button" class="starter-wep-pill ${w.id === selectedWeaponId ? "is-selected" : ""}" data-starter-wep="${w.id}" title="${w.desc}">` +
+          `<i class="wep-dot" style="background:${dotColor}"></i>` +
+          `<span>${w.name}</span>` +
+          `<em>${w.wClass}</em>` +
+        `</button>`
+      );
+    }).join("");
+    ui.weaponStarterPickerEl.innerHTML =
+      `<div class="starter-wep-label">STARTING WEAPON (11 WEAPONS · 4 SET CLASSES · 110 COMBOS)</div>` +
+      `<div class="starter-wep-row">${pills}</div>`;
+    ui.weaponStarterPickerEl.querySelectorAll("[data-starter-wep]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedWeaponId = btn.dataset.starterWep || "railgun";
+        renderWeaponStarterPicker();
+        sfx.play("shopLock", 1);
+      });
+    });
+  }
+
+  function applyNewChassis(chassisId, starterWeaponId = null) {
     const ch = STARTER_CHASSIS.find((c) => c.id === chassisId) || STARTER_CHASSIS[0];
+    const startWep = starterWeaponId || ch.defaultWeapon || "railgun";
     surv.chassisId = ch.id;
+    surv.trait = ch.trait;
+    surv.maxSlots = ch.maxSlots || 6;
     surv.wave = 1;
     surv.level = 1;
     surv.xp = 0;
-    surv.xpNext = 10;
+    surv.xpNext = xpNeededForLevel(1);
+    surv.pendingKeystones = 0;
     surv.pendingLevelUps = 0;
     surv.pendingCrates = 0;
     surv.activeCrateItem = null;
+    surv.keystoneChoices = [];
+    surv.keystonesOwned = {};
     surv.credits = 0;
     surv.score = 0;
     surv.lastPayoutSummary = "";
@@ -1152,7 +1609,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.dmgPct = ch.stats.dmgPct;
     surv.aspdPct = ch.stats.aspdPct;
     surv.critPct = ch.stats.critPct;
-    surv.critMult = 1.85;
+    surv.critMult = ch.trait === "prodigy" ? 2.45 : 1.85;
     surv.movePct = ch.stats.movePct;
     surv.harvesting = ch.stats.harvesting;
     surv.interestPct = ch.stats.interestPct;
@@ -1173,11 +1630,34 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.shieldLevel = 0;
     surv.shieldReady = false;
     surv.shieldCd = 0;
-    surv.lifestealLevel = 0;
+    surv.lifestealLevel = ch.trait === "demon" ? 1 : 0;
     surv.lifestealKills = 0;
     surv.magnet = 5.8;
-    surv.dashCdMax = 1.9;
-    surv.weapons = ch.startWeapons.map((w) => ({ id: w.id, tier: w.tier }));
+    surv.dashCdMax = ch.trait === "speedster" ? 0.9 : 1.9;
+    surv.bloodPact = false;
+    surv.bloodKills = 0;
+    surv.demonKills = 0;
+    surv.resonanceNova = false;
+    surv.attackCounter = 0;
+    surv.dashBlackHole = false;
+    surv.setMastery = false;
+    surv.enemySpeedMult = 1.0;
+    surv.enemyHpMult = 1.0;
+    surv.spawnDensityMult = ch.trait === "loud" ? 1.45 : 1.0;
+    surv.creditGainPct = 0;
+    surv.rerollPenalty = 0;
+
+    // Starting Loadout per Character Trait!
+    if (ch.trait === "onearmed") {
+      surv.weapons = [{ id: startWep, tier: 2 }];
+    } else if (ch.trait === "engineer") {
+      surv.weapons = [{ id: startWep, tier: 1 }, { id: "orbit", tier: 1 }];
+      if (startWep !== "turret") surv.weapons.push({ id: "turret", tier: 1 });
+    } else {
+      // Start with 2× chosen weapon so 2-piece Set Bonus & Tier Merging feel alive from Wave 1!
+      surv.weapons = [{ id: startWep, tier: 1 }, { id: startWep, tier: 1 }];
+    }
+
     surv.itemsOwned = {};
     surv.shopOffers = [];
     surv.shopRerolls = 0;
@@ -1188,19 +1668,23 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     if (!saved) { reset(true); return; }
     applyNewChassis(saved.chassisId);
     Object.assign(surv, {
+      trait: saved.trait || surv.trait,
+      maxSlots: saved.maxSlots || surv.maxSlots,
       wave: saved.wave,
       level: saved.level,
       xp: saved.xp || 0,
-      xpNext: saved.xpNext || 10,
+      xpNext: saved.xpNext || xpNeededForLevel(saved.level || 1),
+      pendingKeystones: saved.pendingKeystones || 0,
       pendingLevelUps: saved.pendingLevelUps || 0,
       pendingCrates: saved.pendingCrates || 0,
+      keystonesOwned: { ...(saved.keystonesOwned || {}) },
       credits: saved.credits || 0,
       score: saved.score || 0,
       maxHp: saved.maxHp || 24,
       hp: saved.maxHp || 24,
       armor: saved.armor || 0,
       dodge: saved.dodge || 0,
-      regen: saved.regen || 0.5,
+      regen: saved.regen ?? 0.5,
       dmgPct: saved.dmgPct || 0,
       aspdPct: saved.aspdPct || 0,
       critPct: saved.critPct || 10,
@@ -1208,7 +1692,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       movePct: saved.movePct || 0,
       harvesting: saved.harvesting || 10,
       interestPct: saved.interestPct || 0,
-      xpGainPct: saved.xpGainPct || 10,
+      xpGainPct: saved.xpGainPct || 20,
       luck: saved.luck || 10,
       discountPct: saved.discountPct || 0,
       recyclePct: saved.recyclePct || 0,
@@ -1226,6 +1710,15 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       lifestealLevel: saved.lifestealLevel || 0,
       magnet: saved.magnet || 5.8,
       dashCdMax: saved.dashCdMax || 1.9,
+      bloodPact: Boolean(saved.bloodPact),
+      resonanceNova: Boolean(saved.resonanceNova),
+      dashBlackHole: Boolean(saved.dashBlackHole),
+      setMastery: Boolean(saved.setMastery),
+      enemySpeedMult: saved.enemySpeedMult || 1.0,
+      enemyHpMult: saved.enemyHpMult || 1.0,
+      spawnDensityMult: saved.spawnDensityMult || 1.0,
+      creditGainPct: saved.creditGainPct || 0,
+      rerollPenalty: saved.rerollPenalty || 0,
       weapons: saved.weapons.map((w) => ({ id: w.id, tier: w.tier })),
       itemsOwned: { ...(saved.itemsOwned || {}) },
       shopOffers: (saved.shopOffers || []).map((o) => ({ ...o })),
@@ -1233,8 +1726,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       lastPayoutSummary: saved.lastPayoutSummary || "",
     });
     if (saved.inShop && surv.shopOffers.length) {
-      if (ui.overlayEl) ui.overlayEl.classList.add("is-hidden");
+      if (ui.overlayEl) {
+        ui.overlayEl.classList.add("is-hidden");
+        ui.overlayEl.classList.remove("is-picker-mode");
+      }
       if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
+      if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
       if (ui.continueBtn) ui.continueBtn.hidden = true;
       advanceIntermissionPhase();
     } else {
@@ -1244,7 +1741,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   function reset(autoStart = false) {
     clearArenaEntities();
-    applyNewChassis(selectedChassisId);
+    applyNewChassis(selectedChassisId, selectedWeaponId);
     if (ui.rcsPad) ui.rcsPad.hidden = true;
     if (ui.hwyLagBtn) ui.hwyLagBtn.hidden = true;
     if (ui.upgradeModal) ui.upgradeModal.hidden = true;
@@ -1255,21 +1752,29 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
 
     surv.state = "ready";
+    const previewKinds = ["spike", "sniper", "charger", "splitter", "heavy"];
     for (let i = 0; i < 5; i++) {
       const ang = (i / 5) * Math.PI * 2;
-      materializeEnemy(Math.cos(ang) * 9.2, Math.sin(ang) * 9.2, i % 3 === 0 ? "heavy" : "spike");
+      materializeEnemy(Math.cos(ang) * 9.2, Math.sin(ang) * 9.2, previewKinds[i]);
     }
 
-    if (ui.overlayEl) ui.overlayEl.classList.remove("is-hidden");
-    if (ui.overlayKicker) ui.overlayKicker.textContent = "BROTATO-STYLE 20-WAVE SURVIVOR · FINANCE / XP BUILDS · AUTO-SAVE";
-    if (ui.overlayTitle) ui.overlayTitle.textContent = "Choose Chassis · Wave 1 / 20";
+    if (ui.overlayEl) {
+      ui.overlayEl.classList.remove("is-hidden");
+      ui.overlayEl.classList.add("is-picker-mode");
+    }
+    if (ui.overlayKicker) ui.overlayKicker.textContent = "BROTATO V3 · 10 CHARACTERS · 11 WEAPONS · 10 KEYSTONES · LINEAR XP";
+    if (ui.overlayTitle) ui.overlayTitle.textContent = "Pick Hero & Starting Weapon";
     if (ui.overlayCopy) {
       ui.overlayCopy.textContent =
-        "Round-by-round Brotato loop: clear timed waves, earn Harvesting & Compound Piggy Bank Interest, crack Data Caches for Crates, and build 6 mergeable Tier I–IV weapons.";
+        "Mix 10 distinct heroes with 11 weapons across 4 Set Classes. Stronger waves scale XP & Credit drops; Waves 3/6/9/12/15 draft ultra-strong Keystones.";
     }
     if (ui.chassisPickerEl) {
       ui.chassisPickerEl.hidden = false;
       renderChassisPicker();
+    }
+    if (ui.weaponStarterPickerEl) {
+      ui.weaponStarterPickerEl.hidden = false;
+      renderWeaponStarterPicker();
     }
     const saved = loadBrotatoRun();
     if (ui.continueBtn) {
@@ -1286,6 +1791,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   function triggerDash(keys, pointer) {
     if (surv.state !== "playing" || surv.dashCd > 0) return;
+    const preX = surv.x, preZ = surv.z;
     let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
     let dz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
     if (dx === 0 && dz === 0 && pointer.down) { dx = pointer.nx; dz = pointer.ny; }
@@ -1295,9 +1801,18 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.dashDirZ = dz;
     surv.dashTimer = 0.22;
     surv.dashCd = surv.dashCdMax;
-    surv.invuln = Math.max(surv.invuln, 0.36);
+    surv.invuln = Math.max(surv.invuln, 0.38);
     fracture.burst(new THREE.Vector3(surv.x, 0.7, surv.z), 0x6ecfc2, 12, 6.5, 0.1, 12);
     sfx.play("dash");
+
+    // Ramming Bull Passive: Dashing unleashes a 9m Counter-Nova!
+    if (surv.trait === "bull") {
+      spawnShockwaveNova(preX, preZ, 9.0, 5.0 + surv.maxHp * 0.14, 5.2);
+    }
+    // Singularity Dash Keystone: Leaves a Gravity Black Hole behind!
+    if (surv.dashBlackHole) {
+      spawnVortexAt(preX, preZ, 2, 1.5, 2.8);
+    }
   }
 
   /* -------------------------------------------------------------------------
@@ -1311,9 +1826,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     drone.core.rotation.y += dt * 2.5;
     if (surv.bannerTimer > 0) surv.bannerTimer = Math.max(0, surv.bannerTimer - dt);
 
+    const eff = getEffectiveStats();
+
     // Orbiting Multi-Agent Plasma Blades
     const orb = getOrbitStats();
-    const orbSpd = 4.4 * (1 + surv.aspdPct / 200);
+    const orbSpd = 4.4 * Math.max(0.5, 1 + eff.aspdPct / 200);
     orbitTrack.visible = orb.count > 0;
     if (orbitTrack.visible) orbitTrack.position.set(surv.x, 0.78, surv.z);
     for (let i = 0; i < orbiterMeshes.length; i++) {
@@ -1371,12 +1888,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         const g = surv.drops[i];
         const dx = surv.x - g.x, dz = surv.z - g.z;
         const d = Math.hypot(dx, dz) || 0.01;
-        g.x += (dx / d) * 34 * dt;
-        g.z += (dz / d) * 34 * dt;
+        g.x += (dx / d) * 36 * dt;
+        g.z += (dz / d) * 36 * dt;
         g.mesh.position.set(g.x, 0.55, g.z);
         if (d < 1.5) {
-          surv.credits += g.val;
-          grantXp(g.val * (1 + surv.xpGainPct / 100));
+          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100));
+          grantXp(g.val * (1 + eff.xpGainPct / 100));
           scene.remove(g.mesh);
           surv.drops.splice(i, 1);
           sfx.play("pickupCredit");
@@ -1390,7 +1907,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         return;
       }
 
-      if (surv.hp < surv.maxHp && surv.regen > 0) surv.hp = Math.min(surv.maxHp, surv.hp + surv.regen * dt);
+      if (surv.hp < surv.maxHp && eff.regen > 0) surv.hp = Math.min(surv.maxHp, surv.hp + eff.regen * dt);
       if (surv.invuln > 0) surv.invuln = Math.max(0, surv.invuln - dt);
       if (surv.dashCd > 0) surv.dashCd = Math.max(0, surv.dashCd - dt);
       if (surv.shieldLevel > 0 && !surv.shieldReady) {
@@ -1402,7 +1919,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       }
 
       // Movement + Dash
-      const moveSpd = 11.6 * (1 + surv.movePct / 100);
+      const moveSpd = Math.max(5.5, 11.6 * (1 + eff.movePct / 100));
       if (surv.dashTimer > 0) {
         surv.dashTimer = Math.max(0, surv.dashTimer - dt);
         surv.vx = surv.dashDirX * moveSpd * 2.8;
@@ -1430,7 +1947,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       drone.root.visible = true;
       shieldDome.visible = surv.shieldReady || surv.invuln > 0;
 
-      // Spin neutral Data Cache crystal caps
       for (const ca of surv.caches) ca.cap.rotation.y += dt * 2.5;
 
       // Telegraphed Spawns
@@ -1438,7 +1954,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         const tg = surv.telegraphs[i];
         tg.timer -= dt;
         const pulse = 0.8 + Math.sin(globalT * 18) * 0.16;
-        const baseScale = tg.kind === "boss" ? 2.1 : tg.kind === "heavy" ? 1.3 : 1.0;
+        const baseScale = tg.kind === "boss" ? 2.1 : tg.kind === "heavy" || tg.kind === "charger" ? 1.3 : 1.0;
         tg.group.scale.setScalar(baseScale * pulse);
         tg.mat.opacity = 0.35 + (1 - Math.max(0, tg.timer / tg.maxTimer)) * 0.65;
         if (tg.timer <= 0) {
@@ -1449,18 +1965,20 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
+      // Density-Scaled Wave Spawning (respects Swarm Magnet & High-Stakes Escalation!)
       surv.spawnCd -= dt;
-      if (surv.spawnCd <= 0 && surv.enemies.length + surv.telegraphs.length < 24 + surv.wave * 2) {
-        const heavy = surv.wave >= 2 && Math.random() < 0.26;
-        queueTelegraphedSpawn(heavy ? "heavy" : "spike");
-        surv.spawnCd = Math.max(0.36, 1.12 - surv.wave * 0.08);
+      const maxCap = Math.round((24 + surv.wave * 2.5) * surv.spawnDensityMult);
+      if (surv.spawnCd <= 0 && surv.enemies.length + surv.telegraphs.length < maxCap) {
+        queueTelegraphedSpawn(pickEnemyKindForWave(true));
+        const baseCd = Math.max(0.32, 1.08 - surv.wave * 0.075);
+        surv.spawnCd = baseCd / Math.max(0.8, surv.spawnDensityMult);
       }
       if ((surv.wave % 3 === 0 || surv.wave === MAX_CAMPAIGN_WAVES) && !surv.bossSpawnedThisWave && surv.waveTimeLeft < surv.waveDuration - 4) {
         surv.bossSpawnedThisWave = true;
         queueTelegraphedSpawn("boss");
       }
 
-      // Find nearest target (prioritize enemies, fall back to neutral Data Caches!)
+      // Nearest Target (enemies first, neutral Data Caches second)
       let nearest = null, bestD = Infinity;
       for (const e of surv.enemies) {
         const d = Math.hypot(e.x - surv.x, e.z - surv.z);
@@ -1474,8 +1992,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       }
       if (nearest) drone.root.rotation.y = Math.atan2(surv.x - nearest.x, surv.z - nearest.z);
 
-      // Fire ALL 6 Equipped Supercharged Weapons!
-      const rofMult = 1 + surv.aspdPct / 100;
+      // Fire ALL Equipped Supercharged 3D Weapons (11 Types!)
+      const rofMult = Math.max(0.45, 1 + eff.aspdPct / 100);
       for (let wi = 0; wi < surv.weapons.length; wi++) {
         const w = surv.weapons[wi];
         const pm = (TIER_META[w.tier] || TIER_META[1]).powerMult;
@@ -1483,8 +2001,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         if (surv.weaponCds[wi] > 0) continue;
 
         if (w.id === "railgun" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.11, 0.38 / rofMult);
-          const bolts = Math.min(8, 1 + w.tier + (w.tier === 4 ? 1 : 0) + surv.bonusParallel);
+          surv.weaponCds[wi] = Math.max(0.09, 0.38 / rofMult);
+          const bolts = Math.min(9, 1 + w.tier + (w.tier === 4 ? 1 : 0) + surv.bonusParallel);
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           const bMat = w.tier >= 3 ? mats.goldHDR : mats.cyanHDR;
           for (let s = 0; s < bolts; s++) {
@@ -1498,12 +2016,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             surv.bolts.push({
               x: surv.x, z: surv.z, vx: Math.cos(ang) * surv.boltSpeed, vz: Math.sin(ang) * surv.boltSpeed,
               life: 1.35, mesh: bm, dmg: 1.85 * pm, knock: 0.75,
-              pierceLeft: surv.pierce + (w.tier >= 3 ? 1 : 0), bouncesLeft: surv.bounces, hitSet: new Set(),
+              pierceLeft: eff.pierce + (w.tier >= 3 ? 1 : 0), bouncesLeft: surv.bounces, hitSet: new Set(),
             });
           }
+          triggerResonanceHook(nearest);
           sfx.play("shootRailgun");
         } else if (w.id === "scatter" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.22, 0.58 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.18, 0.58 / rofMult);
           const pellets = 4 + w.tier + surv.bonusParallel;
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           const pMat = w.tier >= 3 ? mats.goldHDR : mats.crimsonHDR;
@@ -1517,13 +2036,68 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             surv.bolts.push({
               x: surv.x, z: surv.z, vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp,
               life: 0.58, mesh: bm, dmg: 1.45 * pm, knock: 1.65,
-              pierceLeft: surv.pierce, bouncesLeft: surv.bounces, hitSet: new Set(),
+              pierceLeft: eff.pierce, bouncesLeft: surv.bounces, hitSet: new Set(),
             });
           }
           addShake(0.08);
+          triggerResonanceHook(nearest);
           sfx.play("shootScatter");
+        } else if (w.id === "boomerang" && nearest) {
+          surv.weaponCds[wi] = Math.max(0.38, 0.96 / rofMult);
+          const count = (w.tier >= 4 ? 3 : w.tier >= 2 ? 2 : 1) + Math.floor(surv.bonusParallel * 0.5);
+          const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
+          for (let b = 0; b < count; b++) {
+            const ang = baseAng + (b - (count - 1) * 0.5) * 0.42;
+            const bm = createBoomerangMesh(w.tier);
+            bm.position.set(surv.x, 0.82, surv.z);
+            bm.scale.setScalar(0.85 + w.tier * 0.12);
+            scene.add(bm);
+            surv.boomerangs.push({
+              x: surv.x,
+              z: surv.z,
+              dirX: Math.cos(ang),
+              dirZ: Math.sin(ang),
+              speed: 22 + w.tier * 2.5,
+              distGone: 0,
+              maxDist: 10.5 + w.tier * 1.6,
+              returning: false,
+              dmg: 2.8 * pm,
+              radius: 0.92 + w.tier * 0.12,
+              hitSet: new Set(),
+              mesh: bm,
+            });
+          }
+          triggerResonanceHook(nearest);
+          sfx.play("shootBoomerang");
+        } else if (w.id === "flamer" && nearest) {
+          surv.weaponCds[wi] = Math.max(0.08, 0.17 / rofMult);
+          const puffs = 2 + Math.floor(w.tier * 0.6);
+          const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
+          for (let p = 0; p < puffs; p++) {
+            const ang = baseAng + (Math.random() - 0.5) * 0.52;
+            const fMat = flameMatBase.clone();
+            const fm = new THREE.Mesh(flameGeo, fMat);
+            fm.position.set(surv.x, 0.78, surv.z);
+            scene.add(fm);
+            const sp = 14 + Math.random() * 5.5;
+            surv.flames.push({
+              x: surv.x,
+              z: surv.z,
+              vx: Math.cos(ang) * sp,
+              vz: Math.sin(ang) * sp,
+              life: 0.58 + w.tier * 0.07,
+              maxLife: 0.58 + w.tier * 0.07,
+              dmg: 0.95 * pm,
+              burnDps: 2.3 * pm,
+              hitSet: new Set(),
+              mesh: fm,
+              mat: fMat,
+            });
+          }
+          triggerResonanceHook(nearest);
+          sfx.play("shootFlamer");
         } else if (w.id === "missile" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.32, 0.92 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.28, 0.9 / rofMult);
           const count = w.tier >= 3 ? 3 : w.tier === 2 ? 2 : 1;
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           for (let m = 0; m < count; m++) {
@@ -1537,19 +2111,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
               life: 2.2, dmg: 3.4 * pm, blastR: 2.9 + w.tier * 0.45, mesh: mm,
             });
           }
+          triggerResonanceHook(nearest);
           sfx.play("shootMissile");
         } else if (w.id === "laser" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.85, 2.0 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.65, 1.95 / rofMult);
           const ang = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           fireAttentionBeam(ang, w.tier, pm);
+          triggerResonanceHook(nearest);
         } else if (w.id === "chain" && surv.enemies.length) {
-          surv.weaponCds[wi] = Math.max(0.32, 0.82 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.26, 0.8 / rofMult);
           const jumps = 2 + w.tier * 1.5;
           let cx = surv.x, cz = surv.z;
           const visited = new Set();
           let hitAny = false;
           for (let c = 0; c < Math.floor(jumps); c++) {
-            let nxt = null, bestC = 11.5;
+            let nxt = null, bestC = 12.0;
             for (const cand of surv.enemies) {
               if (visited.has(cand)) continue;
               const dc = Math.hypot(cand.x - cx, cand.z - cz);
@@ -1563,25 +2139,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             cx = nxt.x; cz = nxt.z;
             damageEnemy(nxt, surv.enemies.indexOf(nxt), 2.8 * pm, true);
           }
-          if (hitAny) sfx.play("shootChain");
+          if (hitAny) {
+            triggerResonanceHook(nearest);
+            sfx.play("shootChain");
+          }
         } else if (w.id === "nova") {
-          surv.weaponCds[wi] = Math.max(1.1, 2.4 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.9, 2.35 / rofMult);
           spawnShockwaveNova(surv.x, surv.z, 6.8 + w.tier * 1.15, 3.4 * pm, 4.2 + w.tier * 0.5);
         } else if (w.id === "vortex" && nearest) {
-          surv.weaponCds[wi] = Math.max(2.0, 3.8 / rofMult);
-          const vg = new THREE.Group();
-          const disc = new THREE.Mesh(new THREE.TorusGeometry(2.5 + w.tier * 0.35, 0.16, 10, 36), mats.goldHDR);
-          disc.rotation.x = Math.PI / 2;
-          vg.add(disc);
-          vg.add(new THREE.Mesh(new THREE.SphereGeometry(0.76, 16, 12), mats.carbon));
-          vg.position.set(nearest.x, 0.55, nearest.z);
-          scene.add(vg);
-          surv.vortices.push({ x: nearest.x, z: nearest.z, life: 3.4, tick: 0, dmg: 1.6 * pm, boomDmg: 4.5 * pm, group: vg, disc });
-          sfx.play("vortexDrop");
+          surv.weaponCds[wi] = Math.max(1.75, 3.7 / rofMult);
+          spawnVortexAt(nearest.x, nearest.z, w.tier, pm, 3.4);
         }
       }
 
-      // Supercharged Autonomous Microservice Turrets (Tier III+ shoots explosive rockets!)
+      // Supercharged Autonomous Microservice Turrets (Engineer gets +45% faster ROF!)
+      const engMult = surv.trait === "engineer" ? 0.68 : 1.0;
       for (const tur of surv.turrets) {
         tur.cd -= dt;
         let tNear = null, tDist = 17;
@@ -1593,7 +2165,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           tur.head.rotation.y = Math.atan2(tur.x - tNear.x, tur.z - tNear.z);
           if (tur.cd <= 0) {
             const pm = (TIER_META[tur.tier] || TIER_META[1]).powerMult;
-            tur.cd = Math.max(0.16, 0.34 / rofMult);
+            tur.cd = Math.max(0.12, (0.34 * engMult) / rofMult);
             const ang = Math.atan2(tNear.z - tur.z, tNear.x - tur.x);
             const bm = new THREE.Mesh(boltGeo, tur.tier >= 3 ? mats.goldHDR : mats.cyanHDR);
             bm.position.set(tur.x, 0.74, tur.z);
@@ -1609,7 +2181,86 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Homing Micro-Missiles update (curved tracking + fiery AoE detonation!)
+      // Recursive Boomerang Chakrams (fly out piercing, flip & curve back slicing a 2nd time!)
+      for (let i = surv.boomerangs.length - 1; i >= 0; i--) {
+        const bm = surv.boomerangs[i];
+        bm.mesh.rotation.y += dt * 16;
+        if (!bm.returning) {
+          const step = bm.speed * dt;
+          bm.x += bm.dirX * step;
+          bm.z += bm.dirZ * step;
+          bm.distGone += step;
+          if (bm.distGone >= bm.maxDist) {
+            bm.returning = true;
+            bm.hitSet.clear(); // Slices every enemy AGAIN on the return pass!
+          }
+        } else {
+          const dx = surv.x - bm.x, dz = surv.z - bm.z;
+          const d = Math.hypot(dx, dz) || 0.01;
+          bm.x += (dx / d) * (bm.speed * 1.25) * dt;
+          bm.z += (dz / d) * (bm.speed * 1.25) * dt;
+          if (d < 1.15) {
+            scene.remove(bm.mesh);
+            surv.boomerangs.splice(i, 1);
+            continue;
+          }
+        }
+        bm.mesh.position.set(bm.x, 0.82, bm.z);
+
+        for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
+          const ca = surv.caches[ci];
+          if (!bm.hitSet.has(ca) && Math.hypot(ca.x - bm.x, ca.z - bm.z) < ca.radius + bm.radius) {
+            bm.hitSet.add(ca);
+            damageDataCache(ca, ci, bm.dmg);
+          }
+        }
+        for (let j = surv.enemies.length - 1; j >= 0; j--) {
+          const e = surv.enemies[j];
+          if (!e || bm.hitSet.has(e)) continue;
+          if (Math.hypot(e.x - bm.x, e.z - bm.z) < e.radius + bm.radius) {
+            bm.hitSet.add(e);
+            damageEnemy(e, j, bm.dmg, true, bm.dirX * 0.5, bm.dirZ * 0.5);
+          }
+        }
+      }
+
+      // Thermal Flamer Puffs (expanding burning plasma cone + burn DoT!)
+      for (let i = surv.flames.length - 1; i >= 0; i--) {
+        const fl = surv.flames[i];
+        fl.life -= dt;
+        fl.x += fl.vx * dt;
+        fl.z += fl.vz * dt;
+        const prog = 1 - Math.max(0, fl.life / fl.maxLife);
+        const rad = (0.55 + prog * 1.35) * eff.blastScale;
+        fl.mesh.position.set(fl.x, 0.78 + prog * 0.25, fl.z);
+        fl.mesh.scale.setScalar(rad);
+        fl.mat.opacity = Math.max(0, (1 - prog) * 0.85);
+
+        for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
+          const ca = surv.caches[ci];
+          if (!fl.hitSet.has(ca) && Math.hypot(ca.x - fl.x, ca.z - fl.z) < ca.radius + rad * 0.75) {
+            fl.hitSet.add(ca);
+            damageDataCache(ca, ci, fl.dmg);
+          }
+        }
+        for (let j = surv.enemies.length - 1; j >= 0; j--) {
+          const e = surv.enemies[j];
+          if (!e || fl.hitSet.has(e)) continue;
+          if (Math.hypot(e.x - fl.x, e.z - fl.z) < e.radius + rad * 0.8) {
+            fl.hitSet.add(e);
+            e.burn = 2.8;
+            e.burnDps = Math.max(e.burnDps, fl.burnDps);
+            damageEnemy(e, j, fl.dmg, true);
+          }
+        }
+        if (fl.life <= 0) {
+          scene.remove(fl.mesh);
+          fl.mat.dispose();
+          surv.flames.splice(i, 1);
+        }
+      }
+
+      // Homing Micro-Missiles update
       for (let i = surv.missiles.length - 1; i >= 0; i--) {
         const ms = surv.missiles[i];
         ms.life -= dt;
@@ -1646,7 +2297,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Thermal Singularity Black Holes (suck + DoT + Supernova Final Explosion!)
+      // Thermal Singularity Black Holes
       for (let i = surv.vortices.length - 1; i >= 0; i--) {
         const v = surv.vortices[i];
         v.life -= dt;
@@ -1657,11 +2308,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           if (!e) continue;
           const dx = v.x - e.x, dz = v.z - e.z;
           const d = Math.hypot(dx, dz) || 0.01;
-          if (d < 8.5) {
+          if (d < 8.5 * eff.blastScale) {
             const pull = e.kind === "boss" ? 2.0 : 6.8;
             e.x += (dx / d) * pull * dt;
             e.z += (dz / d) * pull * dt;
-            if (v.tick >= 0.18 && d < 4.2) damageEnemy(e, j, v.dmg, false);
+            if (v.tick >= 0.18 && d < 4.2 * eff.blastScale) damageEnemy(e, j, v.dmg, false);
           }
         }
         if (v.tick >= 0.18) v.tick = 0;
@@ -1673,7 +2324,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Bolts update (hits enemies AND breakable Data Caches!)
+      // Bolts update
       for (let i = surv.bolts.length - 1; i >= 0; i--) {
         const b = surv.bolts[i];
         b.x += b.vx * dt;
@@ -1682,7 +2333,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         b.mesh.position.set(b.x, 0.78, b.z);
         let removeBolt = false;
 
-        // Check neutral Data Caches first
         for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
           const ca = surv.caches[ci];
           if (!b.hitSet.has(ca) && Math.hypot(ca.x - b.x, ca.z - b.z) < ca.radius + 0.4) {
@@ -1730,19 +2380,139 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         if (removeBolt || b.life <= 0) { scene.remove(b.mesh); surv.bolts.splice(i, 1); }
       }
 
-      // Enemies movement + Multi-Agent Plasma Blade slicing + Forgiving Contact Hit
+      // Dodgeable Enemy Plasma Orbs (Sniper + Boss rings!)
+      for (let i = surv.enemyBullets.length - 1; i >= 0; i--) {
+        const eb = surv.enemyBullets[i];
+        eb.life -= dt;
+        eb.x += eb.vx * dt;
+        eb.z += eb.vz * dt;
+        eb.mesh.position.set(eb.x, 0.85, eb.z);
+        if (Math.hypot(eb.x - surv.x, eb.z - surv.z) < 1.05) {
+          scene.remove(eb.mesh);
+          surv.enemyBullets.splice(i, 1);
+          if (applyPlayerHit(eb.dmg)) return;
+          continue;
+        }
+        if (eb.life <= 0 || Math.hypot(eb.x, eb.z) > ARENA_R + 4) {
+          scene.remove(eb.mesh);
+          surv.enemyBullets.splice(i, 1);
+        }
+      }
+
+      // Enemies Archetype AI + Burn DoT + Orbital Slicing + Contact
       for (let i = surv.enemies.length - 1; i >= 0; i--) {
         const e = surv.enemies[i];
         if (!e) continue;
         if (e.chill > 0) e.chill = Math.max(0, e.chill - dt);
         if (e.stun > 0) e.stun = Math.max(0, e.stun - dt);
-        const effSpeed = e.stun > 0 ? 0.2 : e.chill > 0 ? e.speed * 0.58 : e.speed;
+        if (e.burn > 0) {
+          e.burn = Math.max(0, e.burn - dt);
+          e.burnTick += dt;
+          if (e.burnTick >= 0.35) {
+            e.burnTick = 0;
+            fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xff7b2e, 3, 3.6, 0.1, 10);
+            if (damageEnemy(e, i, e.burnDps * 0.35, false)) continue;
+          }
+        }
+
         const dx = surv.x - e.x, dz = surv.z - e.z;
         const dist = Math.max(0.01, Math.hypot(dx, dz));
-        e.x += (dx / dist) * effSpeed * dt;
-        e.z += (dz / dist) * effSpeed * dt;
-        e.model.root.position.set(e.x, e.kind === "boss" ? 1.05 : 0.72, e.z);
-        if (e.model.spinPart) e.model.spinPart.rotation.y += dt * (e.kind === "boss" ? 1.2 : 3.0);
+        const slowMult = e.stun > 0 ? 0.18 : e.chill > 0 ? 0.56 : 1.0;
+
+        if (e.kind === "sniper") {
+          e.aiCd -= dt;
+          if (e.aiPhase === "aim") {
+            e.aiTimer -= dt;
+            if (e.aimLine) {
+              const pArr = e.aimLine.geometry.attributes.position.array;
+              pArr[0] = e.x; pArr[1] = 1.05; pArr[2] = e.z;
+              pArr[3] = e.x + e.aimDirX * 15; pArr[4] = 0.85; pArr[5] = e.z + e.aimDirZ * 15;
+              e.aimLine.geometry.attributes.position.needsUpdate = true;
+            }
+            if (e.aiTimer <= 0) {
+              removeEnemyAimLine(e);
+              spawnEnemyBullet(e.x, e.z, e.aimDirX * 12.2, e.aimDirZ * 12.2, 3 + Math.floor(surv.wave * 0.25));
+              sfx.play("enemyShot");
+              e.aiPhase = "move";
+              e.aiCd = 2.4 + Math.random() * 0.8;
+            }
+          } else {
+            // Keep sweet-spot range 9.5–13.5m
+            const dirSign = dist > 13 ? 1 : dist < 8.5 ? -0.7 : 0.15;
+            e.x = clamp(e.x + (dx / dist) * e.speed * slowMult * dirSign * dt, -ARENA_R + 1, ARENA_R - 1);
+            e.z = clamp(e.z + (dz / dist) * e.speed * slowMult * dirSign * dt, -ARENA_R + 1, ARENA_R - 1);
+            if (e.aiCd <= 0 && dist < 17 && e.stun <= 0) {
+              e.aiPhase = "aim";
+              e.aiTimer = 0.72;
+              e.aimDirX = dx / dist;
+              e.aimDirZ = dz / dist;
+              const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(e.x, 1.05, e.z),
+                new THREE.Vector3(e.x + e.aimDirX * 15, 0.85, e.z + e.aimDirZ * 15),
+              ]);
+              const lineMat = new THREE.LineBasicMaterial({ color: 0xff8b44, transparent: true, opacity: 0.72 });
+              e.aimLine = new THREE.Line(lineGeo, lineMat);
+              scene.add(e.aimLine);
+            }
+          }
+        } else if (e.kind === "charger") {
+          e.aiCd -= dt;
+          if (e.aiPhase === "aim") {
+            e.aiTimer -= dt;
+            e.model.root.rotation.y = Math.atan2(e.aimDirX, e.aimDirZ);
+            if (e.aiTimer <= 0) {
+              removeEnemyAimLine(e);
+              e.aiPhase = "charge";
+              e.aiTimer = 0.65;
+              sfx.play("enemyShot");
+            }
+          } else if (e.aiPhase === "charge") {
+            e.aiTimer -= dt;
+            e.x = clamp(e.x + e.aimDirX * 16.5 * slowMult * dt, -ARENA_R + 1, ARENA_R - 1);
+            e.z = clamp(e.z + e.aimDirZ * 16.5 * slowMult * dt, -ARENA_R + 1, ARENA_R - 1);
+            if (e.aiTimer <= 0) {
+              e.aiPhase = "move";
+              e.aiCd = 2.6 + Math.random() * 0.7;
+            }
+          } else {
+            e.x += (dx / dist) * e.speed * slowMult * dt;
+            e.z += (dz / dist) * e.speed * slowMult * dt;
+            e.model.root.rotation.y = Math.atan2(dx, dz);
+            if (e.aiCd <= 0 && dist < 11.5 && e.stun <= 0) {
+              e.aiPhase = "aim";
+              e.aiTimer = 0.62;
+              e.aimDirX = dx / dist;
+              e.aimDirZ = dz / dist;
+              const lineGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(e.x, 0.6, e.z),
+                new THREE.Vector3(e.x + e.aimDirX * 11, 0.6, e.z + e.aimDirZ * 11),
+              ]);
+              const lineMat = new THREE.LineBasicMaterial({ color: 0xff5a42, transparent: true, opacity: 0.85 });
+              e.aimLine = new THREE.Line(lineGeo, lineMat);
+              scene.add(e.aimLine);
+            }
+          }
+        } else {
+          // Standard chase + Boss radial bullet ring!
+          e.x += (dx / dist) * e.speed * slowMult * dt;
+          e.z += (dz / dist) * e.speed * slowMult * dt;
+          if (e.kind === "boss") {
+            e.aiCd -= dt;
+            if (e.aiCd <= 0) {
+              e.aiCd = 3.5;
+              const count = 8;
+              const baseA = globalT;
+              for (let k = 0; k < count; k++) {
+                const a = baseA + (k / count) * Math.PI * 2;
+                spawnEnemyBullet(e.x, e.z, Math.cos(a) * 9.5, Math.sin(a) * 9.5, 4);
+              }
+              sfx.play("enemyShot");
+            }
+          }
+        }
+
+        e.model.root.position.set(e.x, e.kind === "boss" ? 1.05 : e.kind === "mini" ? 0.52 : 0.72, e.z);
+        if (e.model.spinPart) e.model.spinPart.rotation.y += dt * (e.kind === "boss" ? 1.2 : 3.2);
 
         for (let k = 0; k < orb.count; k++) {
           const op = orbiterMeshes[k].position;
@@ -1753,47 +2523,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
         if (surv.enemies[i] !== e) continue;
 
-        if (dist < e.radius + 0.78 && surv.invuln <= 0) {
-          if (Math.random() < surv.dodge / 100) {
-            surv.invuln = 0.65;
-            addFloatText(surv.x, 1.8, surv.z, "DODGE!", "#6ecfc2", 12);
-            sfx.play("dodge");
-            continue;
-          }
-          if (surv.shieldReady) {
-            surv.shieldReady = false;
-            surv.shieldCd = Math.max(4.5, 10 - surv.shieldLevel * 1.5);
-            surv.invuln = 0.9;
-            fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0x6ecfc2, 18, 8.5, 0.1, 15);
-            addFloatText(surv.x, 1.8, surv.z, "SHIELD BLOCK!", "#6ecfc2", 12);
-            sfx.play("shieldBlock");
-            continue;
-          }
-          const dmgTaken = Math.max(1, Math.round(e.contactDmg * (1 - surv.armor / 100)));
-          surv.hp = Math.max(0, surv.hp - dmgTaken);
-          surv.invuln = 1.25;
-          addShake(0.3);
-          fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0xe68674, 14, 7.5, 0.1, 16);
-          addFloatText(surv.x, 1.8, surv.z, `−${dmgTaken} HP`, "#e68674", 12);
-          sfx.play("playerHit");
-          syncHud();
-
-          if (surv.hp <= 0) {
-            surv.state = "gameover";
-            clearBrotatoRun();
-            if (ui.overlayEl) ui.overlayEl.classList.remove("is-hidden");
-            if (ui.chassisPickerEl) { ui.chassisPickerEl.hidden = false; renderChassisPicker(); }
-            if (ui.continueBtn) ui.continueBtn.hidden = true;
-            if (ui.overlayKicker) ui.overlayKicker.textContent = `RUN ENDED · WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} · LV ${surv.level}`;
-            if (ui.overlayTitle) ui.overlayTitle.textContent = `Score ${Math.floor(surv.score)}`;
-            if (ui.overlayCopy) ui.overlayCopy.textContent = `Try Quant Investor (Compound Piggy Bank) or Armored Tank (36 HP). Best: ${Math.floor(survBest)}.`;
-            if (ui.startBtn) ui.startBtn.textContent = "Start New Run";
-            break;
-          }
+        if (dist < e.radius + 0.78) {
+          if (applyPlayerHit(e.contactDmg)) return;
         }
       }
 
-      // Pickup Golden Compute Credits (Pentatonic Climbing Plink SFX + XP Gain %!)
+      // Pickup Golden Compute Credits (+ Chaos Gambler Homing Lightning Passive!)
       for (let i = surv.drops.length - 1; i >= 0; i--) {
         const g = surv.drops[i];
         g.mesh.rotation.y += dt * 3.8;
@@ -1805,11 +2540,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           g.mesh.position.set(g.x, 0.52, g.z);
         }
         if (d < 1.3) {
-          surv.credits += g.val;
-          grantXp(g.val * (1 + surv.xpGainPct / 100));
+          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100));
+          grantXp(g.val * (1 + eff.xpGainPct / 100));
           scene.remove(g.mesh);
           surv.drops.splice(i, 1);
           sfx.play("pickupCredit");
+
+          // Chaos Gambler Passive: Picking credits zaps a random enemy with Luck-scaled golden lightning!
+          if (surv.trait === "gambler" && surv.enemies.length && Math.random() < 0.24) {
+            const tgt = surv.enemies[Math.floor(Math.random() * surv.enemies.length)];
+            if (tgt) {
+              spawnLightningArc(surv.x, surv.z, tgt.x, tgt.z, 0xf2c95e);
+              damageEnemy(tgt, surv.enemies.indexOf(tgt), 3.4 + surv.luck * 0.09, true);
+              sfx.play("shootChain");
+            }
+          }
         }
       }
 
@@ -1834,7 +2579,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Pickup Golden Loot Crates!
+      // Pickup Golden Loot Crates
       for (let i = surv.crates.length - 1; i >= 0; i--) {
         const cr = surv.crates[i];
         cr.mesh.rotation.y += dt * 2.8;
@@ -1888,12 +2633,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   /* -------------------------------------------------------------------------
-     Brotato HUD Overlay (HP, XP Bar, Dash, Wave X/20 Timer, Credits, Banners)
+     Brotato HUD Overlay (HP, Linear XP Bar, Dash, Wave X/20 Timer, Credits, Banners)
      ------------------------------------------------------------------------- */
   function drawHud(hudCtx, W, H, camera) {
     if (surv.state !== "playing" && surv.state !== "waveclear") return;
 
-    const barW = Math.min(184, W * 0.28);
+    const eff = getEffectiveStats();
+    const barW = Math.min(188, W * 0.28);
     // HP Bar
     hudCtx.fillStyle = "rgba(15, 21, 34, 0.84)";
     hudCtx.fillRect(14, 14, barW, 16);
@@ -1904,14 +2650,14 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     hudCtx.font = "600 10px ui-monospace, monospace";
     hudCtx.fillText(`HP ${Math.ceil(surv.hp)} / ${surv.maxHp}`, 21, 25);
 
-    // XP Bar right below HP (Brotato green/gold progress!)
+    // Smooth Linear XP Bar right below HP
     hudCtx.fillStyle = "rgba(15, 21, 34, 0.8)";
     hudCtx.fillRect(14, 33, barW, 11);
     hudCtx.fillStyle = "#dfc074";
     hudCtx.fillRect(16, 35, (barW - 4) * clamp(surv.xp / Math.max(1, surv.xpNext), 0, 1), 7);
-    hudCtx.fillStyle = "rgba(221,228,239,0.9)";
+    hudCtx.fillStyle = "rgba(221,228,239,0.92)";
     hudCtx.font = "500 9px ui-monospace, monospace";
-    hudCtx.fillText(`LV ${surv.level} · +${surv.xpGainPct}% XP`, 20, 42);
+    hudCtx.fillText(`LV ${surv.level} · ${Math.floor(surv.xp)}/${surv.xpNext} (+${eff.xpGainPct}%)`, 20, 42);
 
     // Dash readiness indicator
     const dashPct = surv.dashCd <= 0 ? 1 : 1 - clamp(surv.dashCd / surv.dashCdMax, 0, 1);
@@ -1929,13 +2675,14 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     hudCtx.font = "600 18px ui-monospace, monospace";
     hudCtx.fillText(`WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES}  ·  0:${String(secs).padStart(2, "0")}`, W * 0.5, 28);
 
-    // Top-Right Compute Credits + Pending Crates / Interest tag
+    // Top-Right Compute Credits + Drop Multiplier / Interest / Crates
     hudCtx.textAlign = "right";
     hudCtx.fillStyle = "#dfc074";
-    hudCtx.font = "600 12.5px ui-monospace, monospace";
-    const crateTag = surv.pendingCrates > 0 ? ` · ★${surv.pendingCrates} CRATE` : "";
-    const intTag = surv.interestPct > 0 ? ` · +${surv.interestPct}% INT` : "";
-    hudCtx.fillText(`◈ ${Math.floor(surv.credits)}${intTag}${crateTag}`, W - 14, 26);
+    hudCtx.font = "600 12px ui-monospace, monospace";
+    const dropTag = surv.wave > 1 ? ` · ${waveDropMultiplier(surv.wave).toFixed(1)}×DROP` : "";
+    const crateTag = surv.pendingCrates > 0 ? ` · ★${surv.pendingCrates}` : "";
+    const intTag = surv.interestPct > 0 ? ` · +${surv.interestPct}%INT` : "";
+    hudCtx.fillText(`◈ ${Math.floor(surv.credits)}${dropTag}${intTag}${crateTag}`, W - 14, 26);
     hudCtx.textAlign = "left";
 
     // Wave Start / Wave Clear Center Banner
@@ -1944,9 +2691,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       hudCtx.save();
       hudCtx.globalAlpha = alpha;
       hudCtx.fillStyle = "rgba(15, 21, 34, 0.84)";
-      hudCtx.fillRect(W * 0.5 - 230, H * 0.34 - 32, 460, 68);
+      hudCtx.fillRect(W * 0.5 - 235, H * 0.34 - 32, 470, 68);
       hudCtx.strokeStyle = "rgba(223, 192, 116, 0.55)";
-      hudCtx.strokeRect(W * 0.5 - 230, H * 0.34 - 32, 460, 68);
+      hudCtx.strokeRect(W * 0.5 - 235, H * 0.34 - 32, 470, 68);
       hudCtx.textAlign = "center";
       hudCtx.fillStyle = "#e8c266";
       hudCtx.font = "600 20px ui-monospace, monospace";
@@ -1989,6 +2736,10 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function handleKeyDown(e, keys, pointer) {
+    if (surv.state === "keystone") {
+      if (["1", "2", "3"].includes(e.key)) { e.preventDefault(); pickKeystone(Number(e.key) - 1); return true; }
+      if (e.key === "0") { e.preventDefault(); pickKeystone(-1); return true; }
+    }
     if (surv.state === "crate") {
       if (e.key === "1") { e.preventDefault(); resolveCrate(true); return true; }
       if (e.key === "2") { e.preventDefault(); resolveCrate(false); return true; }
@@ -2023,34 +2774,64 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     drawHud,
     handleKeyDown,
     debugOpenShop() {
-      applyNewChassis("investor");
-      surv.credits = 120;
-      surv.wave = 3;
-      surv.level = 4;
+      applyNewChassis("investor", "boomerang");
+      surv.weapons.push({ id: "flamer", tier: 2 }, { id: "chain", tier: 2 });
+      surv.keystonesOwned.ks_midas = true;
+      surv.credits = 148;
+      surv.wave = 5;
+      surv.level = 9;
+      surv.pendingKeystones = 0;
       surv.pendingLevelUps = 0;
       surv.pendingCrates = 0;
-      surv.lastPayoutSummary = "Wave +◈39 · Harvest +◈22 · Interest(20%) +◈20";
-      surv.shopOffers = rollShopOffers(4, [], surv.luck, surv.discountPct);
+      surv.lastPayoutSummary = "Wave +◈60 · Harvest +◈32 · Interest(25%) +◈30";
+      surv.shopOffers = rollShopOffers(6, [], surv.luck, surv.discountPct, surv.weapons, surv.keystonesOwned);
       surv.state = "shop";
       persistRun();
-      if (ui.overlayEl) ui.overlayEl.classList.add("is-hidden");
+      if (ui.overlayEl) { ui.overlayEl.classList.add("is-hidden"); ui.overlayEl.classList.remove("is-picker-mode"); }
       if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
+      if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
       if (ui.continueBtn) ui.continueBtn.hidden = true;
       renderIntermissionModal();
       if (ui.upgradeModal) ui.upgradeModal.hidden = false;
       syncHud();
     },
+    debugOpenKeystone() {
+      applyNewChassis("onearmed", "laser");
+      surv.credits = 95;
+      surv.wave = 3;
+      surv.level = 6;
+      surv.pendingKeystones = 1;
+      surv.pendingCrates = 0;
+      surv.pendingLevelUps = 0;
+      surv.shopOffers = rollShopOffers(4, [], surv.luck, surv.discountPct, surv.weapons, surv.keystonesOwned);
+      if (ui.overlayEl) { ui.overlayEl.classList.add("is-hidden"); ui.overlayEl.classList.remove("is-picker-mode"); }
+      if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
+      if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
+      if (ui.continueBtn) ui.continueBtn.hidden = true;
+      advanceIntermissionPhase();
+    },
     debugOpenCrate() {
       applyNewChassis("investor");
       surv.credits = 80;
       surv.wave = 2;
+      surv.pendingKeystones = 0;
       surv.pendingCrates = 1;
       surv.pendingLevelUps = 0;
-      surv.shopOffers = rollShopOffers(3, [], surv.luck, surv.discountPct);
-      if (ui.overlayEl) ui.overlayEl.classList.add("is-hidden");
+      surv.shopOffers = rollShopOffers(3, [], surv.luck, surv.discountPct, surv.weapons, surv.keystonesOwned);
+      if (ui.overlayEl) { ui.overlayEl.classList.add("is-hidden"); ui.overlayEl.classList.remove("is-picker-mode"); }
       if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
+      if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
       if (ui.continueBtn) ui.continueBtn.hidden = true;
       advanceIntermissionPhase();
+    },
+    debugVerifyMath() {
+      return {
+        characters: STARTER_CHASSIS.length,
+        weapons: WEAPONS_CATALOG.length,
+        keystones: KEYSTONE_TALENTS.length,
+        xpCurve: [1, 5, 10, 15, 20].map((lv) => ({ lv, xpNext: xpNeededForLevel(lv) })),
+        waveDrops: [1, 5, 10, 15, 20].map((w) => ({ w, mult: Number(waveDropMultiplier(w).toFixed(2)) })),
+      };
     },
   };
 }

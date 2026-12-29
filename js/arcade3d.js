@@ -76,6 +76,7 @@ export function initCosmicArcade3D() {
   const startBtn = document.getElementById("arcade-start");
   const continueBtn = document.getElementById("arcade-continue");
   const chassisPickerEl = document.getElementById("chassis-picker");
+  const weaponStarterPickerEl = document.getElementById("weapon-starter-picker");
   const resetBtn = document.getElementById("arcade-reset");
   const sfxBtn = document.getElementById("arcade-sfx");
   const hwyLagBtn = document.getElementById("hwy-lag-toggle");
@@ -91,6 +92,8 @@ export function initCosmicArcade3D() {
   const nextWaveBtn = document.getElementById("arcade-next-wave");
   const wepSlotsEl = document.getElementById("arcade-weapon-slots");
   const wepCountEl = document.getElementById("arcade-wep-count");
+  const wepMaxEl = document.getElementById("arcade-wep-max");
+  const setBonusesEl = document.getElementById("arcade-set-bonuses");
   const buildStatsEl = document.getElementById("arcade-build-stats");
   const rcsPad = document.getElementById("dock-rcs-pad");
   const toastEl = document.getElementById("achievement-toast");
@@ -507,7 +510,9 @@ export function initCosmicArcade3D() {
     hwy.spawnCd = 0.55;
     hwy.gateCd = 1.05;
     ego.root.visible = true;
+    overlayEl?.classList.remove("is-picker-mode");
     if (chassisPickerEl) chassisPickerEl.hidden = true;
+    if (weaponStarterPickerEl) weaponStarterPickerEl.hidden = true;
     if (continueBtn) continueBtn.hidden = true;
 
     // Seed immediate live scene traffic so idle & first frame look cinematic!
@@ -868,7 +873,9 @@ export function initCosmicArcade3D() {
 
     if (upgradeModal) upgradeModal.hidden = true;
     if (hwyLagBtn) hwyLagBtn.hidden = true;
+    overlayEl?.classList.remove("is-picker-mode");
     if (chassisPickerEl) chassisPickerEl.hidden = true;
+    if (weaponStarterPickerEl) weaponStarterPickerEl.hidden = true;
     if (continueBtn) continueBtn.hidden = true;
     if (rcsPad) rcsPad.hidden = !autoStart;
 
@@ -1061,9 +1068,9 @@ export function initCosmicArcade3D() {
     mats,
     envProbes,
     ui: {
-      startBtn, continueBtn, chassisPickerEl, overlayEl, overlayKicker, overlayTitle, overlayCopy,
+      startBtn, continueBtn, chassisPickerEl, weaponStarterPickerEl, overlayEl, overlayKicker, overlayTitle, overlayCopy,
       upgradeModal, upgradeKickerEl, shopWalletEl, upgradeCardsEl, rerollBtn, nextWaveBtn,
-      wepSlotsEl, wepCountEl, buildStatsEl, rcsPad, hwyLagBtn,
+      wepSlotsEl, wepCountEl, wepMaxEl, setBonusesEl, buildStatsEl, rcsPad, hwyLagBtn,
     },
     helpers: {
       sfx,
@@ -1280,9 +1287,16 @@ export function initCosmicArcade3D() {
       if (mode !== "survivors") switchArcadeMode("survivors");
       brotato.debugOpenShop();
     },
+    debugOpenKeystone() {
+      if (mode !== "survivors") switchArcadeMode("survivors");
+      brotato.debugOpenKeystone();
+    },
     debugOpenCrate() {
       if (mode !== "survivors") switchArcadeMode("survivors");
       brotato.debugOpenCrate();
+    },
+    debugVerifyMath() {
+      return brotato.debugVerifyMath();
     },
   };
 

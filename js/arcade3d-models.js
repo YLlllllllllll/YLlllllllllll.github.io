@@ -939,6 +939,57 @@ export function buildSiliconEnemy(kind, mats) {
     band.rotation.z = Math.PI / 4;
     g.add(band);
     spinPart = band;
+  } else if (kind === "sniper") {
+    // Ranged Telemetry Sniper Pod (elevated turret + glowing optic lens + targeting halo)
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, 1.15, 6), mats.titaniumDark);
+    stalk.castShadow = true;
+    g.add(stalk);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), mats.goldHDR);
+    eye.position.y = 0.56;
+    g.add(eye);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 8, 20), mats.crimsonHDR);
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = 0.56;
+    g.add(halo);
+    spinPart = halo;
+  } else if (kind === "charger") {
+    // Horned Ramming Bull Charger (low armored wedge + twin glowing horns)
+    const hull = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.64, 1.42, 3, 0.12), mats.carbon);
+    hull.castShadow = true;
+    g.add(hull);
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 1.1), mats.titanium);
+    spine.position.y = 0.36;
+    g.add(spine);
+    for (const sx of [-0.46, 0.46]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.85, 8), mats.crimsonHDR);
+      horn.rotation.x = Math.PI / 2;
+      horn.position.set(sx, 0.08, 0.92);
+      g.add(horn);
+    }
+    spinPart = null;
+  } else if (kind === "splitter") {
+    // Clustered Fragment Splitter (3 orbiting metallic cubes around a cyan core)
+    const cluster = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), mats.cyanHDR);
+    cluster.add(core);
+    for (let k = 0; k < 3; k++) {
+      const ang = (k / 3) * Math.PI * 2;
+      const cube = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.56, 0.56, 2, 0.06), mats.titanium);
+      cube.position.set(Math.cos(ang) * 0.58, 0.05, Math.sin(ang) * 0.58);
+      cube.castShadow = true;
+      cluster.add(cube);
+    }
+    g.add(cluster);
+    spinPart = cluster;
+  } else if (kind === "mini") {
+    // Fast Splitter Shard
+    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.44, 0), mats.titanium);
+    shard.scale.set(1.1, 0.65, 1.1);
+    g.add(shard);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mats.cyanHDR);
+    core.position.y = 0.12;
+    g.add(core);
+    spinPart = shard;
   } else {
     // 62ms Latency Spike Bladed Interceptor
     const blade = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), mats.carbon);
