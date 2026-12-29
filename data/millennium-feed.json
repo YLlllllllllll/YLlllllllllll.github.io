@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-29T07:16:06Z",
+  "generated_at": "2026-12-29T20:03:07Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,33 +60,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Constant-Cost Randomized Communication: Monochromatic Rectangles and Sign-Rank",
-          "url": "https://arxiv.org/abs/2612.44110v1",
-          "published": "2026-12-28T02:10:14Z",
-          "summary": "We construct an $n$-bit XOR communication problem with constant randomized communication complexity whose largest monochromatic rectangle has density at most $2^{-Ω(n^{1/4})}$ and whose sign-rank is $Ω(n/\\log n)$, nearly matching the general $O(n)$ upper bound. Our construction builds on the rank-one problem of Shersto",
+          "title": "Accelerated Gauss-Newton Methods: Uniform Optimality with Inexact, Sketched and Stochastic Linearizations",
+          "url": "https://arxiv.org/abs/2612.45365v1",
+          "published": "2026-12-28T18:52:22Z",
+          "summary": "Gauss-Newton methods minimize a composition of a convex loss with a smooth map by linearizing the map. The plain method is optimal for stationary points and near nondegenerate solutions, where it converges quadratically, and the accelerated method is optimal when the linearized model lies below the objective. We show t",
           "authors": [
-            "Yuting Fang",
-            "Hamed Hatami",
-            "Pooya Hatami"
+            "Nikita Yudin",
+            "Alexander Gasnikov"
           ],
           "tags": [
-            "cs.CC"
+            "math.OC",
+            "cs.CC",
+            "stat.ML"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Configuration Control of Underactuated Soft Manipulators Using Discrete Elastic Rod Dynamics",
-          "url": "https://arxiv.org/abs/2612.44085v1",
-          "published": "2026-12-28T01:24:03Z",
-          "summary": "Soft robots are highly deformable and compliant to external loading, making accurate modeling and control challenging. Many existing control-oriented models rely on the piecewise constant curvature (PCC) assumption to reduce computational complexity. However, most soft robots operate under non-PCC loading, e.g. gravity",
+          "title": "Fast Learning Requires Good Memory, Even Quantum Memory: A Tight Time-Space Lower Bound for Parity Learning",
+          "url": "https://arxiv.org/abs/2612.45339v1",
+          "published": "2026-12-28T18:38:36Z",
+          "summary": "We study the problem of learning an unknown string $x\\in\\mathbb{F}_2^n$ from a stream of classical samples, each a random linear equation $a\\cdot x=b$ satisfied by $x$. We prove that a learner whose memory consists of at most $n^2/10$ qubits in total finds $x$ with exponentially small probability, even after observing",
           "authors": [
-            "Beibei Liu",
-            "Akua K. Dickson",
-            "Andrew P. Sabelhaus"
+            "Yassine Hamoudi",
+            "Frédéric Magniez",
+            "Thomas Vidick"
           ],
           "tags": [
-            "cs.RO"
+            "quant-ph",
+            "cs.CC"
           ],
           "kind": "paper"
         }
@@ -103,6 +105,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Why Physics Did Not Prove the Riemann Hypothesis: Lessons from 2026. Research Outlook",
+          "url": "https://arxiv.org/abs/2612.45167v1",
+          "published": "2026-12-28T17:14:44Z",
+          "summary": "The Riemann hypothesis was proved in November and December 2026 in three Lean developments. We ask how the techniques of these proofs can be used in physics, with two aims: the design of a second proof by physical arguments, in the style of the earlier attempts or along new lines, and the derivation of results in physi",
+          "authors": [
+            "E. Torrente-Lujan"
+          ],
+          "tags": [
+            "hep-th",
+            "math-ph",
+            "math.AG"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "An Optimality Criterion for Equi-Difference Conflict-Avoiding Codes of Odd Length and Weight Three",
           "url": "https://arxiv.org/abs/2612.44436v1",
           "published": "2026-12-28T08:08:03Z",
@@ -115,21 +133,6 @@
           "tags": [
             "math.CO",
             "cs.IT"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Murmurations of quadratic twists of modular $L$-functions",
-          "url": "https://arxiv.org/abs/2612.44114v1",
-          "published": "2026-12-28T02:15:48Z",
-          "summary": "In this paper, we evaluate the murmuration density for the family of quadratic twists of modular $L$-functions under the generalized Riemann hypothesis.",
-          "authors": [
-            "Yanjun Dong",
-            "Peng Gao"
-          ],
-          "tags": [
-            "math.NT"
           ],
           "kind": "paper"
         },
@@ -199,6 +202,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Forward and time-reversed path laws for the two-dimensional stochastic Navier-Stokes equations",
+          "url": "https://arxiv.org/abs/2612.45055v1",
+          "published": "2026-12-28T15:55:33Z",
+          "summary": "We study time reversal $u(t)\\mapsto u(T-t)$ for the two-dimensional stochastic Navier-Stokes equations on $\\mathbb{T}^2$. The additive Hilbert-Schmidt noise acts independently on Fourier modes indexed by a symmetric set of wave vectors. We prove that the forward and reversed path laws are mutually singular whenever two",
+          "authors": [
+            "Siyu Liang"
+          ],
+          "tags": [
+            "math.PR",
+            "math.AP"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Minkowski dimensions of boundary singular point set of 3D Navier--Stokes equations at half-space or bounded $C^{1,1}$ domain at most are one",
           "url": "https://arxiv.org/abs/2612.44562v1",
           "published": "2026-12-28T09:49:28Z",
@@ -207,21 +225,6 @@
             "Yi Lu",
             "Rongrong Chi",
             "Wei Ren"
-          ],
-          "tags": [
-            "math.AP"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Stability of Couette flow for the two-dimensional compressible Navier--Stokes equations on the whole plane",
-          "url": "https://arxiv.org/abs/2612.44515v1",
-          "published": "2026-12-28T09:01:09Z",
-          "summary": "We study the nonlinear stability threshold for Couette flow in the two-dimensional isentropic compressible Navier--Stokes equations on the whole plane. In two dimensions, compressibility allows a lift-up effect that is absent in the incompressible setting. The vertical velocity can drive transient growth of the horizon",
-          "authors": [
-            "Jie Qi",
-            "Lei Yu"
           ],
           "tags": [
             "math.AP"
