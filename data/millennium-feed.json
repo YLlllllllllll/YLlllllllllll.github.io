@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-28T22:34:23Z",
+  "generated_at": "2026-12-29T07:16:06Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,33 +60,33 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Optimizing Multiple BD-RISs Under Electromagnetic Interference and Inter-RIS Reflections: A Deep Unfolding Approach",
-          "url": "https://arxiv.org/abs/2612.41382v1",
-          "published": "2026-12-24T18:29:50Z",
-          "summary": "Beyond-diagonal reconfigurable intelligent surfaces (BD-RISs) interconnect their elements through a tunable impedance network, which gives them more degrees of freedom than diagonal RISs. Since a passive surface reflects everything that reaches it, a BD-RIS in a dense deployment also re-radiates electromagnetic interfe",
+          "title": "Constant-Cost Randomized Communication: Monochromatic Rectangles and Sign-Rank",
+          "url": "https://arxiv.org/abs/2612.44110v1",
+          "published": "2026-12-28T02:10:14Z",
+          "summary": "We construct an $n$-bit XOR communication problem with constant randomized communication complexity whose largest monochromatic rectangle has density at most $2^{-Ω(n^{1/4})}$ and whose sign-rank is $Ω(n/\\log n)$, nearly matching the general $O(n)$ upper bound. Our construction builds on the rank-one problem of Shersto",
           "authors": [
-            "Ishan Rangajith Koralege",
-            "Nhan Nguyen",
-            "Prathapasinghe Dharmawansa"
+            "Yuting Fang",
+            "Hamed Hatami",
+            "Pooya Hatami"
           ],
           "tags": [
-            "eess.SP"
+            "cs.CC"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "A Superquadratic Quantum Speedup in the Random Oracle Model",
-          "url": "https://arxiv.org/abs/2612.41299v1",
-          "published": "2026-12-24T17:31:44Z",
-          "summary": "We study classical simulation of quantum query algorithms in the random oracle model, where the input is a uniformly random bit string. Aaronson and Ambainis conjectured that such a simulation is possible on most inputs with only polynomial query overhead. Their conjecture has since been proved, leaving open the questi",
+          "title": "Configuration Control of Underactuated Soft Manipulators Using Discrete Elastic Rod Dynamics",
+          "url": "https://arxiv.org/abs/2612.44085v1",
+          "published": "2026-12-28T01:24:03Z",
+          "summary": "Soft robots are highly deformable and compliant to external loading, making accurate modeling and control challenging. Many existing control-oriented models rely on the piecewise constant curvature (PCC) assumption to reduce computational complexity. However, most soft robots operate under non-PCC loading, e.g. gravity",
           "authors": [
-            "Andrew M. Childs",
-            "Amin Shiraz Gilani"
+            "Beibei Liu",
+            "Akua K. Dickson",
+            "Andrew P. Sabelhaus"
           ],
           "tags": [
-            "quant-ph",
-            "cs.CC"
+            "cs.RO"
           ],
           "kind": "paper"
         }
@@ -103,28 +103,30 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Theory and applications of Hardy-space resultants",
-          "url": "https://arxiv.org/abs/2612.41445v1",
-          "published": "2026-12-24T18:59:10Z",
-          "summary": "We extend the polynomial resultant to pairs of functions in the Hardy space of the disk. We show how to read the locations and multiplicities of common zeros from finite matrices of Taylor coefficients and determine which classical laws carry over. We apply the theory in six fields, from stability theory to control, an",
+          "title": "An Optimality Criterion for Equi-Difference Conflict-Avoiding Codes of Odd Length and Weight Three",
+          "url": "https://arxiv.org/abs/2612.44436v1",
+          "published": "2026-12-28T08:08:03Z",
+          "summary": "Conflict-avoiding codes schedule asynchronous transmissions without feedback. A code of length $L$ and weight $w$ guarantees each of up to $w$ simultaneously active users at least one successful transmission in every $L$ consecutive slots. For odd $L$, multiplication by $2$ induces a permutation of the nonzero residues",
           "authors": [
-            "Henning Wunderlich"
+            "Mengxiao Han",
+            "Lidong Wang",
+            "Xiuling Shan"
           ],
           "tags": [
-            "math.FA",
-            "math.NT",
-            "math.SP"
+            "math.CO",
+            "cs.IT"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Criteria for the quasi-Riemann hypothesis for automorphic $L$-functions",
-          "url": "https://arxiv.org/abs/2612.41354v1",
-          "published": "2026-12-24T18:06:21Z",
-          "summary": "We study the quasi-Riemann hypothesis (QRH), a zero-free half-plane $\\operatorname{Re}s>Θ$ with some $Θ<1$, for automorphic $L$-functions $L(s,π)$ of degree $\\ge2$. Our main result is a matrix-valued criterion for QRH based on Rankin--Selberg theory. For pairwise non-isomorphic cuspidal $π_1,\\dots,π_m$, the coefficient",
+          "title": "Murmurations of quadratic twists of modular $L$-functions",
+          "url": "https://arxiv.org/abs/2612.44114v1",
+          "published": "2026-12-28T02:15:48Z",
+          "summary": "In this paper, we evaluate the murmuration density for the family of quadratic twists of modular $L$-functions under the generalized Riemann hypothesis.",
           "authors": [
-            "Keiju Sono"
+            "Yanjun Dong",
+            "Peng Gao"
           ],
           "tags": [
             "math.NT"
@@ -153,6 +155,23 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Bootstrapping Lattice Yang-Mills Theory in Hamiltonian Formalism",
+          "url": "https://arxiv.org/abs/2612.42170v1",
+          "published": "2026-12-25T14:18:31Z",
+          "summary": "We develop a systematic bootstrap framework for lattice Yang-Mills theory in the Hamiltonian formalism. Working directly on the infinite spatial lattice without truncating the local Hilbert space, we combine Hamiltonian loop equations and Gauss-law constraints with positivity conditions, including ground-state and spat",
+          "authors": [
+            "Xizhe Liu",
+            "Changqi Wu",
+            "Gang Yang"
+          ],
+          "tags": [
+            "hep-th",
+            "hep-lat"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Boundary-value clauses, integrability conventions, and the finite-mass condition in a formal statement of four-dimensional Yang-Mills theory",
           "url": "https://arxiv.org/abs/2612.40437v1",
           "published": "2026-12-24T06:50:28Z",
@@ -164,22 +183,6 @@
             "hep-lat",
             "hep-th",
             "math-ph"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Spectral Convergence and Continuum Gap Persistence in Yang-Mills Theory",
-          "url": "https://arxiv.org/abs/2612.30552v1",
-          "published": "2026-12-18T11:39:18Z",
-          "summary": "We give a conditional mass-gap theorem for the local gauge-invariant fields of four-dimensional pure Yang-Mills theory. On a tuned family of Wilson lattices, a lower bound at a fixed physical matching scale passes to the full fine-lattice Hamiltonian if every sector discarded by exact blocking satisfies an independent",
-          "authors": [
-            "Arshid Shabir",
-            "Bobby Eka Gunara",
-            "Mir Faizal"
-          ],
-          "tags": [
-            "hep-th"
           ],
           "kind": "paper"
         }
@@ -196,13 +199,14 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Global well-posedness and incompressible limit for three-dimensional full compressible Navier--Stokes equations with striated density",
-          "url": "https://arxiv.org/abs/2612.39337v1",
-          "published": "2026-12-23T15:23:01Z",
-          "summary": "In 1996, P-L. Lions proposed the so-called density patch problem for the inhomogeneous incompressible fluids: given the density patch data $ρ_0=1_{D}$ with a smooth bounded domain $D\\subset \\mathbb{R}^2$, whether the regularity of $D$ is preserved by the time evolution of the solution? This paper aims to solve the comp",
+          "title": "Minkowski dimensions of boundary singular point set of 3D Navier--Stokes equations at half-space or bounded $C^{1,1}$ domain at most are one",
+          "url": "https://arxiv.org/abs/2612.44562v1",
+          "published": "2026-12-28T09:49:28Z",
+          "summary": "In this paper, we study the upper-bound of Minkowski (upper-box counting) dimensions of boundary singular set of suitable weak solutions to three-dimensional Navier--Stokes equations. We first establish some sort of weighted integrability for the gradient of pressure. With the help of weighted estimates on pressures, i",
           "authors": [
-            "Geyuan Chen",
-            "Xin Zhong"
+            "Yi Lu",
+            "Rongrong Chi",
+            "Wei Ren"
           ],
           "tags": [
             "math.AP"
@@ -211,14 +215,13 @@
         },
         {
           "source": "arxiv",
-          "title": "A quarter-logarithmic circulation criterion for the axisymmetric Navier--Stokes equations",
-          "url": "https://arxiv.org/abs/2612.39204v1",
-          "published": "2026-12-23T14:30:47Z",
-          "summary": "Let $u$ be the maximal strong solution of the axisymmetric Navier--Stokes equations in ${\\mathbb R}^3$ with divergence-free initial data $u_0\\in H^2({\\mathbb R}^3)$ and $ru_0^θ\\in L^\\infty$. We prove global regularity if for some $0 \\frac{1}{4}$. At $γ=\\frac{1}{4}$ it suffices that $A$ be smaller than an absolute const",
+          "title": "Stability of Couette flow for the two-dimensional compressible Navier--Stokes equations on the whole plane",
+          "url": "https://arxiv.org/abs/2612.44515v1",
+          "published": "2026-12-28T09:01:09Z",
+          "summary": "We study the nonlinear stability threshold for Couette flow in the two-dimensional isentropic compressible Navier--Stokes equations on the whole plane. In two dimensions, compressibility allows a lift-up effect that is absent in the incompressible setting. The vertical velocity can drive transient growth of the horizon",
           "authors": [
-            "Xingyu Li",
-            "Yanlin Liu",
-            "Ping Zhang"
+            "Jie Qi",
+            "Lei Yu"
           ],
           "tags": [
             "math.AP"
@@ -258,8 +261,8 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "The Lorentzian Hodge Conjecture",
-          "url": "https://arxiv.org/abs/2612.39467v1",
+          "title": "A Note on Lorentzian Currents and the Hodge Conjecture",
+          "url": "https://arxiv.org/abs/2612.39467v2",
           "published": "2026-12-23T16:33:31Z",
           "summary": "We introduce Lorentzian currents and prove that the Hodge Conjecture holds precisely when every Lorentzian current of rational class is a weak limit of rational algebraic cycles in that class. The proof combines Demailly's equivalent version of the Hodge Conjecture for currents with uniform stability of the mixed Hodge",
           "authors": [
