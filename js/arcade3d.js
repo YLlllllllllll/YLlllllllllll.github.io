@@ -35,6 +35,7 @@ import {
 } from "./arcade3d-models.js";
 
 import { createBrotatoWorld } from "./brotato-world.js";
+import { createSfxEngine } from "./sfx-engine.js";
 
 export function initCosmicArcade3D() {
   const stage = document.querySelector(".arcade-stage");
@@ -206,23 +207,9 @@ export function initCosmicArcade3D() {
     if (e.detail?.id === "bh-core") unlockPatch("horizon", "Event Horizon Lock");
   });
 
+  const sfx = createSfxEngine();
   function playTone(freq, dur, type = "sine", gainVal = 0.05, slideTo = null) {
-    if (!soundOn) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-    } catch {}
+    sfx.playTone(freq, dur, type, gainVal, slideTo);
   }
 
   function setHud(k1, v1, k2, v2, k3, v3, k4, v4) {
@@ -1079,7 +1066,7 @@ export function initCosmicArcade3D() {
       wepSlotsEl, wepCountEl, buildStatsEl, rcsPad, hwyLagBtn,
     },
     helpers: {
-      playTone,
+      sfx,
       setHud,
       unlockPatch,
       addShake: (v) => { shakeMag = Math.max(shakeMag, v); },
@@ -1293,6 +1280,10 @@ export function initCosmicArcade3D() {
       if (mode !== "survivors") switchArcadeMode("survivors");
       brotato.debugOpenShop();
     },
+    debugOpenCrate() {
+      if (mode !== "survivors") switchArcadeMode("survivors");
+      brotato.debugOpenCrate();
+    },
   };
 
   modeBtns.forEach((btn) => {
@@ -1329,8 +1320,10 @@ export function initCosmicArcade3D() {
 
   sfxBtn?.addEventListener("click", () => {
     soundOn = !soundOn;
+    sfx.setEnabled(soundOn);
     sfxBtn.textContent = soundOn ? "SFX: On" : "SFX: Off";
     sfxBtn.setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) sfx.play("shopLock", 1);
   });
 
   hwyLagBtn?.addEventListener("click", () => {
@@ -1395,6 +1388,6 @@ export function initCosmicArcade3D() {
 
   renderPatches();
   resize();
-  switchArcadeMode("highway");
+  switchArcadeMode("survivors");
   return true;
 }

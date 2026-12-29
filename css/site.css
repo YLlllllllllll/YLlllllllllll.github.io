@@ -1128,9 +1128,9 @@ section[id] {
 
 .chassis-picker {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  width: min(100%, 780px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  width: min(100%, 920px);
   margin: 4px 0 6px;
 }
 
@@ -1380,6 +1380,34 @@ section[id] {
 .wep-slot em {
   font-style: normal;
   font-size: 0.62rem;
+}
+
+.wep-slot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.slot-act-btn {
+  padding: 2px 5px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  border: 1px solid var(--rule-strong);
+  background: rgba(15, 21, 34, 0.88);
+  color: var(--ink-secondary);
+}
+
+.slot-act-btn.is-merge {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.slot-act-btn.is-sell:hover {
+  border-color: var(--fail);
+  color: var(--fail);
 }
 
 .build-stats-grid {

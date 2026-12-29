@@ -491,23 +491,23 @@
             <div class="arcade-console">
               <div class="arcade-topbar">
                 <div class="arcade-modes" role="tablist" aria-label="Select 3D game">
-                  <button type="button" class="arcade-mode-btn is-active" role="tab" aria-selected="true" data-arcade-mode="highway">
+                  <button type="button" class="arcade-mode-btn is-active" role="tab" aria-selected="true" data-arcade-mode="survivors">
+                    Silicon Survivors
+                  </button>
+                  <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="highway">
                     18 ms Highway Run
                   </button>
                   <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="dock">
                     Orbital Dock
                   </button>
-                  <button type="button" class="arcade-mode-btn" role="tab" aria-selected="false" data-arcade-mode="survivors">
-                    Silicon Survivors
-                  </button>
                 </div>
 
                 <div class="arcade-hud">
-                  <span><i id="arc-k1">Score</i> <strong id="arc-v1">0</strong></span>
-                  <span><i id="arc-k2">Speed</i> <strong id="arc-v2">148 km/h</strong></span>
-                  <span><i id="arc-k3">Pipeline</i> <strong id="arc-v3">18 ms QNN</strong></span>
+                  <span><i id="arc-k1">Credits</i> <strong id="arc-v1">◈ 0</strong></span>
+                  <span><i id="arc-k2">Round</i> <strong id="arc-v2">W1/20 · 22s</strong></span>
+                  <span><i id="arc-k3">HP</i> <strong id="arc-v3">24 / 24</strong></span>
                   <span><i id="arc-k4">Best</i> <strong id="arc-v4">0</strong></span>
-                  <button type="button" class="mini-btn" id="hwy-lag-toggle">Pipeline: 18 ms (Crisp)</button>
+                  <button type="button" class="mini-btn" id="hwy-lag-toggle" hidden>Pipeline: 18 ms (Crisp)</button>
                   <button type="button" class="mini-btn" id="arcade-sfx" aria-pressed="true">SFX: On</button>
                   <button type="button" class="mini-btn" id="arcade-reset">Reset</button>
                 </div>
@@ -548,7 +548,7 @@
                     </div>
                     <aside class="brotato-side" aria-label="Weapons and character stats">
                       <div class="side-block">
-                        <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/6 · CLICK MATCH TO MERGE)</span>
+                        <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/6 · MERGE OR SELL)</span>
                         <div class="weapon-slots" id="arcade-weapon-slots"></div>
                       </div>
                       <div class="side-block">
