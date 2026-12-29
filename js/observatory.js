@@ -1607,6 +1607,9 @@
     pnp: {
       index: "01",
       title: "P vs NP",
+      image: "media/atlas/pnp.webp",
+      alt: "P versus NP glass-and-brass combinatorial network sculpture with luminous verified path",
+      caption: "01 · P VS NP · COMBINATORIAL SEARCH VS. VERIFICATION",
       question: "Can every problem whose solution is easy to verify also be solved efficiently?",
       body: "Fast checking versus fast finding — the boundary under cryptography and optimization.",
       field: "Computation",
@@ -1618,6 +1621,9 @@
     riemann: {
       index: "02",
       title: "Riemann Hypothesis",
+      image: "media/atlas/riemann.webp",
+      alt: "Riemann zeta smoked-glass wave landscape bisected by a brass critical line with glowing harmonic zero nodes",
+      caption: "02 · RIEMANN HYPOTHESIS · CRITICAL LINE Re(s) = 1/2",
       question: "Do all non-trivial zeros of the Riemann zeta function lie on the critical line Re(s) = 1/2?",
       body: "The zeros of zeta encode the primes. A proof would expose arithmetic's deepest structure.",
       field: "Number theory",
@@ -1629,6 +1635,9 @@
     yangmills: {
       index: "03",
       title: "Yang–Mills & Mass Gap",
+      image: "media/atlas/yangmills.webp",
+      alt: "Interlocking smoked-glass quantum gauge flux tubes and brass rings suspending a luminous core above a mass gap",
+      caption: "03 · YANG–MILLS · QUANTUM GAUGE FIELD & MASS GAP",
       question: "Can a four-dimensional quantum Yang–Mills theory be constructed rigorously, and does it have a positive mass gap?",
       body: "The Standard Model needs a rigorous four-dimensional construction — and a reason mass has a gap.",
       field: "Mathematical physics",
@@ -1640,6 +1649,9 @@
     navier: {
       index: "04",
       title: "Navier–Stokes",
+      image: "media/atlas/navier.webp",
+      alt: "Frozen translucent smoked-glass turbulent fluid vortex ribbons traced by golden streamlines",
+      caption: "04 · NAVIER–STOKES · 3D TURBULENT VORTEX REGULARITY",
       question: "Do smooth solutions to the three-dimensional incompressible Navier–Stokes equations always exist, or can finite-time singularities form?",
       body: "Smooth 3D fluid flow: does it always exist, or can it blow up in finite time?",
       field: "Fluid dynamics",
@@ -1651,6 +1663,9 @@
     hodge: {
       index: "05",
       title: "Hodge Conjecture",
+      image: "media/atlas/hodge.webp",
+      alt: "Museum-grade smoked-glass complex projective manifold ringed with brushed-brass algebraic geodesic cycles",
+      caption: "05 · HODGE CONJECTURE · ALGEBRAIC CYCLES ON COMPLEX MANIFOLDS",
       question: "On a projective algebraic variety, is every rational cohomology class of type (p,p) a rational combination of algebraic cycles?",
       body: "When does a cohomology class that looks geometric actually come from subvarieties?",
       field: "Algebraic geometry",
@@ -1662,6 +1677,9 @@
     bsd: {
       index: "06",
       title: "Birch–Swinnerton-Dyer",
+      image: "media/atlas/bsd.webp",
+      alt: "Smoked-glass mathematical torus intersected by a brushed-brass elliptic curve studded with glowing rational lattice pearls",
+      caption: "06 · BIRCH–SWINNERTON-DYER · ELLIPTIC CURVE RATIONAL RANK",
       question: "For an elliptic curve over the rationals, does the rank of its Mordell–Weil group equal the order of vanishing of its L-function at s = 1?",
       body: "Rational points on elliptic curves versus the vanishing order of their L-function.",
       field: "Arithmetic geometry",
@@ -1673,6 +1691,9 @@
     poincare: {
       index: "07",
       title: "Poincaré Conjecture",
+      image: "media/atlas/poincare.webp",
+      alt: "Translucent smoked-glass topological sphere with brass Ricci-flow rings contracting a glowing teal loop to a golden point",
+      caption: "07 · POINCARÉ CONJECTURE · RICCI FLOW TO S³ (SOLVED)",
       question: "Is every simply connected closed three-manifold homeomorphic to the three-sphere?",
       body: "Every simply connected closed three-manifold is the three-sphere. Perelman proved it; Clay verified in 2010.",
       field: "Topology",
@@ -1686,6 +1707,8 @@
   const atlasTabs = Array.from(document.querySelectorAll(".atlas-tab"));
   const atlasPanel = document.getElementById("atlas-panel");
   const atlasFields = {
+    image: document.getElementById("detail-image"),
+    caption: document.getElementById("detail-caption"),
     index: document.getElementById("detail-index"),
     status: document.getElementById("detail-status"),
     title: document.getElementById("detail-title"),
@@ -1894,6 +1917,13 @@
     atlasPanel.setAttribute("aria-labelledby", tab.id);
     atlasPanel.dataset.problem = key;
     atlasPanel.classList.toggle("is-solved", key === "poincare");
+    if (atlasFields.image && problem.image) {
+      atlasFields.image.classList.add("is-swapping");
+      atlasFields.image.src = problem.image;
+      atlasFields.image.alt = problem.alt || problem.title;
+      requestAnimationFrame(() => atlasFields.image?.classList.remove("is-swapping"));
+    }
+    if (atlasFields.caption && problem.caption) atlasFields.caption.textContent = problem.caption;
     if (atlasFields.index) atlasFields.index.textContent = `Problem ${problem.index} / 07`;
     if (atlasFields.status) atlasFields.status.textContent = problem.status;
     if (atlasFields.title) atlasFields.title.textContent = problem.title;

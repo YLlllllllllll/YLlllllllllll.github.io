@@ -2055,6 +2055,11 @@ section[id] {
   aspect-ratio: 16 / 7.8;
   object-fit: cover;
   display: block;
+  transition: opacity 0.22s ease;
+}
+
+.atlas-hero-figure img.is-swapping {
+  opacity: 0.45;
 }
 
 .atlas-hero-figure figcaption {
