@@ -369,8 +369,8 @@ window.DSPTextures = (() => {
   }
 
   function runSlice(budgetMs) {
-    if (document.hidden || reducedMotion) {
-      if (activeJob || queue.length) scheduleSlice(200);
+    if (document.hidden || reducedMotion || window.__DSP_PAUSED) {
+      if (activeJob || queue.length) scheduleSlice(260);
       return;
     }
 

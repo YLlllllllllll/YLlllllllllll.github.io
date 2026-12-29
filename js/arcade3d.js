@@ -19,7 +19,7 @@ import {
   createSolarPanelMaps,
   createCarbonFiberMaps,
   createSiliconDieMaps,
-  buildEnvironmentProbes,
+  buildEnvironmentProbe,
   createDuskSkyMesh,
   createPhotorealEarth,
   FractureSystem,
@@ -65,7 +65,9 @@ export function initCosmicArcade3D() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
   const hudCtx = hudCanvas ? hudCanvas.getContext("2d") : null;
 
@@ -116,18 +118,25 @@ export function initCosmicArcade3D() {
   const stat4V = document.getElementById("arc-v4");
 
   /* -------------------------------------------------------------------------
-     Shared Procedural PBR Assets & Environment Probes
+     Shared Procedural PBR Assets & Lazy Environment Probes
+     Only build core Silicon Survivors assets at boot; Highway & Orbital Dock
+     maps/probes/scenes initialize lazily when their mode tab is opened!
      ------------------------------------------------------------------------- */
   const maps = {
-    asphalt: createWetAsphaltMaps(),
+    asphalt: null,
     titanium: createTitaniumPanelMaps(),
     goldFoil: createGoldFoilMaps(),
-    solar: createSolarPanelMaps(),
+    solar: null,
     carbon: createCarbonFiberMaps(),
     silicon: createSiliconDieMaps(),
   };
   const mats = createMaterialLibrary(maps);
-  const envProbes = buildEnvironmentProbes(renderer);
+  const envProbes = {
+    silicon: buildEnvironmentProbe(renderer, "silicon"),
+    dusk: null,
+    orbit: null,
+  };
+  const _camTarget = new THREE.Vector3();
 
   // Scene-graph render pass override materials (GPT-Ada editable scene inspection!)
   const clayMat = new THREE.MeshStandardMaterial({
@@ -147,19 +156,24 @@ export function initCosmicArcade3D() {
      ------------------------------------------------------------------------- */
   let W = Math.max(1, stage.clientWidth || 960);
   let H = Math.max(1, stage.clientHeight || 540);
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
   const camera = new THREE.PerspectiveCamera(54, W / H, 0.1, 420);
   const activeScenes = {};
-  let mode = "highway"; // "highway" | "dock" | "survivors"
+  let mode = "survivors"; // "highway" | "dock" | "survivors"
   let renderPassMode = "pbr"; // "pbr" | "clay" | "wire"
   let camRig = "chase"; // "chase" | "close" | "cinema"
   let bloomEnabled = true;
 
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(new THREE.Scene(), camera);
-  // Eye-friendly gentle HDR bloom (eliminates glare fatigue!)
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(W, H), 0.24, 0.28, 1.06);
+  // Half-resolution HDR bloom (75% less GPU fill-rate, smoother filmic glow!)
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(Math.max(1, Math.floor(W * 0.5)), Math.max(1, Math.floor(H * 0.5))),
+    0.24,
+    0.28,
+    1.06
+  );
   const outputPass = new OutputPass();
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
@@ -218,199 +232,217 @@ export function initCosmicArcade3D() {
     sfx.playTone(freq, dur, type, gainVal, slideTo);
   }
 
+  const hudLast = ["", "", "", "", "", "", "", ""];
   function setHud(k1, v1, k2, v2, k3, v3, k4, v4) {
-    if (stat1K) stat1K.textContent = k1;
-    if (stat1V) stat1V.textContent = v1;
-    if (stat2K) stat2K.textContent = k2;
-    if (stat2V) stat2V.textContent = v2;
-    if (stat3K) stat3K.textContent = k3;
-    if (stat3V) stat3V.textContent = v3;
-    if (stat4K) stat4K.textContent = k4;
-    if (stat4V) stat4V.textContent = v4;
+    if (stat1K && hudLast[0] !== k1) { hudLast[0] = k1; stat1K.textContent = k1; }
+    if (stat1V && hudLast[1] !== v1) { hudLast[1] = v1; stat1V.textContent = v1; }
+    if (stat2K && hudLast[2] !== k2) { hudLast[2] = k2; stat2K.textContent = k2; }
+    if (stat2V && hudLast[3] !== v2) { hudLast[3] = v2; stat2V.textContent = v2; }
+    if (stat3K && hudLast[4] !== k3) { hudLast[4] = k3; stat3K.textContent = k3; }
+    if (stat3V && hudLast[5] !== v3) { hudLast[5] = v3; stat3V.textContent = v3; }
+    if (stat4K && hudLast[6] !== k4) { hudLast[6] = k4; stat4K.textContent = k4; }
+    if (stat4V && hudLast[7] !== v4) { hudLast[7] = v4; stat4V.textContent = v4; }
   }
 
   /* =========================================================================
-     WORLD 1: 18 ms HIGHWAY RUN (Photoreal Wet Dusk Coastal Viaduct)
+     WORLD 1: 18 ms HIGHWAY RUN (Lazy-Initialized Wet Dusk Coastal Viaduct)
      ========================================================================= */
   const HWY_BEST_KEY = "yl_highway_best_v1";
   let hwyBest = Number(localStorage.getItem(HWY_BEST_KEY) || 0) || 0;
 
-  const hwyScene = new THREE.Scene();
-  hwyScene.environment = envProbes.dusk;
-  hwyScene.fog = new THREE.FogExp2(0x131727, 0.0092);
-  activeScenes.highway = hwyScene;
+  let hwyScene = null;
+  let hwySky = null;
+  let gantries = [];
+  let overheadSweepLight = null;
+  const rainCount = 260;
+  let rainDrops = [];
+  let rainGeo = null;
+  let ego = null;
+  let lidarPulse = null;
+  let lidarPulseMat = null;
+  let hwyFracture = null;
 
-  const hwySky = createDuskSkyMesh();
-  hwyScene.add(hwySky);
+  function ensureHighwayWorld() {
+    if (hwyScene) return;
+    maps.asphalt = createWetAsphaltMaps();
+    envProbes.dusk = buildEnvironmentProbe(renderer, "dusk");
 
-  // Twilight key sun (angled off-center for dramatic rim catchlights, zero glare blowout)
-  const hwySun = new THREE.DirectionalLight(0xff9c5c, 1.95);
-  hwySun.position.set(-22, 13, -44);
-  hwySun.castShadow = true;
-  hwySun.shadow.mapSize.set(1024, 1024);
-  hwySun.shadow.camera.near = 2;
-  hwySun.shadow.camera.far = 95;
-  hwySun.shadow.camera.left = -16;
-  hwySun.shadow.camera.right = 16;
-  hwySun.shadow.camera.top = 18;
-  hwySun.shadow.camera.bottom = -16;
-  hwySun.shadow.bias = -0.0005;
-  hwyScene.add(hwySun);
+    hwyScene = new THREE.Scene();
+    hwyScene.environment = envProbes.dusk;
+    hwyScene.fog = new THREE.FogExp2(0x131727, 0.0092);
+    activeScenes.highway = hwyScene;
 
-  const hwyHemi = new THREE.HemisphereLight(0x5278b8, 0x161b28, 1.05);
-  hwyScene.add(hwyHemi);
+    hwySky = createDuskSkyMesh();
+    hwyScene.add(hwySky);
 
-  // Wet Rain-Slicked 3-Lane Asphalt Deck (silky glare-free road tarmac)
-  const roadMat = new THREE.MeshStandardMaterial({
-    map: maps.asphalt.map,
-    roughnessMap: maps.asphalt.roughnessMap,
-    normalMap: maps.asphalt.normalMap,
-    normalScale: new THREE.Vector2(0.22, 0.22),
-    metalness: 0.2,
-    roughness: 1.0,
-  });
-  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 240), roadMat);
-  roadMesh.rotation.x = -Math.PI / 2;
-  roadMesh.position.set(0, 0, -90);
-  roadMesh.receiveShadow = true;
-  hwyScene.add(roadMesh);
+    // Twilight key sun (angled off-center for dramatic rim catchlights, zero glare blowout)
+    const hwySun = new THREE.DirectionalLight(0xff9c5c, 1.95);
+    hwySun.position.set(-22, 13, -44);
+    hwySun.castShadow = true;
+    hwySun.shadow.mapSize.set(512, 512);
+    hwySun.shadow.camera.near = 2;
+    hwySun.shadow.camera.far = 95;
+    hwySun.shadow.camera.left = -16;
+    hwySun.shadow.camera.right = 16;
+    hwySun.shadow.camera.top = 18;
+    hwySun.shadow.camera.bottom = -16;
+    hwySun.shadow.bias = -0.0005;
+    hwyScene.add(hwySun);
 
-  // Flanking coastal ocean/ground deck & Concrete Jersey Barriers
-  const bayMat = new THREE.MeshStandardMaterial({
-    color: 0x09111f,
-    metalness: 0.65,
-    roughness: 0.22,
-    normalMap: maps.asphalt.normalMap,
-    normalScale: new THREE.Vector2(0.18, 0.18),
-  });
-  const bayMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 320), bayMat);
-  bayMesh.rotation.x = -Math.PI / 2;
-  bayMesh.position.set(0, -1.2, -100);
-  hwyScene.add(bayMesh);
+    const hwyHemi = new THREE.HemisphereLight(0x5278b8, 0x161b28, 1.05);
+    hwyScene.add(hwyHemi);
 
-  for (const sx of [-7.5, 7.5]) {
-    const barrier = new THREE.Mesh(new RoundedBoxGeometry(0.65, 1.05, 240, 2, 0.08), mats.concrete);
-    barrier.position.set(sx, 0.5, -90);
-    barrier.receiveShadow = true;
-    hwyScene.add(barrier);
-    const guardRail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 240), mats.titanium);
-    guardRail.position.set(sx - Math.sign(sx) * 0.36, 0.72, -90);
-    hwyScene.add(guardRail);
-  }
-
-  // High-resolution FBM procedural coastal mountain ridges flanking viaduct (zero low-poly cones!)
-  const buildRidgeSide = (sideSign) => {
-    const geo = new THREE.PlaneGeometry(110, 260, 44, 68);
-    geo.rotateX(-Math.PI / 2);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const lx = p.getX(i); // -55..+55
-      const lz = p.getZ(i);
-      const distFromRoad = Math.max(0, sideSign > 0 ? lx + 55 : 55 - lx); // 0 near viaduct -> 110 far out
-      const ramp = Math.pow(Math.min(1, distFromRoad / 82), 1.35);
-      const ridge1 = Math.sin(lz * 0.045 + sideSign * 1.3) * 0.5 + 0.5;
-      const ridge2 = Math.cos(lx * 0.08 + lz * 0.075) * 0.5 + 0.5;
-      const crag = Math.abs(Math.sin(lx * 0.16 - lz * 0.11)) * 0.35;
-      const y = -1.6 + ramp * (14 + ridge1 * 18 + ridge2 * 9 + crag * 6);
-      p.setY(i, y);
-    }
-    geo.computeVertexNormals();
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x131a2a,
-      roughness: 0.92,
-      metalness: 0.06,
-      flatShading: false,
+    // Wet Rain-Slicked 3-Lane Asphalt Deck (silky glare-free road tarmac)
+    const roadMat = new THREE.MeshStandardMaterial({
+      map: maps.asphalt.map,
+      roughnessMap: maps.asphalt.roughnessMap,
+      normalMap: maps.asphalt.normalMap,
+      normalScale: new THREE.Vector2(0.22, 0.22),
+      metalness: 0.2,
+      roughness: 1.0,
     });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(sideSign * 69, 0, -96);
-    hwyScene.add(m);
-  };
-  buildRidgeSide(-1);
-  buildRidgeSide(1);
+    const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 240), roadMat);
+    roadMesh.rotation.x = -Math.PI / 2;
+    roadMesh.position.set(0, 0, -90);
+    roadMesh.receiveShadow = true;
+    hwyScene.add(roadMesh);
 
-  // Procedural illuminated distant coastal skyline facade texture (pushed back to horizon!)
-  const cityCanvas = document.createElement("canvas");
-  cityCanvas.width = 128; cityCanvas.height = 256;
-  const cCtx = cityCanvas.getContext("2d");
-  cCtx.fillStyle = "#0b111e";
-  cCtx.fillRect(0, 0, 128, 256);
-  for (let y = 10; y < 246; y += 10) {
-    for (let x = 8; x < 120; x += 12) {
-      if (Math.sin(x * 13.7 + y * 29.1) > 0.15) {
-        cCtx.fillStyle = (x + y) % 3 === 0 ? "rgba(124,230,212,0.55)" : "rgba(255,204,132,0.68)";
-        cCtx.fillRect(x, y, 7, 4);
+    // Flanking coastal ocean/ground deck & Concrete Jersey Barriers
+    const bayMat = new THREE.MeshStandardMaterial({
+      color: 0x09111f,
+      metalness: 0.65,
+      roughness: 0.22,
+      normalMap: maps.asphalt.normalMap,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+    });
+    const bayMesh = new THREE.Mesh(new THREE.PlaneGeometry(420, 320), bayMat);
+    bayMesh.rotation.x = -Math.PI / 2;
+    bayMesh.position.set(0, -1.2, -100);
+    hwyScene.add(bayMesh);
+
+    for (const sx of [-7.5, 7.5]) {
+      const barrier = new THREE.Mesh(new RoundedBoxGeometry(0.65, 1.05, 240, 2, 0.08), mats.concrete);
+      barrier.position.set(sx, 0.5, -90);
+      barrier.receiveShadow = true;
+      hwyScene.add(barrier);
+      const guardRail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 240), mats.titanium);
+      guardRail.position.set(sx - Math.sign(sx) * 0.36, 0.72, -90);
+      hwyScene.add(guardRail);
+    }
+
+    // Procedural coastal mountain ridges flanking viaduct
+    const buildRidgeSide = (sideSign) => {
+      const geo = new THREE.PlaneGeometry(110, 260, 32, 48);
+      geo.rotateX(-Math.PI / 2);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const lx = p.getX(i);
+        const lz = p.getZ(i);
+        const distFromRoad = Math.max(0, sideSign > 0 ? lx + 55 : 55 - lx);
+        const ramp = Math.pow(Math.min(1, distFromRoad / 82), 1.35);
+        const ridge1 = Math.sin(lz * 0.045 + sideSign * 1.3) * 0.5 + 0.5;
+        const ridge2 = Math.cos(lx * 0.08 + lz * 0.075) * 0.5 + 0.5;
+        const crag = Math.abs(Math.sin(lx * 0.16 - lz * 0.11)) * 0.35;
+        const y = -1.6 + ramp * (14 + ridge1 * 18 + ridge2 * 9 + crag * 6);
+        p.setY(i, y);
+      }
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x131a2a,
+        roughness: 0.92,
+        metalness: 0.06,
+        flatShading: false,
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(sideSign * 69, 0, -96);
+      hwyScene.add(m);
+    };
+    buildRidgeSide(-1);
+    buildRidgeSide(1);
+
+    // Procedural illuminated distant coastal skyline facade texture
+    const cityCanvas = document.createElement("canvas");
+    cityCanvas.width = 128; cityCanvas.height = 256;
+    const cCtx = cityCanvas.getContext("2d");
+    cCtx.fillStyle = "#0b111e";
+    cCtx.fillRect(0, 0, 128, 256);
+    for (let y = 10; y < 246; y += 10) {
+      for (let x = 8; x < 120; x += 12) {
+        if (Math.sin(x * 13.7 + y * 29.1) > 0.15) {
+          cCtx.fillStyle = (x + y) % 3 === 0 ? "rgba(124,230,212,0.55)" : "rgba(255,204,132,0.68)";
+          cCtx.fillRect(x, y, 7, 4);
+        }
       }
     }
-  }
-  const cityTex = new THREE.CanvasTexture(cityCanvas);
-  cityTex.colorSpace = THREE.SRGBColorSpace;
-  const towerMat = new THREE.MeshStandardMaterial({
-    color: 0x151e30,
-    emissive: 0xffffff,
-    emissiveMap: cityTex,
-    emissiveIntensity: 0.65,
-    roughness: 0.42,
-    metalness: 0.55,
-  });
-  for (let i = 0; i < 14; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const bh = 12 + (i * 9 % 24);
-    const bw = 4.2 + (i % 3) * 1.8;
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), towerMat);
-    tower.position.set(side * (46 + (i % 4) * 12), bh * 0.5 - 2.0, -58 - i * 14);
-    hwyScene.add(tower);
-  }
-
-  // Repeating Overhead Steel Highway Gantries + Soft Streetlight PointLight
-  const gantries = [];
-  for (let i = 0; i < 6; i++) {
-    const g = buildHighwayGantry(mats);
-    g.position.set(0, 0, -i * 36 - 14);
-    hwyScene.add(g);
-    gantries.push(g);
-  }
-  const overheadSweepLight = new THREE.PointLight(0xffb86b, 8.5, 28, 1.7);
-  overheadSweepLight.position.set(0, 7.2, -8);
-  hwyScene.add(overheadSweepLight);
-
-  // 3D Rain Streak Particles slicing past the windshield!
-  const rainCount = 320;
-  const rainPos = new Float32Array(rainCount * 6);
-  const rainDrops = [];
-  for (let i = 0; i < rainCount; i++) {
-    rainDrops.push({
-      x: (Math.random() - 0.5) * 24,
-      y: Math.random() * 11,
-      z: -Math.random() * 65 + 10,
-      vy: 14 + Math.random() * 6,
+    const cityTex = new THREE.CanvasTexture(cityCanvas);
+    cityTex.colorSpace = THREE.SRGBColorSpace;
+    const towerMat = new THREE.MeshStandardMaterial({
+      color: 0x151e30,
+      emissive: 0xffffff,
+      emissiveMap: cityTex,
+      emissiveIntensity: 0.65,
+      roughness: 0.42,
+      metalness: 0.55,
     });
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const bh = 12 + (i * 9 % 24);
+      const bw = 4.2 + (i % 3) * 1.8;
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), towerMat);
+      tower.position.set(side * (46 + (i % 4) * 12), bh * 0.5 - 2.0, -58 - i * 14);
+      hwyScene.add(tower);
+    }
+
+    // Repeating Overhead Steel Highway Gantries + Soft Streetlight PointLight
+    gantries = [];
+    for (let i = 0; i < 6; i++) {
+      const g = buildHighwayGantry(mats);
+      g.position.set(0, 0, -i * 36 - 14);
+      hwyScene.add(g);
+      gantries.push(g);
+    }
+    overheadSweepLight = new THREE.PointLight(0xffb86b, 8.5, 28, 1.7);
+    overheadSweepLight.position.set(0, 7.2, -8);
+    hwyScene.add(overheadSweepLight);
+
+    // 3D Rain Streak Particles slicing past the windshield
+    const rainPos = new Float32Array(rainCount * 6);
+    rainDrops = [];
+    for (let i = 0; i < rainCount; i++) {
+      rainDrops.push({
+        x: (Math.random() - 0.5) * 24,
+        y: Math.random() * 11,
+        z: -Math.random() * 65 + 10,
+        vy: 14 + Math.random() * 6,
+      });
+    }
+    rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    const rainLines = new THREE.LineSegments(
+      rainGeo,
+      new THREE.LineBasicMaterial({ color: 0xaad4f5, transparent: true, opacity: 0.28 })
+    );
+    hwyScene.add(rainLines);
+
+    // Ego Autonomous EV Coupe + 3D Sparse-4D LiDAR Sweep Ring
+    ego = buildAutonomousCoupe(mats);
+    hwyScene.add(ego.root);
+
+    const lidarPulseGeo = new THREE.RingGeometry(0.95, 1.0, 48);
+    lidarPulseGeo.rotateX(-Math.PI / 2);
+    lidarPulseMat = new THREE.MeshBasicMaterial({
+      color: 0x7ce6d4,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    lidarPulse = new THREE.Mesh(lidarPulseGeo, lidarPulseMat);
+    lidarPulse.position.y = 0.06;
+    hwyScene.add(lidarPulse);
+
+    hwyFracture = new FractureSystem(hwyScene, 180);
   }
-  const rainGeo = new THREE.BufferGeometry();
-  rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
-  const rainLines = new THREE.LineSegments(
-    rainGeo,
-    new THREE.LineBasicMaterial({ color: 0xaad4f5, transparent: true, opacity: 0.28 })
-  );
-  hwyScene.add(rainLines);
-
-  // Ego Autonomous EV Coupe + 3D Sparse-4D LiDAR Sweep Ring
-  const ego = buildAutonomousCoupe(mats);
-  hwyScene.add(ego.root);
-
-  const lidarPulseGeo = new THREE.RingGeometry(0.95, 1.0, 48);
-  lidarPulseGeo.rotateX(-Math.PI / 2);
-  const lidarPulseMat = new THREE.MeshBasicMaterial({
-    color: 0x7ce6d4,
-    transparent: true,
-    opacity: 0.42,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const lidarPulse = new THREE.Mesh(lidarPulseGeo, lidarPulseMat);
-  lidarPulse.position.y = 0.06;
-  hwyScene.add(lidarPulse);
-
-  const hwyFracture = new FractureSystem(hwyScene, 180);
 
   // Traffic & Golden ONNX Boost Gate pools
   const LANE_X = [-4.05, 0, 4.05];
@@ -476,11 +508,12 @@ export function initCosmicArcade3D() {
   }
 
   function clearHwyEntities() {
+    if (!hwyScene) return;
     for (const c of hwy.cars) hwyScene.remove(c.veh.root);
     for (const g of hwy.gateObjs) hwyScene.remove(g.group);
     hwy.cars = [];
     hwy.gateObjs = [];
-    hwyFracture.clear();
+    hwyFracture?.clear();
   }
 
   function syncHighwayHud() {
@@ -497,48 +530,11 @@ export function initCosmicArcade3D() {
     }
   }
 
-  function resetHighway(autoStart = false) {
-    clearHwyEntities();
-    hwy.state = autoStart ? "playing" : "ready";
-    hwy.t = 0;
-    hwy.score = 0;
-    hwy.gates = 0;
-    hwy.speedKmh = 148;
-    hwy.carX = 0;
-    hwy.targetX = 0;
-    hwy.vx = 0;
-    hwy.shields = 3;
-    hwy.invuln = 0;
-    hwy.lagQueue = [];
-    hwy.spawnCd = 0.55;
-    hwy.gateCd = 1.05;
-    ego.root.visible = true;
+  function resetHighwayUi(autoStart = false) {
     overlayEl?.classList.remove("is-picker-mode");
     if (chassisPickerEl) chassisPickerEl.hidden = true;
     if (weaponStarterPickerEl) weaponStarterPickerEl.hidden = true;
     if (continueBtn) continueBtn.hidden = true;
-
-    // Seed immediate live scene traffic so idle & first frame look cinematic!
-    const seedConfigs = [
-      { lane: 0, z: -34, kind: "suv" },
-      { lane: 2, z: -62, kind: "semi" },
-      { lane: 1, z: -96, kind: "sedan" },
-    ];
-    for (const sc of seedConfigs) {
-      const veh = buildTrafficVehicle(sc.kind, mats);
-      veh.root.position.set(LANE_X[sc.lane], 0, sc.z);
-      hwyScene.add(veh.root);
-      hwy.cars.push({ lane: sc.lane, x: LANE_X[sc.lane], z: sc.z, relSpeed: sc.kind === "semi" ? 22 : 19, veh, passed: false });
-    }
-    // Seed a golden ONNX gate visibly ahead
-    spawnHwyGate();
-    if (hwy.gateObjs[0]) {
-      hwy.gateObjs[0].lane = 1;
-      hwy.gateObjs[0].x = 0;
-      hwy.gateObjs[0].z = -48;
-      hwy.gateObjs[0].group.position.set(0, 0, -48);
-    }
-
     if (upgradeModal) upgradeModal.hidden = true;
     if (rcsPad) rcsPad.hidden = true;
     if (hwyLagBtn) hwyLagBtn.hidden = false;
@@ -557,6 +553,49 @@ export function initCosmicArcade3D() {
       if (startBtn) startBtn.textContent = "Start Drive";
     }
     syncHighwayHud();
+  }
+
+  function resetHighway(autoStart = false, deferSceneBuild = false) {
+    hwy.state = autoStart ? "playing" : "ready";
+    hwy.t = 0;
+    hwy.score = 0;
+    hwy.gates = 0;
+    hwy.speedKmh = 148;
+    hwy.carX = 0;
+    hwy.targetX = 0;
+    hwy.vx = 0;
+    hwy.shields = 3;
+    hwy.invuln = 0;
+    hwy.lagQueue = [];
+    hwy.spawnCd = 0.55;
+    hwy.gateCd = 1.05;
+    resetHighwayUi(autoStart);
+
+    if (deferSceneBuild && !autoStart && !hwyScene) return;
+
+    ensureHighwayWorld();
+    clearHwyEntities();
+    ego.root.visible = true;
+
+    // Seed immediate live scene traffic so idle & first frame look cinematic!
+    const seedConfigs = [
+      { lane: 0, z: -34, kind: "suv" },
+      { lane: 2, z: -62, kind: "semi" },
+      { lane: 1, z: -96, kind: "sedan" },
+    ];
+    for (const sc of seedConfigs) {
+      const veh = buildTrafficVehicle(sc.kind, mats);
+      veh.root.position.set(LANE_X[sc.lane], 0, sc.z);
+      hwyScene.add(veh.root);
+      hwy.cars.push({ lane: sc.lane, x: LANE_X[sc.lane], z: sc.z, relSpeed: sc.kind === "semi" ? 22 : 19, veh, passed: false });
+    }
+    spawnHwyGate();
+    if (hwy.gateObjs[0]) {
+      hwy.gateObjs[0].lane = 1;
+      hwy.gateObjs[0].x = 0;
+      hwy.gateObjs[0].z = -48;
+      hwy.gateObjs[0].group.position.set(0, 0, -48);
+    }
   }
 
   function updateHighway(dt) {
@@ -755,84 +794,105 @@ export function initCosmicArcade3D() {
 
     // Dynamic Camera Rig (Chase / Hood-LiDAR Close / Cinematic 3/4)
     const speedFov = hwy.state === "playing" ? 54 + (hwy.speedKmh - 140) * 0.12 : 52;
-    camera.fov = THREE.MathUtils.lerp(camera.fov, camRig === "close" ? speedFov + 8 : speedFov, 0.1);
-    camera.updateProjectionMatrix();
+    const targetFov = camRig === "close" ? speedFov + 8 : speedFov;
+    if (Math.abs(camera.fov - targetFov) > 0.02) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.1);
+      camera.updateProjectionMatrix();
+    }
 
     const cx = ego.root.position.x;
     const shakeX = (Math.random() - 0.5) * shakeMag;
     const shakeY = (Math.random() - 0.5) * shakeMag * 0.6;
 
     if (camRig === "close") {
-      // Hood / Roof-LiDAR close-up cam!
-      camera.position.lerp(new THREE.Vector3(cx + shakeX * 0.3, 1.72 + shakeY * 0.3, -0.35), 0.25);
+      _camTarget.set(cx + shakeX * 0.3, 1.72 + shakeY * 0.3, -0.35);
+      camera.position.lerp(_camTarget, 0.25);
       camera.lookAt(cx * 0.85, 1.05, -28);
     } else if (camRig === "cinema") {
       const side = Math.sin(globalT * 0.32) * 3.8 + 4.4;
-      camera.position.lerp(new THREE.Vector3(cx + side + shakeX, 2.35 + shakeY, 5.4), 0.08);
+      _camTarget.set(cx + side + shakeX, 2.35 + shakeY, 5.4);
+      camera.position.lerp(_camTarget, 0.08);
       camera.lookAt(cx, 0.9, -6);
     } else {
-      // Low heroic GT chase camera
-      camera.position.lerp(new THREE.Vector3(cx * 0.78 + shakeX, 2.48 + shakeY, 7.65), 0.16);
+      _camTarget.set(cx * 0.78 + shakeX, 2.48 + shakeY, 7.65);
+      camera.position.lerp(_camTarget, 0.16);
       camera.lookAt(cx * 0.68, 1.05, -18);
     }
   }
 
   /* =========================================================================
-     WORLD 2: ORBITAL DOCK (Photoreal GLSL Earth + ISS Station + Draco RCS)
+     WORLD 2: ORBITAL DOCK (Lazy-Initialized Photoreal Earth + ISS + Draco RCS)
      ========================================================================= */
   const DOCK_BEST_KEY = "yl_orbital_dock_best_v1";
   let dockBest = Number(localStorage.getItem(DOCK_BEST_KEY) || 0) || 0;
 
-  const dockScene = new THREE.Scene();
-  dockScene.environment = envProbes.orbit;
-  dockScene.background = new THREE.Color(0x02040a);
-  activeScenes.dock = dockScene;
+  let dockScene = null;
+  let earth = null;
+  let stationObj = null;
+  let capsuleObj = null;
+  let dockFracture = null;
 
-  // Blazing orbital sunlight + Sapphire Earth-albedo bounce from below!
-  const orbitSun = new THREE.DirectionalLight(0xfff4e0, 3.8);
-  orbitSun.position.set(24, 15, 16);
-  orbitSun.castShadow = true;
-  orbitSun.shadow.mapSize.set(1024, 1024);
-  orbitSun.shadow.camera.near = 2;
-  orbitSun.shadow.camera.far = 85;
-  orbitSun.shadow.camera.left = -18;
-  orbitSun.shadow.camera.right = 18;
-  orbitSun.shadow.camera.top = 18;
-  orbitSun.shadow.camera.bottom = -18;
-  dockScene.add(orbitSun);
+  function ensureDockWorld() {
+    if (dockScene) return;
+    maps.solar = createSolarPanelMaps();
+    mats.solar = new THREE.MeshPhysicalMaterial({
+      map: maps.solar.map,
+      normalMap: maps.solar.normalMap,
+      normalScale: new THREE.Vector2(0.4, 0.4),
+      metalness: 0.45,
+      roughness: 0.16,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
+    });
+    envProbes.orbit = buildEnvironmentProbe(renderer, "orbit");
 
-  const earthBounce = new THREE.DirectionalLight(0x3b8ce8, 1.35);
-  earthBounce.position.set(-4, -18, 4);
-  dockScene.add(earthBounce);
+    dockScene = new THREE.Scene();
+    dockScene.environment = envProbes.orbit;
+    dockScene.background = new THREE.Color(0x02040a);
+    activeScenes.dock = dockScene;
 
-  // Crisp deep-space starfield points
-  const starCount = 1200;
-  const starArr = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const u = Math.random(), v = Math.random();
-    const th = u * 6.28318, ph = Math.acos(2 * v - 1);
-    const r = 160 + Math.random() * 50;
-    starArr[i * 3] = r * Math.sin(ph) * Math.cos(th);
-    starArr[i * 3 + 1] = r * Math.cos(ph);
-    starArr[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    const orbitSun = new THREE.DirectionalLight(0xfff4e0, 3.8);
+    orbitSun.position.set(24, 15, 16);
+    orbitSun.castShadow = true;
+    orbitSun.shadow.mapSize.set(512, 512);
+    orbitSun.shadow.camera.near = 2;
+    orbitSun.shadow.camera.far = 85;
+    orbitSun.shadow.camera.left = -18;
+    orbitSun.shadow.camera.right = 18;
+    orbitSun.shadow.camera.top = 18;
+    orbitSun.shadow.camera.bottom = -18;
+    dockScene.add(orbitSun);
+
+    const earthBounce = new THREE.DirectionalLight(0x3b8ce8, 1.35);
+    earthBounce.position.set(-4, -18, 4);
+    dockScene.add(earthBounce);
+
+    const starCount = 900;
+    const starArr = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const u = Math.random(), v = Math.random();
+      const th = u * 6.28318, ph = Math.acos(2 * v - 1);
+      const r = 160 + Math.random() * 50;
+      starArr[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      starArr[i * 3 + 1] = r * Math.cos(ph);
+      starArr[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
+    dockScene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbe8ff, size: 0.45, sizeAttenuation: true })));
+
+    earth = createPhotorealEarth(52);
+    earth.group.position.set(-6, -56.5, -24);
+    dockScene.add(earth.group);
+
+    stationObj = buildDockingStation(mats);
+    dockScene.add(stationObj.station);
+
+    capsuleObj = buildCrewCapsule(mats);
+    dockScene.add(capsuleObj.craft);
+
+    dockFracture = new FractureSystem(dockScene, 90);
   }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
-  dockScene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xdbe8ff, size: 0.45, sizeAttenuation: true })));
-
-  // Curving Photoreal Earth below orbital plane!
-  const earth = createPhotorealEarth(52);
-  earth.group.position.set(-6, -56.5, -24);
-  dockScene.add(earth.group);
-
-  // High-Precision ISS Docking Station + Playable Crew Capsule
-  const stationObj = buildDockingStation(mats);
-  dockScene.add(stationObj.station);
-
-  const capsuleObj = buildCrewCapsule(mats);
-  dockScene.add(capsuleObj.craft);
-
-  const dockFracture = new FractureSystem(dockScene, 90);
 
   const dock = {
     state: "ready",
@@ -860,8 +920,7 @@ export function initCosmicArcade3D() {
     );
   }
 
-  function resetDock(autoStart = false) {
-    dockFracture.clear();
+  function resetDock(autoStart = false, deferSceneBuild = false) {
     dock.state = autoStart ? "playing" : "ready";
     dock.x = (Math.random() > 0.5 ? 1 : -1) * (2.6 + Math.random() * 1.4);
     dock.y = (Math.random() - 0.5) * 2.8;
@@ -896,6 +955,10 @@ export function initCosmicArcade3D() {
       if (startBtn) startBtn.textContent = "Initiate Approach";
     }
     syncDockHud();
+
+    if (deferSceneBuild && !autoStart && !dockScene) return;
+    ensureDockWorld();
+    dockFracture.clear();
   }
 
   function updateDock(dt) {
@@ -1039,13 +1102,15 @@ export function initCosmicArcade3D() {
     capsuleObj.rcsLight.intensity = rcsFiring ? 12 + Math.random() * 5 : 0;
 
     // Camera rigs for Orbital Dock
-    camera.fov = THREE.MathUtils.lerp(camera.fov, camRig === "close" ? 48 : 50, 0.12);
-    camera.updateProjectionMatrix();
+    const targetDockFov = camRig === "close" ? 48 : 50;
+    if (Math.abs(camera.fov - targetDockFov) > 0.02) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, targetDockFov, 0.12);
+      camera.updateProjectionMatrix();
+    }
     const sx = (Math.random() - 0.5) * shakeMag;
     const sy = (Math.random() - 0.5) * shakeMag;
 
     if (camRig === "close") {
-      // Authentic SpaceX first-person centerline cockpit camera!
       capsuleObj.craft.visible = false;
       camera.position.set(dock.x + sx * 0.2, dock.y + sy * 0.2, dock.z - 1.35);
       camera.lookAt(dock.x, dock.y, 0);
@@ -1053,12 +1118,13 @@ export function initCosmicArcade3D() {
     } else if (camRig === "cinema") {
       capsuleObj.craft.visible = true;
       const ang = globalT * 0.16;
-      camera.position.lerp(new THREE.Vector3(Math.cos(ang) * 14 + sx, 4.2 + sy, 7 + Math.sin(ang) * 9), 0.06);
+      _camTarget.set(Math.cos(ang) * 14 + sx, 4.2 + sy, 7 + Math.sin(ang) * 9);
+      camera.position.lerp(_camTarget, 0.06);
       camera.lookAt(0, -0.4, 2.5);
     } else {
-      // Heroic 3rd-person Chase view cleanly framing Crew Capsule + ISS + Earth curvature!
       capsuleObj.craft.visible = true;
-      camera.position.lerp(new THREE.Vector3(dock.x + 3.8 + sx, dock.y + 1.85 + sy, dock.z + 6.5), 0.18);
+      _camTarget.set(dock.x + 3.8 + sx, dock.y + 1.85 + sy, dock.z + 6.5);
+      camera.position.lerp(_camTarget, 0.18);
       camera.lookAt(dock.x * 0.4, dock.y * 0.4 - 0.25, dock.z * 0.25);
     }
   }
@@ -1080,6 +1146,15 @@ export function initCosmicArcade3D() {
       setHud,
       unlockPatch,
       addShake: (v) => { shakeMag = Math.max(shakeMag, v); },
+      onUiStateChange: () => {
+        if (mode === "survivors") {
+          if (isActivePlay()) ensureLoop();
+          else {
+            stopLoop();
+            scheduleStaticRender();
+          }
+        }
+      },
     },
   });
   activeScenes.survivors = brotato.scene;
@@ -1170,10 +1245,12 @@ export function initCosmicArcade3D() {
 
   function snapCameraForMode() {
     if (mode === "highway") {
+      if (!ego) return;
       camera.fov = 54;
       camera.position.set(ego.root.position.x * 0.78, 2.48, 7.65);
       camera.lookAt(ego.root.position.x * 0.68, 1.05, -18);
     } else if (mode === "dock") {
+      if (!capsuleObj) return;
       camera.fov = 50;
       capsuleObj.craft.visible = camRig !== "close";
       camera.position.set(dock.x + 3.8, dock.y + 1.85, dock.z + 6.5);
@@ -1187,26 +1264,108 @@ export function initCosmicArcade3D() {
     camera.updateProjectionMatrix();
   }
 
+  let staticRenderTimer = 0;
+
+  function isActivePlay() {
+    if (mode === "highway") return hwy.state === "playing";
+    if (mode === "dock") return dock.state === "playing";
+    const st = brotato.getState();
+    return st === "playing" || st === "waveclear";
+  }
+
+  function stopLoop() {
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  let shadowTick = 0;
+
+  function renderActiveScene(sc, forceShadow = false) {
+    applySceneRenderPass(sc);
+    if (forceShadow || (shadowTick++ & 1) === 0) {
+      renderer.shadowMap.needsUpdate = true;
+    }
+    const useBloom = bloomEnabled && renderPassMode === "pbr";
+    if (useBloom) {
+      renderPass.scene = sc;
+      bloomPass.enabled = true;
+      composer.render();
+    } else {
+      renderer.render(sc, camera);
+    }
+  }
+
+  function renderOneStaticFrame(force = false) {
+    if (!inView || document.hidden) return;
+    // Skip hidden 3D static render when opaque Brotato Shop modal or Hero Picker covers the stage!
+    if (!force && mode === "survivors") {
+      if (upgradeModal && !upgradeModal.hidden) return;
+      if (overlayEl && !overlayEl.classList.contains("is-hidden") && overlayEl.classList.contains("is-picker-mode")) return;
+    }
+    if (mode === "highway") {
+      if (!hwyScene) resetHighway(false, false);
+      snapCameraForMode();
+      updateHighway(0.016);
+    } else if (mode === "dock") {
+      if (!dockScene) resetDock(false, false);
+      snapCameraForMode();
+      updateDock(0.016);
+    } else {
+      snapCameraForMode();
+      updateSurvivors(0.016);
+    }
+    const sc = activeScenes[mode];
+    if (!sc) return;
+    renderActiveScene(sc, true);
+    drawHudOverlay();
+    if (fpsBadge) {
+      const passTag = renderPassMode === "pbr" ? "ACES PBR" : renderPassMode === "clay" ? "CLAY MESH" : "WIREFRAME";
+      fpsBadge.textContent = `WebGL2 · ${passTag} · READY`;
+    }
+  }
+
+  let staticRenderRaf = 0;
+  function scheduleStaticRender(delayMs = 120, force = false) {
+    if (staticRenderTimer) { clearTimeout(staticRenderTimer); staticRenderTimer = 0; }
+    if (staticRenderRaf) { cancelAnimationFrame(staticRenderRaf); staticRenderRaf = 0; }
+    // Wait until after the clicked UI button paints (2 rAFs) + brief settle before rendering the background 3D frame!
+    staticRenderRaf = requestAnimationFrame(() => {
+      staticRenderRaf = requestAnimationFrame(() => {
+        staticRenderRaf = 0;
+        staticRenderTimer = setTimeout(() => {
+          staticRenderTimer = 0;
+          if (!isActivePlay() && inView && !document.hidden) {
+            renderOneStaticFrame(force);
+          }
+        }, delayMs);
+      });
+    });
+  }
+
   function switchArcadeMode(next) {
     mode = next;
+    stopLoop();
+    if (staticRenderTimer) { clearTimeout(staticRenderTimer); staticRenderTimer = 0; }
     if (hudCtx) hudCtx.clearRect(0, 0, W, H);
     modeBtns.forEach((b) => {
       const on = b.dataset.arcadeMode === mode;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", String(on));
     });
-    if (mode === "highway") resetHighway(false);
-    else if (mode === "dock") resetDock(false);
+    // Update UI & tab state instantaneously (<1ms); defer heavy lazy 3D scene build/render until after first paint!
+    if (mode === "highway") resetHighway(false, true);
+    else if (mode === "dock") resetDock(false, true);
     else resetSurvivors(false);
-    snapCameraForMode();
-    ensureLoop();
+    scheduleStaticRender(45);
   }
 
   function resize() {
     const r = stage.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width));
     H = Math.max(1, Math.round(r.height));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
@@ -1214,17 +1373,18 @@ export function initCosmicArcade3D() {
     renderer.setSize(W, H, false);
     composer.setPixelRatio(dpr);
     composer.setSize(W, H);
-    bloomPass.resolution.set(W, H);
+    bloomPass.resolution.set(Math.max(1, Math.floor(W * 0.5)), Math.max(1, Math.floor(H * 0.5)));
 
     if (hudCanvas && hudCtx) {
       hudCanvas.width = Math.round(W * dpr);
       hudCanvas.height = Math.round(H * dpr);
       hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    if (!isActivePlay()) scheduleStaticRender(60);
   }
 
   function frame(ts) {
-    if (!inView || document.hidden) {
+    if (!inView || document.hidden || !isActivePlay()) {
       raf = 0;
       return;
     }
@@ -1239,10 +1399,8 @@ export function initCosmicArcade3D() {
     else updateSurvivors(dt);
 
     const sc = activeScenes[mode];
-    applySceneRenderPass(sc);
-    renderPass.scene = sc;
-    bloomPass.enabled = bloomEnabled && renderPassMode === "pbr";
-    composer.render();
+    if (!sc) { raf = 0; return; }
+    renderActiveScene(sc, false);
     drawHudOverlay();
 
     // Throttled FPS / Engine telemetry (every 600ms, zero DOM churn)
@@ -1257,11 +1415,22 @@ export function initCosmicArcade3D() {
       lastFpsTs = ts;
     }
 
-    raf = requestAnimationFrame(frame);
+    if (isActivePlay()) {
+      raf = requestAnimationFrame(frame);
+    } else {
+      raf = 0;
+    }
   }
 
   function ensureLoop() {
-    if (!inView || document.hidden || raf) return;
+    if (!inView || document.hidden) return;
+    if (!isActivePlay()) {
+      stopLoop();
+      scheduleStaticRender(40);
+      return;
+    }
+    if (raf) return;
+    if (staticRenderTimer) { clearTimeout(staticRenderTimer); staticRenderTimer = 0; }
     lastTs = 0;
     raf = requestAnimationFrame(frame);
   }
@@ -1277,15 +1446,18 @@ export function initCosmicArcade3D() {
         else if (m === "dock") resetDock(true);
         else resetSurvivors(true);
         snapCameraForMode();
+        ensureLoop();
       }
     },
     setRenderPass(pass) {
       renderPassMode = pass;
       renderBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.renderPass === pass));
+      if (!isActivePlay()) scheduleStaticRender(35);
     },
     setCameraRig(rig) {
       camRig = rig;
       camBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.camRig === rig));
+      if (!isActivePlay()) scheduleStaticRender(35);
     },
     debugInspectBattlefield() {
       if (mode !== "survivors") switchArcadeMode("survivors");
@@ -1325,20 +1497,24 @@ export function initCosmicArcade3D() {
     bloomEnabled = !bloomEnabled;
     bloomBtn.textContent = bloomEnabled ? "HDR Bloom: On" : "HDR Bloom: Off";
     bloomBtn.classList.toggle("is-active", bloomEnabled);
+    if (!isActivePlay()) scheduleStaticRender(35);
   });
 
   startBtn?.addEventListener("click", () => {
     if (mode === "highway") resetHighway(true);
     else if (mode === "dock") resetDock(true);
     else resetSurvivors(true);
+    snapCameraForMode();
     webglCanvas.focus({ preventScroll: true });
     ensureLoop();
   });
 
   resetBtn?.addEventListener("click", () => {
-    if (mode === "highway") resetHighway(false);
-    else if (mode === "dock") resetDock(false);
+    stopLoop();
+    if (mode === "highway") resetHighway(false, true);
+    else if (mode === "dock") resetDock(false, true);
     else resetSurvivors(false);
+    scheduleStaticRender(45);
   });
 
   fsBtn?.addEventListener("click", () => {
@@ -1413,11 +1589,11 @@ export function initCosmicArcade3D() {
   new IntersectionObserver((entries) => {
     inView = entries.some((e) => e.isIntersecting);
     if (inView) ensureLoop();
-    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  }, { threshold: 0.04 }).observe(stage);
+    else stopLoop();
+  }, { threshold: 0.15 }).observe(stage);
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (document.hidden) stopLoop();
     else ensureLoop();
   });
 

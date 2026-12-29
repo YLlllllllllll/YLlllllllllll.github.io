@@ -49,6 +49,9 @@
     let speedMul = 0.25; // 0.25x slow-mo so 18 ms vs 62 ms is visibly legible
     let width = 0;
     let height = 0;
+    let latBgGrad = null;
+    let lastSliderText = "";
+    let lastSliderSyncTs = 0;
     let inView = false;
     let raf = 0;
     let lastTs = 0;
@@ -88,14 +91,18 @@
       });
     }
 
-    function syncSliderUi() {
+    function syncSliderUi(force = false) {
+      const txt = `${simMs.toFixed(1)} ms`;
+      if (!force && txt === lastSliderText) return;
+      lastSliderText = txt;
       if (timeSlider) timeSlider.value = simMs.toFixed(1);
-      if (timeOut) timeOut.textContent = `${simMs.toFixed(1)} ms`;
+      if (timeOut) timeOut.textContent = txt;
     }
 
     function drawOrbitPulse(cx, cy, radius, progress, color, done, exceeded) {
       const startA = -Math.PI / 2;
       const endA = startA + clamp01(progress) * Math.PI * 2;
+      const activeCol = exceeded ? "#ff826b" : color;
 
       lctx.beginPath();
       lctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -105,21 +112,24 @@
 
       lctx.beginPath();
       lctx.arc(cx, cy, radius, startA, endA);
-      lctx.strokeStyle = exceeded ? "#ff826b" : color;
+      lctx.strokeStyle = activeCol;
       lctx.lineWidth = 6;
       lctx.lineCap = "round";
       lctx.stroke();
 
       const px = cx + Math.cos(endA) * radius;
       const py = cy + Math.sin(endA) * radius;
-      lctx.save();
+      // Fast layered glow ring (replaces expensive 2D canvas shadowBlur)
+      lctx.globalAlpha = 0.24;
+      lctx.fillStyle = activeCol;
+      lctx.beginPath();
+      lctx.arc(px, py, done ? 11 : 9.5, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.globalAlpha = 1;
       lctx.fillStyle = done ? "#fff9eb" : color;
-      lctx.shadowColor = exceeded ? "#ff826b" : color;
-      lctx.shadowBlur = 12;
       lctx.beginPath();
       lctx.arc(px, py, done ? 5.2 : 4.5, 0, Math.PI * 2);
       lctx.fill();
-      lctx.restore();
     }
 
     function clamp01(v) {
@@ -179,12 +189,7 @@
 
     function drawLatency() {
       if (!width || !height) return;
-      lctx.clearRect(0, 0, width, height);
-
-      const bg = lctx.createRadialGradient(width * 0.5, height * 0.34, 10, width * 0.5, height * 0.45, Math.max(width, height) * 0.75);
-      bg.addColorStop(0, "#0c1927");
-      bg.addColorStop(1, "#040810");
-      lctx.fillStyle = bg;
+      lctx.fillStyle = latBgGrad || "#060c16";
       lctx.fillRect(0, 0, width, height);
 
       // Top zone: Dual orbital signal race around selected budget gate
@@ -288,7 +293,10 @@
       // 1x = 16 ms sim per real sec; 0.25x = slow-mo inspection
       const rate = speedMul === 1 ? 16 : 6;
       simMs = (simMs + (dtMs / 1000) * rate) % CYCLE_MS;
-      syncSliderUi();
+      if (ts - lastSliderSyncTs >= 85) {
+        lastSliderSyncTs = ts;
+        syncSliderUi();
+      }
       drawLatency();
       raf = requestAnimationFrame(latFrame);
     }
@@ -307,6 +315,9 @@
       latCanvas.width = Math.round(width * dpr);
       latCanvas.height = Math.round(height * dpr);
       lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      latBgGrad = lctx.createRadialGradient(width * 0.5, height * 0.34, 10, width * 0.5, height * 0.45, Math.max(width, height) * 0.75);
+      latBgGrad.addColorStop(0, "#0c1927");
+      latBgGrad.addColorStop(1, "#040810");
       drawLatency();
     }
 
@@ -373,7 +384,7 @@
         cancelAnimationFrame(raf);
         raf = 0;
       }
-    }, { threshold: 0.05 }).observe(latCanvas);
+    }, { threshold: 0.22 }).observe(latCanvas);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -427,6 +438,8 @@
     let inView = false;
     let raf = 0;
     let phase = 0;
+    let cachedPathLen = 0;
+    let lastChipTs = 0;
 
     function layerShiftY(idx) {
       // Spread around middle layer (idx=2); at 0% tightly stacked, at 100% fully exploded
@@ -463,19 +476,16 @@
         if (pulseA) pulseA.setAttribute("fill", "#ff826b");
         if (pulseB) pulseB.setAttribute("fill", "#ff826b");
       }
+      cachedPathLen = flowPrimary ? flowPrimary.getTotalLength() : 0;
       positionPulses(phase);
     }
 
     function positionPulses(t) {
-      if (!flowPrimary || !pulseA || !pulseB) return;
-      const len = flowPrimary.getTotalLength();
-      if (!len) return;
-      const p1 = flowPrimary.getPointAtLength((t % 1) * len);
-      const p2 = flowPrimary.getPointAtLength(((t + 0.5) % 1) * len);
-      pulseA.setAttribute("cx", p1.x.toFixed(1));
-      pulseA.setAttribute("cy", p1.y.toFixed(1));
-      pulseB.setAttribute("cx", p2.x.toFixed(1));
-      pulseB.setAttribute("cy", p2.y.toFixed(1));
+      if (!flowPrimary || !pulseA || !pulseB || !cachedPathLen) return;
+      const p1 = flowPrimary.getPointAtLength((t % 1) * cachedPathLen);
+      const p2 = flowPrimary.getPointAtLength(((t + 0.5) % 1) * cachedPathLen);
+      pulseA.style.transform = `translate3d(${p1.x.toFixed(1)}px, ${p1.y.toFixed(1)}px, 0)`;
+      pulseB.style.transform = `translate3d(${p2.x.toFixed(1)}px, ${p2.y.toFixed(1)}px, 0)`;
     }
 
     function updateChipCopy() {
@@ -517,13 +527,17 @@
       });
     }
 
-    function chipFrame() {
+    function chipFrame(ts) {
       if (reducedMotion || !inView || currentLabTab !== "chip" || document.hidden) {
         raf = 0;
         return;
       }
-      phase = (phase + (mode === "zerocopy" ? 0.0085 : 0.0045)) % 1;
-      positionPulses(phase);
+      if (!lastChipTs || ts - lastChipTs >= 45) {
+        const stepMul = lastChipTs ? Math.min(3.5, (ts - lastChipTs) / 16.67) : 1;
+        lastChipTs = ts;
+        phase = (phase + (mode === "zerocopy" ? 0.0085 : 0.0045) * stepMul) % 1;
+        positionPulses(phase);
+      }
       raf = requestAnimationFrame(chipFrame);
     }
 
@@ -567,7 +581,7 @@
       inView = entries.some((e) => e.isIntersecting);
       if (inView && currentLabTab === "chip") ensureChipLoop();
       else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }, { threshold: 0.05 }).observe(chipSvg);
+    }, { threshold: 0.22 }).observe(chipSvg);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -864,6 +878,8 @@
 
     let width = 0;
     let height = 0;
+    let matBgGrad = null;
+    let lastMatDrawTs = 0;
     let scale = 52;
     let inView = false;
     let raf = 0;
@@ -980,9 +996,11 @@
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 5;
+      lineBetween(origin, head);
+      ctx.globalAlpha = 1;
       ctx.lineWidth = 1.8;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 9;
       lineBetween(origin, head);
       ctx.beginPath();
       ctx.moveTo(head.x, head.y);
@@ -990,7 +1008,6 @@
       ctx.lineTo(head.x - Math.cos(angle + 0.42) * headSize, head.y - Math.sin(angle + 0.42) * headSize);
       ctx.closePath();
       ctx.fill();
-      ctx.shadowBlur = 0;
       ctx.font = "500 11px 'IBM Plex Mono', monospace";
       ctx.fillText(label, head.x + Math.cos(angle) * 10 + 4, head.y + Math.sin(angle) * 10 + 4);
       ctx.restore();
@@ -998,11 +1015,7 @@
 
     function drawMatrix(now) {
       if (!width || !height) return;
-      ctx.clearRect(0, 0, width, height);
-      const background = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) * 0.65);
-      background.addColorStop(0, "rgba(13,26,38,0.92)");
-      background.addColorStop(1, "rgba(3,7,13,0.98)");
-      ctx.fillStyle = background;
+      ctx.fillStyle = matBgGrad || "#050b14";
       ctx.fillRect(0, 0, width, height);
 
       // Reference grid
@@ -1090,13 +1103,14 @@
         ctx.beginPath();
         ctx.arc(p0.x, p0.y, 2.3, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = "rgba(242,198,109,0.26)";
+        ctx.beginPath();
+        ctx.arc(p1.x, p1.y, 7.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = "rgba(242,198,109,0.95)";
-        ctx.shadowColor = "rgba(242,198,109,0.85)";
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(p1.x, p1.y, 3.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.shadowBlur = 0;
       }
       ctx.restore();
 
@@ -1121,7 +1135,9 @@
         dirty = true;
       }
 
-      if (dirty || (!reducedMotion && isMatrixActive())) {
+      const wantFrame = dirty || morph || dragKey || (!reducedMotion && isMatrixActive() && now - lastMatDrawTs >= 32);
+      if (wantFrame) {
+        lastMatDrawTs = now;
         drawMatrix(now);
         dirty = false;
       }
@@ -1140,6 +1156,9 @@
       matrixCanvas.width = Math.round(width * dpr);
       matrixCanvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      matBgGrad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) * 0.65);
+      matBgGrad.addColorStop(0, "rgba(13,26,38,0.92)");
+      matBgGrad.addColorStop(1, "rgba(3,7,13,0.98)");
       scale = Math.min(width, height) / 8.8;
       dirty = true;
       scheduleMatrixFrame();
@@ -1223,7 +1242,7 @@
       inView = entries.some((entry) => entry.isIntersecting);
       if (isMatrixActive()) scheduleMatrixFrame();
       else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }, { threshold: 0.05 }).observe(matrixCanvas);
+    }, { threshold: 0.22 }).observe(matrixCanvas);
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -1904,10 +1923,36 @@
     }
   }
 
+  const preloadedAtlasImgs = new Map();
+  let atlasPreloadTriggered = false;
+  function preloadAtlasSculptures() {
+    if (atlasPreloadTriggered) return;
+    atlasPreloadTriggered = true;
+    for (const key of Object.keys(problems)) {
+      const src = problems[key].image;
+      if (!src || preloadedAtlasImgs.has(src)) continue;
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      preloadedAtlasImgs.set(src, im);
+      if (typeof im.decode === "function") im.decode().catch(() => {});
+    }
+  }
+  if (atlasPanel && "IntersectionObserver" in window) {
+    const atlasIo = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        atlasIo.disconnect();
+        preloadAtlasSculptures();
+      }
+    }, { rootMargin: "420px 0px", threshold: 0.01 });
+    atlasIo.observe(atlasPanel);
+  }
+
   function selectProblem(key, focusTab = false) {
     const problem = problems[key];
     const tab = atlasTabs.find((item) => item.dataset.problem === key);
     if (!problem || !tab || !atlasPanel) return;
+    preloadAtlasSculptures();
     atlasTabs.forEach((item) => {
       const selected = item === tab;
       item.classList.toggle("is-active", selected);
@@ -1918,10 +1963,12 @@
     atlasPanel.dataset.problem = key;
     atlasPanel.classList.toggle("is-solved", key === "poincare");
     if (atlasFields.image && problem.image) {
-      atlasFields.image.classList.add("is-swapping");
+      const cached = preloadedAtlasImgs.get(problem.image);
+      const ready = Boolean(cached && cached.complete && cached.naturalWidth > 0);
+      if (!ready) atlasFields.image.classList.add("is-swapping");
       atlasFields.image.src = problem.image;
       atlasFields.image.alt = problem.alt || problem.title;
-      requestAnimationFrame(() => atlasFields.image?.classList.remove("is-swapping"));
+      if (!ready) requestAnimationFrame(() => atlasFields.image?.classList.remove("is-swapping"));
     }
     if (atlasFields.caption && problem.caption) atlasFields.caption.textContent = problem.caption;
     if (atlasFields.index) atlasFields.index.textContent = `Problem ${problem.index} / 07`;

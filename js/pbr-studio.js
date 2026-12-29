@@ -5,8 +5,9 @@
 import * as THREE from "./vendor/three/three.module.min.js";
 
 function hash2(x, y) {
-  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-  return s - Math.floor(s);
+  let h = (Math.imul((x * 131) | 0, 374761393) + Math.imul((y * 197) | 0, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) * 2.3283064365386963e-10;
 }
 
 function smoothNoise(x, y, periodX = 256, periodY = 256) {
@@ -89,7 +90,7 @@ function makeCanvasTex(canvas, srgb = true, repeatX = 1, repeatY = 1) {
    1. Wet Rain-Slicked Highway Asphalt (Albedo + Normal + Puddle Roughness)
    --------------------------------------------------------------------------- */
 export function createWetAsphaltMaps() {
-  const size = 512;
+  const size = 256;
   const albCanvas = document.createElement("canvas");
   albCanvas.width = albCanvas.height = size;
   const albCtx = albCanvas.getContext("2d");
@@ -140,21 +141,24 @@ export function createWetAsphaltMaps() {
   roughCtx.putImageData(roughImg, 0, 0);
 
   // Crisp shoulder lines (warm reflective gold-amber) & dashed lane dividers (cool cyan-white)
+  const sw = Math.max(3, Math.round(size * 0.014));
   albCtx.fillStyle = "rgba(244, 186, 82, 0.88)";
-  albCtx.fillRect(Math.round(size * 0.045), 0, 7, size);
-  albCtx.fillRect(Math.round(size * 0.955) - 7, 0, 7, size);
+  albCtx.fillRect(Math.round(size * 0.045), 0, sw, size);
+  albCtx.fillRect(Math.round(size * 0.955) - sw, 0, sw, size);
 
   albCtx.fillStyle = "rgba(218, 240, 255, 0.86)";
   const div1 = Math.round(size * 0.352);
   const div2 = Math.round(size * 0.648);
-  for (let y = 18; y < size; y += 128) {
-    albCtx.fillRect(div1 - 3, y, 6, 62);
-    albCtx.fillRect(div2 - 3, y, 6, 62);
+  const stepY = Math.round(size * 0.25);
+  const dashH = Math.round(size * 0.12);
+  for (let y = Math.round(size * 0.035); y < size; y += stepY) {
+    albCtx.fillRect(div1 - 2, y, 4, dashH);
+    albCtx.fillRect(div2 - 2, y, 4, dashH);
   }
   // Reflective paint has slightly lower roughness
   roughCtx.fillStyle = "rgb(75,75,75)";
-  roughCtx.fillRect(Math.round(size * 0.045), 0, 7, size);
-  roughCtx.fillRect(Math.round(size * 0.955) - 7, 0, 7, size);
+  roughCtx.fillRect(Math.round(size * 0.045), 0, sw, size);
+  roughCtx.fillRect(Math.round(size * 0.955) - sw, 0, sw, size);
 
   const map = makeCanvasTex(albCanvas, true, 1, 16);
   const roughnessMap = makeCanvasTex(roughCanvas, false, 1, 16);
@@ -167,7 +171,7 @@ export function createWetAsphaltMaps() {
    2. Brushed Aerospace Titanium Panels (Hull Plates, Seams, Rivets)
    --------------------------------------------------------------------------- */
 export function createTitaniumPanelMaps() {
-  const size = 512;
+  const size = 256;
   const albC = document.createElement("canvas");
   albC.width = albC.height = size;
   const alb = albC.getContext("2d");
@@ -193,10 +197,10 @@ export function createTitaniumPanelMaps() {
   }
 
   // Fine directional brushed streaks
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 650; i++) {
     const y = Math.random() * size;
     const x = Math.random() * size;
-    const len = 28 + Math.random() * 90;
+    const len = 14 + Math.random() * 45;
     const bright = Math.random() > 0.5;
     alb.fillStyle = bright ? "rgba(255,255,255,0.045)" : "rgba(15,22,35,0.055)";
     alb.fillRect(x, y, len, 1);
@@ -204,9 +208,9 @@ export function createTitaniumPanelMaps() {
 
   // Deep machined seams & rivets
   alb.strokeStyle = "rgba(18, 24, 34, 0.72)";
-  alb.lineWidth = 2;
+  alb.lineWidth = 1.4;
   rgh.strokeStyle = "rgb(190,190,190)";
-  rgh.lineWidth = 3;
+  rgh.lineWidth = 2;
   for (let i = 0; i <= cols; i++) {
     alb.beginPath(); alb.moveTo(i * pw, 0); alb.lineTo(i * pw, size); alb.stroke();
     rgh.beginPath(); rgh.moveTo(i * pw, 0); rgh.lineTo(i * pw, size); rgh.stroke();
@@ -220,8 +224,8 @@ export function createTitaniumPanelMaps() {
   for (let py = 0; py < rows; py++) {
     for (let px = 0; px < cols; px++) {
       const rx = px * pw, ry = py * ph;
-      for (const [dx, dy] of [[10, 10], [pw - 10, 10], [10, ph - 10], [pw - 10, ph - 10], [pw * 0.5, 10], [pw * 0.5, ph - 10]]) {
-        alb.beginPath(); alb.arc(rx + dx, ry + dy, 2.2, 0, Math.PI * 2); alb.fill();
+      for (const [dx, dy] of [[6, 6], [pw - 6, 6], [6, ph - 6], [pw - 6, ph - 6], [pw * 0.5, 6], [pw * 0.5, ph - 6]]) {
+        alb.beginPath(); alb.arc(rx + dx, ry + dy, 1.4, 0, Math.PI * 2); alb.fill();
       }
     }
   }
@@ -364,7 +368,7 @@ export function createCarbonFiberMaps() {
    inlay medallions, and ultra-subtle low-glare arcane runes tiled across a huge 144m world.
    --------------------------------------------------------------------------- */
 export function createSiliconDieMaps() {
-  const size = 512;
+  const size = 256;
   const albC = document.createElement("canvas");
   albC.width = albC.height = size;
   const alb = albC.getContext("2d");
@@ -455,35 +459,38 @@ export function createSiliconDieMaps() {
 
   // Subtle hand-carved cracks across random flagstones
   alb.strokeStyle = "rgba(8, 11, 18, 0.55)";
-  alb.lineWidth = 1.4;
-  for (let c = 0; c < 18; c++) {
+  alb.lineWidth = 1.2;
+  for (let c = 0; c < 14; c++) {
     let cx = hash2(c * 3.1, 1.7) * size;
     let cy = hash2(2.9, c * 4.3) * size;
     alb.beginPath();
     alb.moveTo(cx, cy);
     for (let s = 0; s < 4; s++) {
-      cx += (hash2(c + s * 2.1, s * 7.3) - 0.5) * 28;
-      cy += (hash2(s * 5.7, c + s * 3.3) - 0.5) * 28;
+      cx += (hash2(c + s * 2.1, s * 7.3) - 0.5) * (size * 0.055);
+      cy += (hash2(s * 5.7, c + s * 3.3) - 0.5) * (size * 0.055);
       alb.lineTo(cx, cy);
     }
     alb.stroke();
   }
 
   // Tarnished antique bronze inlaid geometric cathedral border & runic diamond accents
+  const pad = Math.round(size * 0.036);
+  const rad = Math.round(size * 0.135);
+  const dia = Math.round(size * 0.165);
   alb.strokeStyle = "rgba(182, 148, 86, 0.26)";
-  alb.lineWidth = 2.4;
-  alb.strokeRect(18, 18, size - 36, size - 36);
+  alb.lineWidth = 1.6;
+  alb.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
 
   // Center antique bronze compass rosette inlaid in the stonework
   const mid = size * 0.5;
   alb.strokeStyle = "rgba(188, 152, 88, 0.22)";
-  alb.lineWidth = 2;
+  alb.lineWidth = 1.5;
   alb.beginPath();
-  alb.arc(mid, mid, 68, 0, Math.PI * 2);
+  alb.arc(mid, mid, rad, 0, Math.PI * 2);
   alb.stroke();
   alb.beginPath();
-  alb.moveTo(mid, mid - 84); alb.lineTo(mid + 84, mid);
-  alb.lineTo(mid, mid + 84); alb.lineTo(mid - 84, mid);
+  alb.moveTo(mid, mid - dia); alb.lineTo(mid + dia, mid);
+  alb.lineTo(mid, mid + dia); alb.lineTo(mid - dia, mid);
   alb.closePath();
   alb.stroke();
 
@@ -491,14 +498,14 @@ export function createSiliconDieMaps() {
   em.fillStyle = "#000000";
   em.fillRect(0, 0, size, size);
   em.strokeStyle = "rgba(110, 195, 185, 0.24)";
-  em.lineWidth = 1.6;
+  em.lineWidth = 1.2;
   em.beginPath();
-  em.arc(mid, mid, 68, 0, Math.PI * 2);
+  em.arc(mid, mid, rad, 0, Math.PI * 2);
   em.stroke();
   em.fillStyle = "rgba(218, 178, 96, 0.34)";
-  for (const [rx, ry] of [[mid, mid - 84], [mid + 84, mid], [mid, mid + 84], [mid - 84, mid], [18, 18], [size - 18, 18], [18, size - 18], [size - 18, size - 18]]) {
+  for (const [rx, ry] of [[mid, mid - dia], [mid + dia, mid], [mid, mid + dia], [mid - dia, mid], [pad, pad], [size - pad, pad], [pad, size - pad], [size - pad, size - pad]]) {
     em.beginPath();
-    em.arc(rx, ry, 3.2, 0, Math.PI * 2);
+    em.arc(rx, ry, 2.2, 0, Math.PI * 2);
     em.fill();
   }
 
@@ -511,37 +518,10 @@ export function createSiliconDieMaps() {
 }
 
 /* ---------------------------------------------------------------------------
-   7. Tailored HDR PMREM Environment Probes (Dusk / Orbit / Silicon Studio)
+   7. Tailored HDR PMREM Environment Probes (On-Demand + Legacy Bundle)
    --------------------------------------------------------------------------- */
-export function buildEnvironmentProbes(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-
-  const makeProbe = (panels) => {
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(panels.bg);
-    for (const p of panels.lights) {
-      const geo = p.sphere
-        ? new THREE.SphereGeometry(p.s[0], 16, 12)
-        : new THREE.PlaneGeometry(p.s[0], p.s[1]);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(p.c).multiplyScalar(p.i),
-        side: THREE.DoubleSide,
-      });
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(p.p[0], p.p[1], p.p[2]);
-      if (p.look) m.lookAt(0, 0, 0);
-      envScene.add(m);
-    }
-    const rt = pmrem.fromScene(envScene, 0.035);
-    envScene.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-      if (o.material) o.material.dispose();
-    });
-    return rt.texture;
-  };
-
-  const dusk = makeProbe({
+const PROBE_CONFIGS = {
+  dusk: {
     bg: 0x090d1a,
     lights: [
       { p: [0, 2.2, -16], s: [24, 6], c: 0xff8644, i: 3.4, look: true },
@@ -551,9 +531,8 @@ export function buildEnvironmentProbes(renderer) {
       { p: [12, 6, 4], s: [12, 3], c: 0xffb366, i: 2.0, look: true },
       { p: [0, -10, 0], s: [24, 24], c: 0x101829, i: 0.9, look: true },
     ],
-  });
-
-  const orbit = makeProbe({
+  },
+  orbit: {
     bg: 0x02040a,
     lights: [
       { p: [16, 9, 10], s: [3.2], c: 0xfff3dd, i: 7.5, sphere: true },
@@ -561,9 +540,8 @@ export function buildEnvironmentProbes(renderer) {
       { p: [-10, -8, -8], s: [16, 12], c: 0x7ce6d4, i: 1.4, look: true },
       { p: [-14, 10, -10], s: [10, 6], c: 0x2d436e, i: 0.7, look: true },
     ],
-  });
-
-  const silicon = makeProbe({
+  },
+  silicon: {
     bg: 0x111724,
     lights: [
       { p: [-10, 14, 10], s: [18, 5], c: 0x9fdcd4, i: 1.45, look: true },
@@ -571,10 +549,46 @@ export function buildEnvironmentProbes(renderer) {
       { p: [0, 16, 0], s: [14, 14], c: 0xc8d6ec, i: 1.05, look: true },
       { p: [0, -12, 0], s: [20, 20], c: 0x1d283b, i: 0.85, look: true },
     ],
-  });
+  },
+};
 
-  pmrem.dispose();
-  return { dusk, orbit, silicon };
+const pmremCache = new WeakMap();
+export function buildEnvironmentProbe(renderer, kind) {
+  const panels = PROBE_CONFIGS[kind] || PROBE_CONFIGS.silicon;
+  let pmrem = pmremCache.get(renderer);
+  if (!pmrem) {
+    pmrem = new THREE.PMREMGenerator(renderer);
+    pmremCache.set(renderer, pmrem);
+  }
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(panels.bg);
+  for (const p of panels.lights) {
+    const geo = p.sphere
+      ? new THREE.SphereGeometry(p.s[0], 14, 10)
+      : new THREE.PlaneGeometry(p.s[0], p.s[1]);
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(p.c).multiplyScalar(p.i),
+      side: THREE.DoubleSide,
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(p.p[0], p.p[1], p.p[2]);
+    if (p.look) m.lookAt(0, 0, 0);
+    envScene.add(m);
+  }
+  const rt = pmrem.fromScene(envScene, 0.035);
+  envScene.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  });
+  return rt.texture;
+}
+
+export function buildEnvironmentProbes(renderer) {
+  return {
+    dusk: buildEnvironmentProbe(renderer, "dusk"),
+    orbit: buildEnvironmentProbe(renderer, "orbit"),
+    silicon: buildEnvironmentProbe(renderer, "silicon"),
+  };
 }
 
 /* ---------------------------------------------------------------------------
@@ -720,12 +734,12 @@ export function createPhotorealEarth(radius = 36) {
       }
       float fbm3(vec3 p) {
         float v = 0.0, a = 0.5;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
           v += a * noise3(p);
-          p *= 2.04;
+          p *= 2.08;
           a *= 0.5;
         }
-        return v;
+        return v * 1.142857;
       }
 
       void main() {
@@ -752,13 +766,12 @@ export function createPhotorealEarth(radius = 36) {
         landCol = mix(landCol, vec3(0.75, 0.78, 0.82), mountain * 0.7);
         vec3 surface = mix(oceanCol, landCol, landMask);
 
-        // High-contrast swirling cyclonic cloud deck
+        // High-contrast swirling cyclonic cloud deck (fast 2-pass warp)
         vec3 cp = sp;
         cp.xz = mat2(cos(uTime * 0.008), -sin(uTime * 0.008), sin(uTime * 0.008), cos(uTime * 0.008)) * cp.xz;
         float warp = fbm3(cp * 3.1 + vec3(1.7, -0.9, 2.3));
-        float swirl = fbm3(cp * 6.2 + vec3(warp * 1.55, -warp * 0.9, warp * 1.25));
-        float detail = fbm3(cp * 14.5 + vec3(warp));
-        float clouds = smoothstep(0.49, 0.72, swirl * 0.75 + detail * 0.25);
+        float swirl = fbm3(cp * 6.8 + vec3(warp * 1.55, -warp * 0.9, warp * 1.25));
+        float clouds = smoothstep(0.49, 0.72, swirl);
 
         float ndl = dot(N, L);
         float day = smoothstep(-0.14, 0.16, ndl);
@@ -775,10 +788,13 @@ export function createPhotorealEarth(radius = 36) {
         float term = exp(-pow(ndl * 6.5, 2.0));
         dayCol += vec3(0.95, 0.36, 0.12) * term * 0.28;
 
-        // Golden night-side city lights on land
-        float cityNoise = fbm3(sp * 24.0);
-        float cities = smoothstep(0.68, 0.82, cityNoise) * landMask * (1.0 - clouds * 0.75) * (1.0 - day);
-        vec3 nightCol = vec3(0.01, 0.02, 0.05) + vec3(1.4, 0.95, 0.42) * cities * 1.3;
+        // Golden night-side city lights on land (computed only on night side!)
+        vec3 nightCol = vec3(0.01, 0.02, 0.05);
+        if (day < 0.98 && landMask > 0.05) {
+          float cityNoise = noise3(sp * 26.0) * 0.65 + noise3(sp * 52.0) * 0.35;
+          float cities = smoothstep(0.66, 0.80, cityNoise) * landMask * (1.0 - clouds * 0.75) * (1.0 - day);
+          nightCol += vec3(1.4, 0.95, 0.42) * cities * 1.3;
+        }
 
         // Atmospheric Rayleigh Fresnel rim
         float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
@@ -790,7 +806,7 @@ export function createPhotorealEarth(radius = 36) {
     `,
   });
 
-  const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), surfaceMat);
+  const earthMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 36), surfaceMat);
   group.add(earthMesh);
 
   // Outer additive Rayleigh scattering halo shell

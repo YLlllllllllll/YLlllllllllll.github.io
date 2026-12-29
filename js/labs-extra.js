@@ -358,7 +358,7 @@
       inView = entries.some((e) => e.isIntersecting);
       if (inView && activeLabTab === "bev") ensureBevLoop();
       else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }, { threshold: 0.05 }).observe(bevCanvas);
+    }, { threshold: 0.22 }).observe(bevCanvas);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
       else ensureBevLoop();
@@ -397,6 +397,17 @@
     const sigma = 10.0, beta = 8.0 / 3.0;
     let lorA = [1.0, 1.0, 1.0], lorB = [1.0001, 1.0, 1.0];
     let trailA = [], trailB = [];
+    let defaultLorenzSnap = null;
+    let lastChaosStatTs = 0;
+    let lastStatAText = "", lastStatBText = "";
+
+    function writeChaosStats(aTxt, bTxt, force = false) {
+      const now = performance.now();
+      if (!force && now - lastChaosStatTs < 100) return;
+      lastChaosStatTs = now;
+      if (statA && aTxt !== lastStatAText) { lastStatAText = aTxt; statA.textContent = aTxt; }
+      if (statB && bTxt !== lastStatBText) { lastStatBText = bTxt; statB.textContent = bTxt; }
+    }
 
     // 2. 3-Body Figure-8 initial conditions (Chenciner & Montgomery 2000)
     let bodies = [];
@@ -411,37 +422,62 @@
       return [r * Math.cos(2 * Math.PI * u2), r * Math.sin(2 * Math.PI * u2)];
     });
 
+    function rk4LorStep(x, y, z, h, out) {
+      const k1x = sigma * (y - x), k1y = x * (rho - z) - y, k1z = x * y - beta * z;
+      const x2 = x + h * 0.5 * k1x, y2 = y + h * 0.5 * k1y, z2 = z + h * 0.5 * k1z;
+      const k2x = sigma * (y2 - x2), k2y = x2 * (rho - z2) - y2, k2z = x2 * y2 - beta * z2;
+      const x3 = x + h * 0.5 * k2x, y3 = y + h * 0.5 * k2y, z3 = z + h * 0.5 * k2z;
+      const k3x = sigma * (y3 - x3), k3y = x3 * (rho - z3) - y3, k3z = x3 * y3 - beta * z3;
+      const x4 = x + h * k3x, y4 = y + h * k3y, z4 = z + h * k3z;
+      const k4x = sigma * (y4 - x4), k4y = x4 * (rho - z4) - y4, k4z = x4 * y4 - beta * z4;
+      const s6 = h / 6;
+      out[0] = x + s6 * (k1x + 2 * k2x + 2 * k3x + k4x);
+      out[1] = y + s6 * (k1y + 2 * k2y + 2 * k3y + k4y);
+      out[2] = z + s6 * (k1z + 2 * k2z + 2 * k3z + k4z);
+    }
+
     function resetLorenz() {
+      // Instant O(1) snapshot restore when at default rho=28 (zero sync compute on Reset click!)
+      if (Math.abs(rho - 28.0) < 0.01 && defaultLorenzSnap) {
+        lorA = defaultLorenzSnap.lorA.slice();
+        lorB = defaultLorenzSnap.lorB.slice();
+        trailA = defaultLorenzSnap.trailA.slice();
+        trailB = defaultLorenzSnap.trailB.slice();
+        return;
+      }
       lorA = [1.0, 1.0, 20.0];
       lorB = [1.0001, 1.0, 20.0];
       trailA = [];
       trailB = [];
-      // Warm up 2600 steps (ε₀ = 10⁻⁴) so both butterfly wings & opposite-wing divergence are vivid immediately
-      for (let i = 0; i < 2600; i++) stepLorenz(0.006);
-    }
-
-    function derivLor(s) {
-      return [sigma * (s[1] - s[0]), s[0] * (rho - s[2]) - s[1], s[0] * s[1] - beta * s[2]];
-    }
-
-    function rk4Lor(s, h) {
-      const k1 = derivLor(s);
-      const k2 = derivLor([s[0] + h * 0.5 * k1[0], s[1] + h * 0.5 * k1[1], s[2] + h * 0.5 * k1[2]]);
-      const k3 = derivLor([s[0] + h * 0.5 * k2[0], s[1] + h * 0.5 * k2[1], s[2] + h * 0.5 * k2[2]]);
-      const k4 = derivLor([s[0] + h * k3[0], s[1] + h * k3[1], s[2] + h * k3[2]]);
-      return [
-        s[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
-        s[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
-        s[2] + (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]),
-      ];
+      // Zero-allocation scalar warm-up (1750 steps, keep final 750 points for vivid twin wings)
+      let ax = 1.0, ay = 1.0, az = 20.0;
+      let bx = 1.0001, by = 1.0, bz = 20.0;
+      const tmp = [0, 0, 0];
+      for (let i = 0; i < 1750; i++) {
+        rk4LorStep(ax, ay, az, 0.0072, tmp); ax = tmp[0]; ay = tmp[1]; az = tmp[2];
+        rk4LorStep(bx, by, bz, 0.0072, tmp); bx = tmp[0]; by = tmp[1]; bz = tmp[2];
+        if (i >= 1000) {
+          trailA.push([ax, ay, az]);
+          trailB.push([bx, by, bz]);
+        }
+      }
+      lorA = [ax, ay, az];
+      lorB = [bx, by, bz];
+      if (Math.abs(rho - 28.0) < 0.01 && !defaultLorenzSnap) {
+        defaultLorenzSnap = { lorA: lorA.slice(), lorB: lorB.slice(), trailA: trailA.slice(), trailB: trailB.slice() };
+      }
     }
 
     function stepLorenz(h) {
-      lorA = rk4Lor(lorA, h);
-      lorB = rk4Lor(lorB, h);
+      const nextA = [0, 0, 0];
+      const nextB = [0, 0, 0];
+      rk4LorStep(lorA[0], lorA[1], lorA[2], h, nextA);
+      rk4LorStep(lorB[0], lorB[1], lorB[2], h, nextB);
+      lorA = nextA;
+      lorB = nextB;
       trailA.push(lorA);
       trailB.push(lorB);
-      if (trailA.length > 1400) { trailA.shift(); trailB.shift(); }
+      if (trailA.length > 750) { trailA.shift(); trailB.shift(); }
     }
 
     function resetThreeBody(perturb = 0) {
@@ -512,8 +548,7 @@
         ctx.fillStyle = "#f0c14b"; ctx.beginPath(); ctx.arc(headB.x, headB.y, 4, 0, Math.PI * 2); ctx.fill();
 
         const sep = Math.hypot(lorA[0] - lorB[0], lorA[1] - lorB[1], lorA[2] - lorB[2]);
-        if (statA) statA.textContent = `Δ = ${sep.toFixed(2)}`;
-        if (statB) statB.textContent = `ρ = ${rho.toFixed(1)}`;
+        writeChaosStats(`Δ = ${sep.toFixed(2)}`, `ρ = ${rho.toFixed(1)}`);
         ctx.fillStyle = "rgba(238,242,250,0.68)";
         ctx.font = "500 10.5px ui-monospace, monospace";
         ctx.fillText("LORENZ ATTRACTOR · ε₀ = 10⁻⁴ · DRAG TO ROTATE 3D", 12, 20);
@@ -534,8 +569,7 @@
           ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
         }
         const ke = 0.5 * bodies.reduce((s, b) => s + b.vx * b.vx + b.vy * b.vy, 0);
-        if (statA) statA.textContent = `KE = ${ke.toFixed(2)}`;
-        if (statB) statB.textContent = "G = 1, m = 1";
+        writeChaosStats(`KE = ${ke.toFixed(2)}`, "G = 1, m = 1");
         ctx.fillStyle = "rgba(238,242,250,0.68)";
         ctx.font = "500 10.5px ui-monospace, monospace";
         ctx.fillText("3-BODY FIGURE-8 ORBIT · CLICK PERTURB TO BREAK SYMMETRY", 12, 20);
@@ -580,8 +614,7 @@
         ctx.strokeStyle = "#ff826b"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - p2, cy - p2); ctx.stroke();
 
-        if (statA) statA.textContent = `λ₁=${l1.toFixed(2)}, λ₂=${l2.toFixed(2)}`;
-        if (statB) statB.textContent = `PC1 Var: ${((l1 / 2) * 100).toFixed(0)}%`;
+        writeChaosStats(`λ₁=${l1.toFixed(2)}, λ₂=${l2.toFixed(2)}`, `PC1 Var: ${((l1 / 2) * 100).toFixed(0)}%`, true);
         ctx.fillStyle = "rgba(238,242,250,0.68)";
         ctx.font = "500 10.5px ui-monospace, monospace";
         ctx.fillText("BIVARIATE GAUSSIAN · 1σ/2σ/3σ COVARIANCE & PCA AXES", 12, 20);
@@ -622,7 +655,7 @@
     }
 
     function chaosFrame(ts) {
-      if (activeLabTab !== "chaos" || !inView || document.hidden) { raf = 0; return; }
+      if (activeLabTab !== "chaos" || !inView || document.hidden || mode === "gaussian") { raf = 0; return; }
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
@@ -640,7 +673,7 @@
     }
 
     function ensureChaosLoop() {
-      if (activeLabTab !== "chaos" || !inView || document.hidden || raf) return;
+      if (activeLabTab !== "chaos" || !inView || document.hidden || mode === "gaussian" || raf) return;
       lastTs = 0;
       raf = requestAnimationFrame(chaosFrame);
     }
@@ -696,23 +729,26 @@
     chaosCanvas.addEventListener("pointerup", () => { dragging = false; });
 
     listeners.push((tab) => {
-      if (tab === "chaos") requestAnimationFrame(() => { resizeChaos(); ensureChaosLoop(); });
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (tab === "chaos") {
+        if (!trailA.length) resetLorenz();
+        if (!bodies.length) resetThreeBody(0);
+        requestAnimationFrame(() => { resizeChaos(); ensureChaosLoop(); });
+      } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     });
     new ResizeObserver(resizeChaos).observe(chaosCanvas);
     new IntersectionObserver((entries) => {
       inView = entries.some((e) => e.isIntersecting);
-      if (inView && activeLabTab === "chaos") ensureChaosLoop();
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-    }, { threshold: 0.05 }).observe(chaosCanvas);
+      if (inView && activeLabTab === "chaos") {
+        if (!trailA.length) resetLorenz();
+        if (!bodies.length) resetThreeBody(0);
+        ensureChaosLoop();
+      } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { threshold: 0.22 }).observe(chaosCanvas);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
       else ensureChaosLoop();
     });
 
-    resetLorenz();
-    resetThreeBody(0);
     syncChaosUi();
-    resizeChaos();
   }
 })();

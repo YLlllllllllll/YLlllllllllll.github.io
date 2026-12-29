@@ -9,33 +9,45 @@
   const progressBar = document.getElementById("scroll-progress");
   const navLinks = Array.from(document.querySelectorAll(".site-nav a[href^='#']"));
   const navSections = navLinks
-    .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) }))
+    .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")), top: 0 }))
     .filter((item) => item.el);
 
   let scrollTick = false;
   let wasScrolled = false;
+  let lastActiveNav = null;
+  let cachedMaxScroll = 1;
+
+  function refreshScrollMetrics() {
+    const doc = document.documentElement;
+    cachedMaxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    for (const item of navSections) {
+      item.top = item.el.offsetTop;
+    }
+  }
+
   function updateScrollUi() {
     scrollTick = false;
-    const doc = document.documentElement;
-    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+    const sy = window.scrollY;
+    const ratio = Math.max(0, Math.min(1, sy / cachedMaxScroll));
     if (progressBar) {
-      progressBar.style.width = `${(ratio * 100).toFixed(2)}%`;
+      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
-    const scrolledPastHero = window.scrollY > Math.min(360, window.innerHeight * 0.42);
+    const scrolledPastHero = sy > Math.min(340, window.innerHeight * 0.4);
     if (scrolledPastHero !== wasScrolled) {
       wasScrolled = scrolledPastHero;
       document.body.classList.toggle("is-scrolled", scrolledPastHero);
     }
 
-    const probe = window.scrollY + Math.min(200, window.innerHeight * 0.28);
+    const probe = sy + Math.min(200, window.innerHeight * 0.28);
     let current = null;
     for (const item of navSections) {
-      if (item.el.offsetTop <= probe) current = item;
+      if (item.top <= probe) current = item;
     }
-    for (const item of navSections) {
-      item.a.classList.toggle("is-active", item === current);
+    if (current !== lastActiveNav) {
+      if (lastActiveNav) lastActiveNav.a.classList.remove("is-active");
+      if (current) current.a.classList.add("is-active");
+      lastActiveNav = current;
     }
   }
 
@@ -49,7 +61,19 @@
     },
     { passive: true }
   );
-  window.addEventListener("resize", updateScrollUi, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      refreshScrollMetrics();
+      updateScrollUi();
+    },
+    { passive: true }
+  );
+  window.addEventListener("load", () => {
+    refreshScrollMetrics();
+    updateScrollUi();
+  });
+  refreshScrollMetrics();
   updateScrollUi();
 
   /* -----------------------------------------------------------------------
@@ -116,6 +140,7 @@
       if (panel) panel.hidden = !on;
     });
     window.dispatchEvent(new CustomEvent("lab:tabchange", { detail: { tab: tabName } }));
+    requestAnimationFrame(refreshScrollMetrics);
   }
 
   labTabs.forEach((btn) => {

@@ -106,22 +106,26 @@ export function createMaterialLibrary(maps) {
       metalness: 0.88,
       roughness: 0.46,
     }),
-    goldFoil: new THREE.MeshStandardMaterial({
-      map: maps.goldFoil.map,
-      normalMap: maps.goldFoil.normalMap,
-      normalScale: new THREE.Vector2(1.15, 1.15),
-      metalness: 0.95,
-      roughness: 0.24,
-    }),
-    solar: new THREE.MeshPhysicalMaterial({
-      map: maps.solar.map,
-      normalMap: maps.solar.normalMap,
-      normalScale: new THREE.Vector2(0.4, 0.4),
-      metalness: 0.45,
-      roughness: 0.16,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
-    }),
+    goldFoil: maps.goldFoil
+      ? new THREE.MeshStandardMaterial({
+          map: maps.goldFoil.map,
+          normalMap: maps.goldFoil.normalMap,
+          normalScale: new THREE.Vector2(1.15, 1.15),
+          metalness: 0.95,
+          roughness: 0.24,
+        })
+      : null,
+    solar: maps.solar
+      ? new THREE.MeshPhysicalMaterial({
+          map: maps.solar.map,
+          normalMap: maps.solar.normalMap,
+          normalScale: new THREE.Vector2(0.4, 0.4),
+          metalness: 0.45,
+          roughness: 0.16,
+          clearcoat: 0.9,
+          clearcoatRoughness: 0.08,
+        })
+      : null,
     whiteThermal: new THREE.MeshStandardMaterial({
       color: 0xd8e0eb,
       metalness: 0.18,

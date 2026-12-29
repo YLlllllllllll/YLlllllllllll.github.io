@@ -50,9 +50,20 @@ const MILESTONE_WAVES = new Set([3, 6, 9, 12, 15]);
 const ARENA_HALF = 46; // Massive 92m × 92m playable gothic cathedral expanse!
 
 export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
-  const { sfx, setHud, unlockPatch, addShake } = helpers;
+  const { sfx, setHud, unlockPatch, addShake, onUiStateChange } = helpers;
   const SURV_BEST_KEY = "yl_silicon_survivors_best_v1";
   let survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0) || 0;
+  const _camTarget = new THREE.Vector3();
+  const _burstPos = new THREE.Vector3();
+  let lastPillarSortX = 1e9;
+  let lastPillarSortZ = 1e9;
+  let cachedNearestPillars = [];
+  let cachedSetKey = "";
+  let cachedSetStats = null;
+  let persistTimer = 0;
+  let chassisPickerBuilt = false;
+  let weaponStarterBuilt = false;
+  let lastSideHeroKey = "";
 
   /* -------------------------------------------------------------------------
      Sprawling Gothic-Arcane Cathedral Foundry Scene (Vampire Survivors Mood)
@@ -66,7 +77,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   const keyLight = new THREE.DirectionalLight(0xcfe0ff, 1.55);
   keyLight.position.set(16, 30, 16);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(512, 512);
   keyLight.shadow.camera.near = 4;
   keyLight.shadow.camera.far = 75;
   keyLight.shadow.camera.left = -26;
@@ -461,7 +472,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   };
 
   function getEffectiveStats() {
-    const setB = computeWeaponSetStats(surv.weapons, surv.setMastery);
+    let wKey = surv.setMastery ? "M:" : ":";
+    for (let i = 0; i < surv.weapons.length; i++) wKey += surv.weapons[i].id + ",";
+    if (wKey !== cachedSetKey || !cachedSetStats) {
+      cachedSetKey = wKey;
+      cachedSetStats = computeWeaponSetStats(surv.weapons, surv.setMastery);
+    }
+    const setB = cachedSetStats;
     const frenzyAspd = surv.frenzyTimer > 0 ? 75 : 0;
     const frenzyMove = surv.frenzyTimer > 0 ? 30 : 0;
     const movePct = surv.movePct + setB.movePct + frenzyMove;
@@ -563,7 +580,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function persistRun() {
-    saveBrotatoRun(serializeRun());
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => {
+      persistTimer = 0;
+      saveBrotatoRun(serializeRun());
+    }, 0);
   }
 
   function addFloatText(x, y, z, text, color = "#dde4ef", size = 11) {
@@ -1214,6 +1235,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       if (ui.overlayTitle) ui.overlayTitle.textContent = `Score ${Math.floor(surv.score)}`;
       if (ui.overlayCopy) ui.overlayCopy.textContent = `Claim Map Shrines (N/E/S/W) and smash Braziers for Vacuum Magnets & Freeze Clocks! Best: ${Math.floor(survBest)}.`;
       if (ui.startBtn) ui.startBtn.textContent = "Start New Run";
+      onUiStateChange?.();
       return true;
     }
     return false;
@@ -1328,6 +1350,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     renderIntermissionModal();
     if (ui.upgradeModal) ui.upgradeModal.hidden = false;
     syncHud();
+    onUiStateChange?.();
   }
 
   function grantXp(amount) {
@@ -1349,10 +1372,14 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const eff = getEffectiveStats();
     if (ui.heroBadgeEl) {
       const ch = STARTER_CHASSIS.find((c) => c.id === surv.chassisId) || STARTER_CHASSIS[0];
-      const portrait = HERO_PORTRAITS[ch.id] || HERO_PORTRAITS.balanced;
-      ui.heroBadgeEl.innerHTML =
-        `<img class="hero-side-avatar" src="${portrait}" alt="${ch.name}" width="38" height="38" decoding="async" />` +
-        `<div class="hero-side-meta"><strong>${ch.name}</strong><span>${ch.tag} · LV ${surv.level}</span></div>`;
+      const nextHeroKey = `${ch.id}_${surv.level}`;
+      if (nextHeroKey !== lastSideHeroKey) {
+        lastSideHeroKey = nextHeroKey;
+        const portrait = HERO_PORTRAITS[ch.id] || HERO_PORTRAITS.balanced;
+        ui.heroBadgeEl.innerHTML =
+          `<img class="hero-side-avatar" src="${portrait}" alt="${ch.name}" width="38" height="38" decoding="async" />` +
+          `<div class="hero-side-meta"><strong>${ch.name}</strong><span>${ch.tag} · LV ${surv.level}</span></div>`;
+      }
     }
     if (ui.wepCountEl) ui.wepCountEl.textContent = String(surv.weapons.length);
     if (ui.wepMaxEl) ui.wepMaxEl.textContent = String(surv.maxSlots);
@@ -1689,7 +1716,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     if (!offer || offer.bought) return;
     offer.locked = !offer.locked;
     persistRun();
-    renderIntermissionModal();
+    // In-place surgical DOM toggle (zero innerHTML rebuild or image decode on Lock click!)
+    const lockBtn = ui.upgradeCardsEl?.querySelector(`[data-shop-lock="${idx}"]`);
+    const card = lockBtn?.closest(".upgrade-card");
+    if (lockBtn && card) {
+      card.classList.toggle("is-locked", offer.locked);
+      lockBtn.classList.toggle("is-locked", offer.locked);
+      lockBtn.textContent = offer.locked ? "🔒 Locked" : "Lock";
+    } else {
+      renderIntermissionModal();
+    }
     sfx.play("shopLock", offer.locked ? 1 : 0);
   }
 
@@ -1773,13 +1809,34 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     persistRun();
     syncHud();
     sfx.play("waveStart");
+    onUiStateChange?.();
   }
 
   /* -------------------------------------------------------------------------
      2-Step Brotato Launch Picker (10 Heroes w/ Portraits × 11 Weapons)
+     Built ONCE with event delegation; clicks toggle .is-selected in <0.1 ms!
      ------------------------------------------------------------------------- */
+  function syncChassisSelection() {
+    if (!ui.chassisPickerEl) return;
+    ui.chassisPickerEl.querySelectorAll("[data-chassis]").forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.chassis === selectedChassisId);
+    });
+  }
+
+  function syncWeaponStarterSelection() {
+    if (!ui.weaponStarterPickerEl) return;
+    ui.weaponStarterPickerEl.querySelectorAll("[data-starter-wep]").forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.starterWep === selectedWeaponId);
+    });
+  }
+
   function renderChassisPicker() {
     if (!ui.chassisPickerEl) return;
+    if (chassisPickerBuilt) {
+      syncChassisSelection();
+      return;
+    }
+    chassisPickerBuilt = true;
     ui.chassisPickerEl.innerHTML = STARTER_CHASSIS.map((c) => {
       const proLine = c.pros[0] || "";
       const conLine = c.cons[0] ? `<em class="ch-con">${c.cons[0]}</em>` : "";
@@ -1796,20 +1853,25 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         `</button>`
       );
     }).join("");
-    ui.chassisPickerEl.querySelectorAll("[data-chassis]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedChassisId = btn.dataset.chassis || "balanced";
-        const ch = STARTER_CHASSIS.find((x) => x.id === selectedChassisId);
-        if (ch?.defaultWeapon) selectedWeaponId = ch.defaultWeapon;
-        renderChassisPicker();
-        renderWeaponStarterPicker();
-        sfx.play("shopLock", 1);
-      });
+    ui.chassisPickerEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-chassis]");
+      if (!btn) return;
+      selectedChassisId = btn.dataset.chassis || "balanced";
+      const ch = STARTER_CHASSIS.find((x) => x.id === selectedChassisId);
+      if (ch?.defaultWeapon) selectedWeaponId = ch.defaultWeapon;
+      syncChassisSelection();
+      syncWeaponStarterSelection();
+      sfx.play("shopLock", 1);
     });
   }
 
   function renderWeaponStarterPicker() {
     if (!ui.weaponStarterPickerEl) return;
+    if (weaponStarterBuilt) {
+      syncWeaponStarterSelection();
+      return;
+    }
+    weaponStarterBuilt = true;
     const pills = WEAPONS_CATALOG.map((w) => {
       return (
         `<button type="button" class="starter-wep-pill ${w.id === selectedWeaponId ? "is-selected" : ""}" data-starter-wep="${w.id}" title="${w.desc}">` +
@@ -1822,12 +1884,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     ui.weaponStarterPickerEl.innerHTML =
       `<div class="starter-wep-label">STARTING WEAPON (11 WEAPONS · 4 SET CLASSES · 110 COMBOS)</div>` +
       `<div class="starter-wep-row">${pills}</div>`;
-    ui.weaponStarterPickerEl.querySelectorAll("[data-starter-wep]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedWeaponId = btn.dataset.starterWep || "railgun";
-        renderWeaponStarterPicker();
-        sfx.play("shopLock", 1);
-      });
+    ui.weaponStarterPickerEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-starter-wep]");
+      if (!btn) return;
+      selectedWeaponId = btn.dataset.starterWep || "railgun";
+      syncWeaponStarterSelection();
+      sfx.play("shopLock", 1);
     });
   }
 
@@ -2030,6 +2092,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
     if (ui.startBtn) ui.startBtn.textContent = saved ? "New Run" : "Start Wave 1";
     syncHud();
+    onUiStateChange?.();
   }
 
   function triggerDash(keys, pointer) {
@@ -2069,9 +2132,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     keyLight.target.position.set(surv.x, 0, surv.z);
 
     // Animate all 16 Gothic Pillar Torch Flames & assign the 4 nearest dynamic torch lights!
-    const nearestPillars = pillars
-      .map((p, idx) => ({ p, idx, dSq: (p.x - surv.x) ** 2 + (p.z - surv.z) ** 2 }))
-      .sort((a, b) => a.dSq - b.dSq);
+    if ((surv.x - lastPillarSortX) ** 2 + (surv.z - lastPillarSortZ) ** 2 > 0.64 || !cachedNearestPillars.length) {
+      lastPillarSortX = surv.x;
+      lastPillarSortZ = surv.z;
+      cachedNearestPillars = pillars
+        .map((p, idx) => ({ p, idx, dSq: (p.x - surv.x) ** 2 + (p.z - surv.z) ** 2 }))
+        .sort((a, b) => a.dSq - b.dSq);
+    }
     for (let i = 0; i < pillars.length; i++) {
       const p = pillars[i];
       if (p.flameOuter) {
@@ -2082,7 +2149,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       if (p.flameInner) p.flameInner.scale.set(1, 0.9 + Math.cos(globalT * 14 + i) * 0.12, 1);
     }
     for (let i = 0; i < torchLights.length; i++) {
-      const target = nearestPillars[i];
+      const target = cachedNearestPillars[i];
       if (target) {
         torchLights[i].position.set(target.p.x, 6.4, target.p.z);
         torchLights[i].intensity = 13.5 + Math.sin(globalT * 13 + i * 1.9) * 2.6;
@@ -2985,22 +3052,27 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
 
     // Smooth Tracking Tactical Camera across the 96m Gothic Cathedral!
-    camera.fov = THREE.MathUtils.lerp(camera.fov, 48, 0.12);
-    camera.updateProjectionMatrix();
+    if (Math.abs(camera.fov - 48) > 0.02) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, 48, 0.12);
+      camera.updateProjectionMatrix();
+    }
     const sx = (Math.random() - 0.5) * shakeMag;
     const sy = (Math.random() - 0.5) * shakeMag;
     const leadX = surv.vx * 0.16;
     const leadZ = surv.vz * 0.16;
     if (camRig === "close") {
-      camera.position.lerp(new THREE.Vector3(surv.x + leadX + sx, 11.2 + sy, surv.z + leadZ + 10.8), 0.14);
+      _camTarget.set(surv.x + leadX + sx, 11.2 + sy, surv.z + leadZ + 10.8);
+      camera.position.lerp(_camTarget, 0.14);
       camera.lookAt(surv.x + leadX * 0.5, 0.5, surv.z + leadZ * 0.5);
     } else if (camRig === "cinema") {
       const a = globalT * 0.22;
-      camera.position.lerp(new THREE.Vector3(surv.x + Math.cos(a) * 18 + sx, 13.0 + sy, surv.z + Math.sin(a) * 18), 0.08);
+      _camTarget.set(surv.x + Math.cos(a) * 18 + sx, 13.0 + sy, surv.z + Math.sin(a) * 18);
+      camera.position.lerp(_camTarget, 0.08);
       camera.lookAt(surv.x, 0.6, surv.z);
     } else {
       // Sweeping Vampire Survivors / Hades angled isometric tactical view!
-      camera.position.lerp(new THREE.Vector3(surv.x + leadX + sx, 18.8 + sy, surv.z + leadZ + 15.6), 0.12);
+      _camTarget.set(surv.x + leadX + sx, 18.8 + sy, surv.z + leadZ + 15.6);
+      camera.position.lerp(_camTarget, 0.12);
       camera.lookAt(surv.x + leadX * 0.4, 0.4, surv.z + leadZ * 0.4);
     }
   }
@@ -3307,6 +3379,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       renderIntermissionModal();
       if (ui.upgradeModal) ui.upgradeModal.hidden = false;
       syncHud();
+      onUiStateChange?.();
     },
     debugOpenKeystone() {
       applyNewChassis("onearmed", "laser");

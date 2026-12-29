@@ -460,12 +460,31 @@
     return best;
   }
 
+  const glowSpriteCache = new Map();
+  function getGlowSprite(r, g, b) {
+    const key = `${r >> 3},${g >> 3},${b >> 3}`;
+    let c = glowSpriteCache.get(key);
+    if (c) return c;
+    c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const gctx = c.getContext("2d");
+    const grd = gctx.createRadialGradient(32, 32, 8, 32, 32, 32);
+    grd.addColorStop(0, `rgba(${r},${g},${b},1)`);
+    grd.addColorStop(0.5, `rgba(${r},${g},${b},0.28)`);
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    gctx.fillStyle = grd;
+    gctx.fillRect(0, 0, 64, 64);
+    glowSpriteCache.set(key, c);
+    return c;
+  }
+
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = flightView ? Math.min(window.devicePixelRatio || 1, 1.5) : 0.55;
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
     canvas.style.width = `${W}px`;
     canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -717,35 +736,23 @@
     const isGiant = sys.kind === "star" && (sys.rSun || 0) >= 8;
 
     if (sys.kind === "star" || sys.kind === "neutron" || sys.kind === "dyson") {
-      const layers = heavy ? 1 : (size > Math.min(W, H) * 0.55 ? 2 : (2 + Math.floor(prox * 2) + (isGiant ? 1 : 0)));
-      const stretch = isGiant ? 1.5 : 1;
-      for (let i = layers; i >= 1; i--) {
-        const glowR = size * (1.25 + i * (0.55 + prox * 0.5) * stretch);
-        const alpha = ((0.15 + prox * 0.25) / i) * (isGiant ? 0.82 : 1);
-        const glow = ctx.createRadialGradient(p.x, p.y, size * 0.85, p.x, p.y, glowR);
-        glow.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
-        glow.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.25})`);
-        glow.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const sprite = getGlowSprite(r, g, b);
+      const glowR = size * (2.2 + prox * 1.4) * (isGiant ? 1.45 : 1);
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = clamp((0.28 + prox * 0.36) * (isGiant ? 0.85 : 1), 0.08, 0.72);
+      ctx.drawImage(sprite, p.x - glowR, p.y - glowR, glowR * 2, glowR * 2);
+      ctx.globalAlpha = prevAlpha;
       if (isGiant && prox > 0.2 && !heavy && !reduced) drawRedGiantProminence(p, size, prox, hue);
     }
 
     if (sys.kind === "planet" && size > 6 && !heavy) {
       const [ar, ag, ab] = atmoColor(sys.biome);
-      const atmoR = size * (1.08 + prox * 0.14 + ((sys.rSun || 1) > 3 ? 0.08 : 0));
-      const atmo = ctx.createRadialGradient(p.x, p.y, size * 0.9, p.x, p.y, atmoR);
-      atmo.addColorStop(0, "rgba(0,0,0,0)");
-      atmo.addColorStop(0.65, `rgba(${ar},${ag},${ab},${0.04 + prox * 0.1})`);
-      atmo.addColorStop(0.9, `rgba(${ar},${ag},${ab},${0.32 + prox * 0.42})`);
-      atmo.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = atmo;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, atmoR, 0, Math.PI * 2);
-      ctx.fill();
+      const sprite = getGlowSprite(ar, ag, ab);
+      const atmoR = size * (1.28 + prox * 0.18 + ((sys.rSun || 1) > 3 ? 0.08 : 0));
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = clamp(0.26 + prox * 0.34, 0.12, 0.65);
+      ctx.drawImage(sprite, p.x - atmoR, p.y - atmoR, atmoR * 2, atmoR * 2);
+      ctx.globalAlpha = prevAlpha;
     }
 
     if (sys.kind === "blackhole") {
@@ -1183,9 +1190,22 @@
     raf = 0;
   }
 
+  let yieldUntil = 0;
+
   function frame(ts) {
     if (!shouldAnimate()) {
       stopLoop();
+      return;
+    }
+    // Yield momentarily right on UI button clicks so clicks paint in <16ms with zero canvas contention
+    if (performance.now() < yieldUntil && !flightView) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    // Gentle 30 FPS ambient starfield when passively behind Hero text; full 60 FPS in Flight/Warp/Drag
+    const activeInteractive = flightView || boost || brake || rmbHeld;
+    if (!activeInteractive && frame._last && ts - frame._last < 33) {
+      raf = requestAnimationFrame(frame);
       return;
     }
     if (!frame._last) frame._last = ts;
@@ -1237,8 +1257,9 @@
   }
 
   function updateHeroVisibility() {
-    heroVisible = window.scrollY < Math.max(520, H * 1.15);
+    heroVisible = window.scrollY < 140;
     document.body.classList.toggle("is-below-hero", !heroVisible);
+    window.__DSP_PAUSED = !heroVisible && !flightView;
     if (shouldAnimate()) ensureLoop();
     else stopLoop();
   }
@@ -1260,6 +1281,8 @@
   function setFlightView(active) {
     flightView = Boolean(active);
     document.body.classList.toggle("is-flight-view", flightView);
+    window.__DSP_PAUSED = !heroVisible && !flightView;
+    resize();
     window.dispatchEvent(new CustomEvent("spaceflight:view", { detail: { active: flightView } }));
     if (shouldAnimate()) ensureLoop();
     else if (reduced) renderReducedStatic();
@@ -1309,7 +1332,10 @@
 
   window.addEventListener("pointerdown", (e) => {
     if (overlayMode && !overlayActive) return;
-    if (e.target.closest("a, button, input, .play-topbar, .play-space-controls, .flight-exit-btn, .flight-bar")) return;
+    if (e.target.closest("a, button, input, .play-topbar, .play-space-controls, .flight-exit-btn, .flight-bar")) {
+      yieldUntil = performance.now() + 140;
+      return;
+    }
     if (!overlayMode && !flightView && e.target.closest(".site-header, .cinema-frame, .bts-drawer, .scale-strip, .section, .site-footer, .hero-actions, .hero-hud, .waypoint-deck, .lab-console, .arcade-console, .atlas-console, .cmdk-overlay")) return;
     if (e.button === 2) {
       rmbHeld = true;
@@ -1322,6 +1348,12 @@
     }
     if (e.button === 0) boost = true;
   });
+
+  window.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) {
+      yieldUntil = performance.now() + 140;
+    }
+  }, { capture: true, passive: true });
 
   window.addEventListener("pointerup", (e) => {
     if (overlayMode && !overlayActive) return;

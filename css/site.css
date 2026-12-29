@@ -5,9 +5,9 @@
 
 :root {
   --void: #0f1522;
-  --panel: rgba(20, 27, 41, 0.96);
+  --panel: #141b29;
   --panel-solid: #141b29;
-  --panel-alt: rgba(25, 34, 50, 0.94);
+  --panel-alt: #182131;
   --ink: #dde4ef;
   --ink-secondary: #a2aec4;
   --ink-muted: #7b88a0;
@@ -63,6 +63,13 @@ input {
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] {
@@ -84,19 +91,17 @@ button {
   height: 100%;
   z-index: 0;
   display: block;
-  opacity: 0.74;
-  filter: saturate(0.76) contrast(0.94);
-  transition: opacity 0.45s ease, filter 0.45s ease;
+  opacity: 0.64;
+  transition: opacity 0.35s ease;
+  will-change: opacity;
 }
 
 body.is-scrolled:not(.is-flight-view) #hyperspace {
-  opacity: 0.18;
-  filter: saturate(0.45) brightness(0.72);
+  opacity: 0.16;
 }
 
 body.is-flight-view #hyperspace {
   opacity: 1;
-  filter: none;
 }
 
 .cosmos-vignette {
@@ -195,11 +200,14 @@ body.is-flight-view .flight-bar {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0;
+  width: 100%;
   height: 2px;
   background: linear-gradient(90deg, var(--cyan), var(--gold));
   z-index: 45;
   pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 .col {
@@ -583,8 +591,14 @@ section[id] {
   color: var(--cyan);
 }
 
+#chip-pulse-a,
+#chip-pulse-b {
+  will-change: transform;
+}
+
 .lab-panel {
   padding: clamp(16px, 2.5vw, 24px);
+  contain: layout style;
 }
 
 .panel-top-row {
@@ -1013,6 +1027,7 @@ section[id] {
 .arcade-console {
   background: var(--panel);
   border: 1px solid var(--rule);
+  contain: layout style;
 }
 
 .arcade-topbar {
@@ -1144,13 +1159,13 @@ section[id] {
 }
 
 .arcade-upgrades {
-  background: rgba(15, 21, 34, 0.96);
-  backdrop-filter: blur(10px);
+  background: rgba(14, 20, 32, 0.985);
   overflow-y: auto;
   padding: 14px 16px;
   justify-content: flex-start;
   align-items: stretch;
   text-align: left;
+  contain: layout style;
 }
 
 .overlay-actions {

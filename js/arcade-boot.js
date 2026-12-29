@@ -57,7 +57,7 @@
           boot();
         }
       },
-      { rootMargin: "40px 0px", threshold: 0.01 }
+      { rootMargin: "0px", threshold: 0.45 }
     );
     io.observe(section);
   } else {

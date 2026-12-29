@@ -9,6 +9,8 @@ export function createSfxEngine() {
   let coinStreak = 0;
   let lastCoinTime = 0;
   let lastShotTime = 0;
+  let initTimer = 0;
+  let pendingPlay = null;
 
   const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
@@ -18,7 +20,7 @@ export function createSfxEngine() {
       if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (ctx.state === "suspended") ctx.resume();
       if (!noiseBuf && ctx) {
-        const len = Math.floor(ctx.sampleRate * 0.5);
+        const len = Math.floor(ctx.sampleRate * 0.18);
         noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -67,6 +69,19 @@ export function createSfxEngine() {
   }
 
   function play(name, extra = 0) {
+    if (!enabled) return;
+    // On cold start, wait briefly after the click burst settles before booting Web Audio so clicks paint in <16ms
+    if (!ctx) {
+      pendingPlay = [name, extra];
+      if (initTimer) clearTimeout(initTimer);
+      initTimer = setTimeout(() => {
+        initTimer = 0;
+        const job = pendingPlay;
+        pendingPlay = null;
+        if (enabled && job && ensureCtx()) play(job[0], job[1]);
+      }, 180);
+      return;
+    }
     const c = ensureCtx();
     if (!c) return;
     const t = c.currentTime;
