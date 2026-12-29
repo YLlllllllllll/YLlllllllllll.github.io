@@ -841,165 +841,411 @@ export function buildCrewCapsule(mats) {
 }
 
 /* ===========================================================================
-   6. SILICON SURVIVORS: HEXAGON NPU DRONE, ARMORED ENEMIES & WAVE BOSS
+   6. GOTHIC-ARCANE ROGUELIKE HERO, MONSTER BESTIARY & CATHEDRAL ARENA PROPS
+      (Vampire Survivors × Hades × Brotato Aesthetic)
    =========================================================================== */
 export function buildNpuDrone(mats) {
   const root = new THREE.Group();
 
-  // Outer chamfered titanium hexagonal chassis
-  const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.04, 0.34, 6), mats.titanium);
-  hull.castShadow = true;
-  hull.receiveShadow = true;
-  root.add(hull);
+  // Layered dark-obsidian & brushed-titanium armored core hull
+  const lowerHull = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.08, 0.28, 6), mats.titaniumDark);
+  lowerHull.castShadow = true;
+  lowerHull.receiveShadow = true;
+  root.add(lowerHull);
 
-  // Dark carbon accent ring
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.08, 10, 6), mats.carbon);
-  ring.rotation.x = Math.PI / 2;
-  root.add(ring);
+  const upperArmor = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.92, 0.26, 6), mats.titanium);
+  upperArmor.position.y = 0.24;
+  upperArmor.castShadow = true;
+  root.add(upperArmor);
 
-  // Spinning golden tensor-core gyroscope (crisp metallic detail, controlled glow!)
-  const gyroA = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 12, 32), mats.goldTrim);
-  gyroA.position.y = 0.34;
+  // Antique gold crown collar + 4 swept energy-valkyrie mantle fins
+  const goldCollar = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 10, 6), mats.goldTrim);
+  goldCollar.rotation.x = Math.PI / 2;
+  goldCollar.position.y = 0.08;
+  root.add(goldCollar);
+
+  for (const [fx, fz, rotY] of [[-0.95, 0.45, -0.45], [0.95, 0.45, 0.45], [-0.72, 0.85, -0.8], [0.72, 0.85, 0.8]]) {
+    const fin = new THREE.Mesh(new RoundedBoxGeometry(0.55, 0.1, 0.88, 2, 0.03), mats.carbon);
+    fin.position.set(fx, 0.14, fz);
+    fin.rotation.y = rotY;
+    fin.castShadow = true;
+    root.add(fin);
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.035, 0.16), mats.goldTrim);
+    trim.position.set(fx, 0.19, fz + 0.3);
+    trim.rotation.y = rotY;
+    root.add(trim);
+  }
+
+  // Spinning golden astrolabe gyroscope & radiant arcane eye core
+  const gyroA = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 10, 28), mats.goldTrim);
+  gyroA.position.y = 0.48;
   root.add(gyroA);
 
   const subtleCyan = mats.cyanHDR.clone();
-  subtleCyan.emissiveIntensity = 1.15;
-  const gyroB = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.042, 10, 28), subtleCyan);
-  gyroB.position.y = 0.34;
+  subtleCyan.emissiveIntensity = 1.25;
+  const gyroB = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.04, 10, 24), subtleCyan);
+  gyroB.position.y = 0.48;
   root.add(gyroB);
 
-  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), subtleCyan);
-  core.position.y = 0.34;
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 1), subtleCyan);
+  core.position.y = 0.48;
   root.add(core);
 
-  // Twin forward railgun barrels
-  for (const sx of [-0.46, 0.46]) {
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 1.05, 12), mats.titaniumDark);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(sx, 0.08, -0.82);
-    root.add(barrel);
-    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 10), subtleCyan);
-    tip.rotation.x = Math.PI / 2;
-    tip.position.set(sx, 0.08, -1.34);
-    root.add(tip);
-  }
-
-  // Hover thruster under-glow
-  const hoverRing = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.036, 8, 24), subtleCyan);
-  hoverRing.rotation.x = Math.PI / 2;
-  hoverRing.position.y = -0.18;
+  // Hover ground rune-aura ring under hero
+  const hoverRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.12, 1.26, 32),
+    new THREE.MeshBasicMaterial({ color: 0x6ecfc2, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+  );
+  hoverRing.rotation.x = -Math.PI / 2;
+  hoverRing.position.y = -0.62;
   root.add(hoverRing);
 
-  const glow = new THREE.PointLight(0x7ce6d4, 3.2, 8.5, 1.8);
-  glow.position.y = 0.7;
+  // Orbiting 3D Weapon Hardpoint Ring (Brotato-style visible equipped weapons!)
+  const weaponRing = new THREE.Group();
+  weaponRing.position.y = 0.25;
+  root.add(weaponRing);
+
+  const glow = new THREE.PointLight(0x88e6d8, 4.5, 11.5, 1.7);
+  glow.position.y = 1.15;
   root.add(glow);
 
-  return { root, gyroA, gyroB, core };
+  return { root, gyroA, gyroB, core, weaponRing };
+}
+
+export function buildWeaponPodModel(weaponId, tier, mats) {
+  const pod = new THREE.Group();
+  const accent = tier >= 4 ? mats.goldHDR : tier >= 3 ? mats.crimsonHDR : mats.cyanHDR;
+
+  if (weaponId === "flamer") {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.46, 8), mats.copper);
+    tank.rotation.x = Math.PI / 2;
+    pod.add(tank);
+    const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 8), mats.goldHDR);
+    nozzle.rotation.x = -Math.PI / 2;
+    nozzle.position.z = -0.34;
+    pod.add(nozzle);
+  } else if (weaponId === "boomerang") {
+    const disc = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 16), accent);
+    disc.rotation.x = Math.PI / 2;
+    pod.add(disc);
+  } else if (weaponId === "laser" || weaponId === "chain") {
+    const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.65, 8), mats.titaniumDark);
+    coil.rotation.x = Math.PI / 2;
+    pod.add(coil);
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 0), accent);
+    crystal.position.z = -0.38;
+    pod.add(crystal);
+  } else if (weaponId === "missile" || weaponId === "vortex" || weaponId === "nova") {
+    const launcher = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.24, 0.52, 2, 0.04), mats.titaniumDark);
+    pod.add(launcher);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), accent);
+    cap.position.z = -0.28;
+    pod.add(cap);
+  } else {
+    // Railgun / Scattergun / Turret / Orbit pod
+    const body = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.16, 0.56, 2, 0.03), mats.titanium);
+    pod.add(body);
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.5, 8), accent);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.z = -0.36;
+    pod.add(barrel);
+  }
+  return pod;
 }
 
 export function buildSiliconEnemy(kind, mats) {
   const g = new THREE.Group();
   let spinPart = null;
+  let wingL = null;
+  let wingR = null;
 
   if (kind === "boss") {
-    // Multi-tier colossal armored hex fortress with 4 destructible outer armor plates!
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), mats.crimsonHDR);
+    // Abyssal Dread Warden — multi-tier gothic citadel with 4 destructible shield monoliths!
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.22, 1), mats.crimsonHDR);
+    core.position.y = 0.6;
     g.add(core);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.45, 0.72, 6), mats.titaniumDark);
-    base.castShadow = true;
-    g.add(base);
-    const crown = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.16, 12, 6), mats.goldFoil);
+
+    const spire = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.55, 1.35, 8), mats.titaniumDark);
+    spire.castShadow = true;
+    g.add(spire);
+
+    const crown = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.15, 10, 8), mats.goldFoil);
     crown.rotation.x = Math.PI / 2;
-    crown.position.y = 0.55;
+    crown.position.y = 0.95;
     g.add(crown);
+
+    // 4 towering obsidian crown horns
+    for (let h = 0; h < 4; h++) {
+      const a = (h / 4) * Math.PI * 2 + Math.PI / 4;
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.45, 6), mats.carbon);
+      horn.position.set(Math.cos(a) * 1.6, 1.4, Math.sin(a) * 1.6);
+      horn.rotation.z = -Math.cos(a) * 0.25;
+      horn.rotation.x = Math.sin(a) * 0.25;
+      g.add(horn);
+    }
 
     const armorPlates = [];
     for (let i = 0; i < 4; i++) {
       const ang = (i / 4) * Math.PI * 2;
-      const plate = new THREE.Mesh(new RoundedBoxGeometry(1.55, 0.95, 0.32, 3, 0.06), mats.titanium);
-      plate.position.set(Math.cos(ang) * 2.15, 0.35, Math.sin(ang) * 2.15);
+      const plate = new THREE.Mesh(new RoundedBoxGeometry(1.65, 1.25, 0.34, 2, 0.06), mats.titanium);
+      plate.position.set(Math.cos(ang) * 2.45, 0.45, Math.sin(ang) * 2.45);
       plate.rotation.y = -ang + Math.PI / 2;
       plate.castShadow = true;
       g.add(plate);
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 0.38), mats.goldHDR);
+      plate.add(rune);
       armorPlates.push(plate);
     }
-    const bossLight = new THREE.PointLight(0xff4232, 16, 14, 1.6);
-    bossLight.position.y = 1.2;
+    const bossLight = new THREE.PointLight(0xff4232, 16, 16, 1.6);
+    bossLight.position.y = 1.6;
     g.add(bossLight);
-    return { root: g, spinPart: crown, armorPlates, core };
+    return { root: g, spinPart: crown, armorPlates, core, wingL: null, wingR: null };
   }
 
   if (kind === "heavy") {
-    // INT4 Outlier Armored Monolith
-    const shell = new THREE.Mesh(new RoundedBoxGeometry(1.28, 0.92, 1.28, 3, 0.14), mats.titaniumDark);
-    shell.castShadow = true;
-    g.add(shell);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.08, 8, 4), mats.goldHDR);
+    // Obsidian Dread Golem — hulking armored sentinel with broad pauldrons & glowing molten heart
+    const torso = new THREE.Mesh(new RoundedBoxGeometry(1.15, 1.15, 0.95, 2, 0.12), mats.titaniumDark);
+    torso.position.y = 0.22;
+    torso.castShadow = true;
+    g.add(torso);
+    const chestCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), mats.goldHDR);
+    chestCore.position.set(0, 0.3, 0.44);
+    g.add(chestCore);
+    for (const sx of [-0.74, 0.74]) {
+      const pauldron = new THREE.Mesh(new RoundedBoxGeometry(0.48, 0.56, 0.76, 2, 0.08), mats.carbon);
+      pauldron.position.set(sx, 0.56, 0);
+      pauldron.castShadow = true;
+      g.add(pauldron);
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.45, 6), mats.goldTrim);
+      spike.position.set(sx * 1.08, 0.95, 0);
+      g.add(spike);
+    }
+    const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.42, 6), mats.titanium);
+    helm.position.y = 0.98;
+    g.add(helm);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.06, 8, 6), mats.goldTrim);
     band.rotation.x = Math.PI / 2;
-    band.rotation.z = Math.PI / 4;
+    band.position.y = 0.05;
     g.add(band);
     spinPart = band;
   } else if (kind === "sniper") {
-    // Ranged Telemetry Sniper Pod (elevated turret + glowing optic lens + targeting halo)
-    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, 1.15, 6), mats.titaniumDark);
-    stalk.castShadow = true;
-    g.add(stalk);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), mats.goldHDR);
-    eye.position.y = 0.56;
+    // Void Arcane Cultist — floating hooded monolith + orbiting occult sigil rings + golden eye
+    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.56, 1.48, 6), mats.carbon);
+    cloak.position.y = 0.25;
+    cloak.castShadow = true;
+    g.add(cloak);
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), mats.titaniumDark);
+    hood.position.y = 0.95;
+    g.add(hood);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mats.goldHDR);
+    eye.position.set(0, 0.95, 0.26);
     g.add(eye);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.055, 8, 20), mats.crimsonHDR);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.055, 8, 20), mats.crimsonHDR);
     halo.rotation.x = Math.PI / 2;
-    halo.position.y = 0.56;
+    halo.position.y = 0.72;
     g.add(halo);
     spinPart = halo;
   } else if (kind === "charger") {
-    // Horned Ramming Bull Charger (low armored wedge + twin glowing horns)
-    const hull = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.64, 1.42, 3, 0.12), mats.carbon);
+    // Crimson Hellhound Ravager — hunched dark beast hull with twin blazing curved horns
+    const hull = new THREE.Mesh(new RoundedBoxGeometry(1.05, 0.68, 1.48, 2, 0.12), mats.carbon);
     hull.castShadow = true;
     g.add(hull);
-    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 1.1), mats.titanium);
-    spine.position.y = 0.36;
-    g.add(spine);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 1.15), mats.crimsonHDR);
+    ridge.position.y = 0.38;
+    g.add(ridge);
     for (const sx of [-0.46, 0.46]) {
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.85, 8), mats.crimsonHDR);
-      horn.rotation.x = Math.PI / 2;
-      horn.position.set(sx, 0.08, 0.92);
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.92, 7), mats.goldHDR);
+      horn.rotation.x = Math.PI / 2.2;
+      horn.position.set(sx, 0.16, 0.96);
       g.add(horn);
     }
-    spinPart = null;
   } else if (kind === "splitter") {
-    // Clustered Fragment Splitter (3 orbiting metallic cubes around a cyan core)
+    // Abyssal Crystal Slime — pulsing cyan gem surrounded by 4 faceted orbiting crystal shards
     const cluster = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), mats.cyanHDR);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.48, 0), mats.cyanHDR);
     cluster.add(core);
-    for (let k = 0; k < 3; k++) {
-      const ang = (k / 3) * Math.PI * 2;
-      const cube = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.56, 0.56, 2, 0.06), mats.titanium);
-      cube.position.set(Math.cos(ang) * 0.58, 0.05, Math.sin(ang) * 0.58);
-      cube.castShadow = true;
-      cluster.add(cube);
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), mats.titanium);
+      shard.scale.set(0.85, 1.4, 0.85);
+      shard.position.set(Math.cos(ang) * 0.62, 0.08, Math.sin(ang) * 0.62);
+      shard.castShadow = true;
+      cluster.add(shard);
     }
     g.add(cluster);
     spinPart = cluster;
   } else if (kind === "mini") {
-    // Fast Splitter Shard
-    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.44, 0), mats.titanium);
-    shard.scale.set(1.1, 0.65, 1.1);
+    // Fast Soul Wisp Shard
+    const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), mats.cyanHDR);
+    shard.scale.set(0.95, 1.25, 0.95);
     g.add(shard);
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), mats.cyanHDR);
-    core.position.y = 0.12;
-    g.add(core);
     spinPart = shard;
   } else {
-    // 62ms Latency Spike Bladed Interceptor
-    const blade = new THREE.Mesh(new THREE.OctahedronGeometry(0.68, 0), mats.carbon);
-    blade.scale.set(1.2, 0.58, 1.2);
-    blade.castShadow = true;
-    g.add(blade);
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), mats.crimsonHDR);
-    core.position.y = 0.18;
-    g.add(core);
-    spinPart = blade;
+    // Nightwing Wraith-Bat (Classic Vampire Survivors Swarm Enemy with Flapping Wings!)
+    const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), mats.carbon);
+    body.scale.set(0.95, 0.72, 1.28);
+    body.castShadow = true;
+    g.add(body);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), mats.crimsonHDR);
+    eye.position.set(0, 0.12, 0.34);
+    g.add(eye);
+
+    const wingGeo = new THREE.BoxGeometry(0.76, 0.05, 0.44);
+    wingL = new THREE.Group();
+    wingL.position.set(-0.3, 0.08, 0);
+    const wlMesh = new THREE.Mesh(wingGeo, mats.titaniumDark);
+    wlMesh.position.x = -0.34;
+    const wlEdge = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.08), mats.crimsonHDR);
+    wlEdge.position.set(-0.34, 0, -0.2);
+    wingL.add(wlMesh, wlEdge);
+    g.add(wingL);
+
+    wingR = new THREE.Group();
+    wingR.position.set(0.3, 0.08, 0);
+    const wrMesh = new THREE.Mesh(wingGeo, mats.titaniumDark);
+    wrMesh.position.x = 0.34;
+    const wrEdge = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.08), mats.crimsonHDR);
+    wrEdge.position.set(0.34, 0, -0.2);
+    wingR.add(wrMesh, wrEdge);
+    g.add(wingR);
   }
-  return { root: g, spinPart, armorPlates: [] };
+  return { root: g, spinPart, armorPlates: [], wingL, wingR };
+}
+
+/* Carved Gothic-Tech Cathedral Column with Flickering Animated Torch Brazier */
+export function buildGothicPillar(mats, withBrazier = true) {
+  const g = new THREE.Group();
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.82, 0.75, 8), mats.titaniumDark);
+  plinth.position.y = 0.38;
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  g.add(plinth);
+
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.24, 4.4, 8), mats.carbon);
+  shaft.position.y = 2.85;
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  g.add(shaft);
+
+  for (const ry of [0.95, 2.75, 4.75]) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.085, 8, 8), mats.goldTrim);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = ry;
+    g.add(band);
+  }
+
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.16, 0.62, 8), mats.titaniumDark);
+  cap.position.y = 5.25;
+  cap.castShadow = true;
+  g.add(cap);
+
+  let flameOuter = null;
+  let flameInner = null;
+  if (withBrazier) {
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.45, 0.42, 8), mats.copper);
+    bowl.position.y = 5.72;
+    g.add(bowl);
+
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff8b38, transparent: true, opacity: 0.88 });
+    flameOuter = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 7), flameMat);
+    flameOuter.position.y = 6.45;
+    g.add(flameOuter);
+
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfff0b2 });
+    flameInner = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.92, 6), coreMat);
+    flameInner.position.y = 6.25;
+    g.add(flameInner);
+  }
+  return { root: g, flameOuter, flameInner };
+}
+
+/* Interactive Runic Map Shrine (Stand inside ring for 2.2s to claim Overdrive Buff!) */
+export function buildMapShrine(kind, mats) {
+  const palette = {
+    frenzy: 0xff8b44,
+    midas: 0xe8c266,
+    frost: 0x6ecfc2,
+    aegis: 0x69d89f,
+  };
+  const col = palette[kind] || 0x6ecfc2;
+  const g = new THREE.Group();
+
+  const dais = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 2.05, 0.45, 8), mats.titaniumDark);
+  dais.position.y = 0.22;
+  dais.receiveShadow = true;
+  g.add(dais);
+
+  const obeliskMat = new THREE.MeshStandardMaterial({
+    color: col,
+    emissive: col,
+    emissiveIntensity: 1.4,
+    roughness: 0.25,
+    metalness: 0.35,
+  });
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), obeliskMat);
+  crystal.scale.set(0.85, 1.75, 0.85);
+  crystal.position.y = 2.05;
+  g.add(crystal);
+
+  const ringMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+  const zoneRing = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.5, 40), ringMat);
+  zoneRing.rotation.x = -Math.PI / 2;
+  zoneRing.position.y = 0.08;
+  g.add(zoneRing);
+
+  const progMat = new THREE.MeshBasicMaterial({ color: 0xfff4c8, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+  const progDisc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 36), progMat);
+  progDisc.rotation.x = -Math.PI / 2;
+  progDisc.position.y = 0.06;
+  progDisc.scale.setScalar(0.01);
+  g.add(progDisc);
+
+  return { root: g, crystal, obeliskMat, zoneRing, ringMat, progDisc, progMat, color: col };
+}
+
+/* Destructible Vampire Survivors Gothic Candelabra / Brazier Stand */
+export function buildBrazierProp(mats) {
+  const g = new THREE.Group();
+  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.46, 1.25, 6), mats.titaniumDark);
+  stand.position.y = 0.62;
+  stand.castShadow = true;
+  g.add(stand);
+
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.22, 0.32, 6), mats.goldTrim);
+  bowl.position.y = 1.32;
+  g.add(bowl);
+
+  const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), mats.goldHDR);
+  flame.scale.set(0.85, 1.35, 0.85);
+  flame.position.y = 1.72;
+  g.add(flame);
+
+  return { root: g, cap: flame };
+}
+
+/* Ornate Vampire Survivors Reliquary Treasure Chest with Vertical Golden Beacon */
+export function buildTreasureChest(mats) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.55, 0.66, 2, 0.06), mats.copper);
+  base.position.y = 0.28;
+  base.castShadow = true;
+  g.add(base);
+
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.96, 10, 1, false, 0, Math.PI), mats.goldFoil);
+  lid.rotation.z = Math.PI / 2;
+  lid.position.y = 0.55;
+  g.add(lid);
+
+  const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.7), mats.goldHDR);
+  clasp.position.y = 0.48;
+  g.add(clasp);
+
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.55, 7.5, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xf2c95e, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+  );
+  beacon.position.y = 3.85;
+  g.add(beacon);
+
+  return g;
 }

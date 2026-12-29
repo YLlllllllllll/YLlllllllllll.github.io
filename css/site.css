@@ -1070,10 +1070,27 @@ section[id] {
 .arcade-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 540px;
-  background: #060912;
+  aspect-ratio: 16 / 9.2;
+  min-height: 560px;
+  max-height: 680px;
+  background: #0d1220;
   overflow: hidden;
+}
+
+.arcade-console:fullscreen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background: #0d1220;
+}
+
+.arcade-console:fullscreen .arcade-stage {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+  height: auto;
 }
 
 #arcade-canvas {

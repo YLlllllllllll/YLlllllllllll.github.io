@@ -1,18 +1,25 @@
-/* Brotato-Style Full-Depth 3D Silicon Survivors World (v3)
-   - 10 Radically Distinct Characters (One-Armed Titan, Blood Demon, Quant Investor, Chaos Gambler,
-     Hyper Speedster, Ramming Bull, Swarm Magnet, Swarm Engineer, Glass Prodigy, Balanced Core)
-   - 11 Distinct 3D Weapons across 4 Brotato Set Classes (BALLISTIC / TECH / AOE / ELEMENTAL)
-     including Thermal Flamer (burn cone) & Recursive Boomerang (piercing returning chakrams)
-   - 10 Ultra-Strong Keystone Talents (超强天赋与代价) drafted at Milestone Waves (3/6/9/12/15) & rare shop slots
-   - Smooth Linear XP Curve (14 + (L-1)*10) + Wave-Scaled Monster XP/Credit Drops (1 + (W-1)*0.48)
-   - 6 Diverse Enemy Archetypes: Spike, Heavy, Sniper (laser aim + dodgeable orb), Charger (telegraphed rush),
-     Splitter (splits into 3 Mini Shards), and Armored Boss (radial bullet rings + destructible plates)
-   - Full Auto-Save, 20-Wave Campaign (+ Endless), Finance/Interest/Harvesting & Web Audio SFX */
+/* Vampire Survivors × Brotato 3D Gothic-Arcane Roguelike World (v4)
+   - MASSIVE 96m × 96m Gothic-Arcane Cathedral Foundry (9× larger than v3!)
+   - Weathered stone flagstone & inlaid antique bronze runic floor with normal/roughness PBR
+   - 16 Carved Architectural Pillars with flickering animated Torch Braziers + 4 dynamic warm torch lights
+   - 4 Interactive Runic Map Shrines (Frenzy / Midas / Frost / Aegis) with stand-to-charge Overdrive buffs
+   - Destructible Gothic Candelabra dropping Medkits, Map-Wide Vacuum Magnets, Freeze Clocks & Treasure Chests
+   - True Vampire Survivors Horde Events (Encirclement Rings, Flapping Wraith-Bat V-Flocks, Boss Meteor Runes)
+   - Visible Orbiting 3D Equipped Weapons, 4-Tier Colored XP Gems, Kill Streak Combos & Tactical Minimap HUD
+   - Full Brotato v3 Depth: 10 Heroes w/ 3D Portraits, 11 Weapons + 4 Set Bonuses, 10 Keystones, Linear XP */
 
 import * as THREE from "./vendor/three/three.module.min.js";
 import { RoundedBoxGeometry } from "./vendor/three/geometries/RoundedBoxGeometry.js";
 import { FractureSystem } from "./pbr-studio.js";
-import { buildNpuDrone, buildSiliconEnemy } from "./arcade3d-models.js";
+import {
+  buildNpuDrone,
+  buildWeaponPodModel,
+  buildSiliconEnemy,
+  buildGothicPillar,
+  buildMapShrine,
+  buildBrazierProp,
+  buildTreasureChest,
+} from "./arcade3d-models.js";
 import { renderWeaponIcon, renderKeystoneIcon, renderItemIcon, HERO_PORTRAITS } from "./arcade-icons.js";
 import {
   MAX_CAMPAIGN_WAVES,
@@ -39,8 +46,8 @@ import {
 } from "./roguelike-upgrades.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
 const MILESTONE_WAVES = new Set([3, 6, 9, 12, 15]);
+const ARENA_HALF = 46; // Massive 92m × 92m playable gothic cathedral expanse!
 
 export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   const { sfx, setHud, unlockPatch, addShake } = helpers;
@@ -48,90 +55,198 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   let survBest = Number(localStorage.getItem(SURV_BEST_KEY) || 0) || 0;
 
   /* -------------------------------------------------------------------------
-     Eye-Friendly Calm Matte Studio Silicon Arena
+     Sprawling Gothic-Arcane Cathedral Foundry Scene (Vampire Survivors Mood)
      ------------------------------------------------------------------------- */
   const scene = new THREE.Scene();
   scene.environment = envProbes.silicon;
-  scene.background = new THREE.Color(0x131a27);
-  scene.fog = new THREE.FogExp2(0x131a27, 0.0115);
+  scene.background = new THREE.Color(0x0f1322);
+  scene.fog = new THREE.FogExp2(0x0f1322, 0.0125);
 
-  const keyLight = new THREE.DirectionalLight(0xeef4ff, 1.9);
-  keyLight.position.set(14, 28, 14);
+  // Cool twilight moonlight shadow key light (tracks player smoothly across 96m world!)
+  const keyLight = new THREE.DirectionalLight(0xcfe0ff, 1.55);
+  keyLight.position.set(16, 30, 16);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
   keyLight.shadow.camera.near = 4;
-  keyLight.shadow.camera.far = 70;
-  keyLight.shadow.camera.left = -22;
-  keyLight.shadow.camera.right = 22;
-  keyLight.shadow.camera.top = 22;
-  keyLight.shadow.camera.bottom = -22;
+  keyLight.shadow.camera.far = 75;
+  keyLight.shadow.camera.left = -26;
+  keyLight.shadow.camera.right = 26;
+  keyLight.shadow.camera.top = 26;
+  keyLight.shadow.camera.bottom = -26;
+  keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
+  scene.add(keyLight.target);
 
-  const rimLight = new THREE.DirectionalLight(0xdcc28c, 0.78);
-  rimLight.position.set(-16, 14, -14);
+  // Subtle warm torch-amber rim & deep indigo hemisphere ambiance
+  const rimLight = new THREE.DirectionalLight(0xe0a56c, 0.72);
+  rimLight.position.set(-22, 14, -18);
   scene.add(rimLight);
-  scene.add(new THREE.HemisphereLight(0xa0bad8, 0x1a2233, 0.92));
+  scene.add(new THREE.HemisphereLight(0x7c97c4, 0x15192a, 0.92));
 
-  const dieMat = new THREE.MeshStandardMaterial({
+  // 4 Dynamic Warm Flickering Torch PointLights that attach to the 4 nearest braziers!
+  const torchLights = [];
+  for (let i = 0; i < 4; i++) {
+    const tl = new THREE.PointLight(0xff9642, 14, 24, 1.55);
+    tl.position.set(0, 6.2, 0);
+    scene.add(tl);
+    torchLights.push(tl);
+  }
+
+  // Huge 144m × 144m Gothic Flagstone & Bronze Runic PBR Floor
+  const floorMat = new THREE.MeshStandardMaterial({
     map: maps.silicon.map,
     roughnessMap: maps.silicon.roughnessMap,
     normalMap: maps.silicon.normalMap,
-    normalScale: new THREE.Vector2(0.28, 0.28),
-    metalness: 0.14,
-    roughness: 0.88,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: maps.silicon.emissiveMap,
+    emissiveIntensity: 0.42,
+    metalness: 0.18,
+    roughness: 0.86,
   });
-  const dieFloor = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), dieMat);
-  dieFloor.rotation.x = -Math.PI / 2;
-  dieFloor.receiveShadow = true;
-  scene.add(dieFloor);
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(148, 148), floorMat);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.receiveShadow = true;
+  scene.add(floorMesh);
 
-  const ARENA_R = 17.5;
-  const perimeterRing = new THREE.Mesh(new THREE.TorusGeometry(ARENA_R + 0.55, 0.13, 10, 64), mats.copper);
-  perimeterRing.rotation.x = Math.PI / 2;
-  perimeterRing.position.y = 0.14;
-  scene.add(perimeterRing);
+  // Central Sanctum Octagon Dais + 4 Carved Bronze Causeway Paths leading to Outer Shrines!
+  const sanctumRing = new THREE.Mesh(
+    new THREE.RingGeometry(5.6, 6.1, 8),
+    new THREE.MeshBasicMaterial({ color: 0xc9a35b, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+  );
+  sanctumRing.rotation.x = -Math.PI / 2;
+  sanctumRing.position.y = 0.04;
+  scene.add(sanctumRing);
 
-  for (let i = 0; i < 16; i++) {
-    const ang = (i / 16) * Math.PI * 2;
-    const dist = ARENA_R + 2.8 + (i % 2) * 1.4;
-    const capH = 1.5 + (i % 3) * 0.9;
-    const smd = new THREE.Mesh(new RoundedBoxGeometry(2.1, capH, 1.3, 3, 0.08), i % 2 === 0 ? mats.titaniumDark : mats.carbon);
-    smd.position.set(Math.cos(ang) * dist, capH * 0.5, Math.sin(ang) * dist);
-    smd.rotation.y = -ang;
-    smd.castShadow = true;
-    smd.receiveShadow = true;
-    scene.add(smd);
-    const endCap = new THREE.Mesh(new THREE.BoxGeometry(2.14, capH * 0.18, 1.34), mats.goldTrim);
-    endCap.position.set(Math.cos(ang) * dist, capH * 0.86, Math.sin(ang) * dist);
-    endCap.rotation.y = -ang;
-    scene.add(endCap);
+  const innerRuneRing = new THREE.Mesh(
+    new THREE.RingGeometry(3.2, 3.38, 32),
+    new THREE.MeshBasicMaterial({ color: 0x6ecfc2, transparent: true, opacity: 0.3, side: THREE.DoubleSide })
+  );
+  innerRuneRing.rotation.x = -Math.PI / 2;
+  innerRuneRing.position.y = 0.04;
+  scene.add(innerRuneRing);
+
+  const pathMat = new THREE.MeshStandardMaterial({ color: 0x252d42, metalness: 0.32, roughness: 0.72 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0x9c7e47, metalness: 0.65, roughness: 0.4 });
+  for (const [pw, pl, px, pz] of [
+    [3.8, 56, 0, 0],
+    [56, 3.8, 0, 0],
+  ]) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.06, pl), pathMat);
+    slab.position.set(px, 0.02, pz);
+    slab.receiveShadow = true;
+    scene.add(slab);
+  }
+  for (const sign of [-1, 1]) {
+    const trimV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 56), trimMat);
+    trimV.position.set(sign * 1.95, 0.04, 0);
+    scene.add(trimV);
+    const trimH = new THREE.Mesh(new THREE.BoxGeometry(56, 0.08, 0.14), trimMat);
+    trimH.position.set(0, 0.04, sign * 1.95);
+    scene.add(trimH);
   }
 
-  // Player Hexagon NPU Drone + 3D Firewall Energy Dome + Orbital Blade Track Ring
+  // Outer Gothic Battlement Perimeter Walls (±48m) framing the huge cathedral arena
+  const wallH = 3.2;
+  const wallSpan = (ARENA_HALF + 2) * 2;
+  for (const [wx, wz, ww, wd] of [
+    [0, -(ARENA_HALF + 2), wallSpan, 2.2],
+    [0, ARENA_HALF + 2, wallSpan, 2.2],
+    [-(ARENA_HALF + 2), 0, 2.2, wallSpan],
+    [ARENA_HALF + 2, 0, 2.2, wallSpan],
+  ]) {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, wallH, wd), mats.titaniumDark);
+    wall.position.set(wx, wallH * 0.5, wz);
+    wall.receiveShadow = true;
+    scene.add(wall);
+    const coping = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.2, 0.24, wd + 0.2), mats.goldTrim);
+    coping.position.set(wx, wallH + 0.12, wz);
+    scene.add(coping);
+  }
+
+  // 16 Carved Gothic Cathedral Pillars with Animated Flickering Torch Braziers & Real Cover Collision!
+  const pillars = [];
+  const pillarCoords = [
+    // 4 Inner Courtyard Torch Pillars
+    [-12, -12], [12, -12], [-12, 12], [12, 12],
+    // 8 Mid-Colonnade Pillars flanking the 4 Shrine Causeways
+    [-26, -11], [-26, 11], [26, -11], [26, 11],
+    [-11, -26], [11, -26], [-11, 26], [11, 26],
+    // 4 Outer Corner Bastion Pillars
+    [-34, -34], [34, -34], [-34, 34], [34, 34],
+  ];
+  for (const [px, pz] of pillarCoords) {
+    const p = buildGothicPillar(mats, true);
+    p.root.position.set(px, 0, pz);
+    scene.add(p.root);
+    pillars.push({ x: px, z: pz, radius: 1.72, ...p });
+  }
+
+  // 4 Interactive Runic Map Shrines at Compass Quadrants (N/E/S/W)
+  const shrineConfigs = [
+    { kind: "frenzy", name: "FRENZY OBELISK", x: 0, z: -28 },
+    { kind: "midas", name: "MIDAS ALTAR", x: 28, z: 0 },
+    { kind: "frost", name: "FROST MONOLITH", x: 0, z: 28 },
+    { kind: "aegis", name: "AEGIS SANCTUM", x: -28, z: 0 },
+  ];
+  const shrines = shrineConfigs.map((cfg) => {
+    const obj = buildMapShrine(cfg.kind, mats);
+    obj.root.position.set(cfg.x, 0, cfg.z);
+    scene.add(obj.root);
+    return { ...cfg, ...obj, active: true, charge: 0 };
+  });
+
+  // 300 Drifting Atmospheric Ember & Moonlight Dust Motes across the Cathedral
+  const moteCount = 300;
+  const motePos = new Float32Array(moteCount * 3);
+  const moteCol = new Float32Array(moteCount * 3);
+  const moteSeeds = [];
+  for (let i = 0; i < moteCount; i++) {
+    const mx = (Math.random() - 0.5) * 90;
+    const my = 0.6 + Math.random() * 8.5;
+    const mz = (Math.random() - 0.5) * 90;
+    motePos[i * 3] = mx;
+    motePos[i * 3 + 1] = my;
+    motePos[i * 3 + 2] = mz;
+    const warm = Math.random() < 0.58;
+    moteCol[i * 3] = warm ? 0.98 : 0.45;
+    moteCol[i * 3 + 1] = warm ? 0.72 : 0.85;
+    moteCol[i * 3 + 2] = warm ? 0.34 : 0.82;
+    moteSeeds.push(0.5 + Math.random() * 1.1);
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+  moteGeo.setAttribute("color", new THREE.BufferAttribute(moteCol, 3));
+  const motePoints = new THREE.Points(
+    moteGeo,
+    new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, opacity: 0.58, depthWrite: false })
+  );
+  scene.add(motePoints);
+
+  // Hero Arcane Cyber-Valkyrie Rig + Firewall Shield + Orbital Blades
   const drone = buildNpuDrone(mats);
-  drone.root.position.y = 0.72;
+  drone.root.position.y = 0.78;
   scene.add(drone.root);
 
   const shieldDome = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.42, 1),
+    new THREE.IcosahedronGeometry(1.52, 1),
     new THREE.MeshBasicMaterial({ color: 0x6ecfc2, wireframe: true, transparent: true, opacity: 0.34 })
   );
   shieldDome.visible = false;
   drone.root.add(shieldDome);
 
   const orbitTrack = new THREE.Mesh(
-    new THREE.TorusGeometry(2.75, 0.025, 8, 48),
-    new THREE.MeshBasicMaterial({ color: 0xdfc074, transparent: true, opacity: 0.35 })
+    new THREE.TorusGeometry(2.9, 0.03, 8, 48),
+    new THREE.MeshBasicMaterial({ color: 0xdfc074, transparent: true, opacity: 0.36 })
   );
   orbitTrack.rotation.x = Math.PI / 2;
-  orbitTrack.position.y = 0.78;
+  orbitTrack.position.y = 0.82;
   orbitTrack.visible = false;
   scene.add(orbitTrack);
 
-  // Up to 8 Blazing Multi-Agent Plasma Blades
   const orbiterMeshes = [];
-  const bladeGeo = new THREE.OctahedronGeometry(0.42, 0);
-  bladeGeo.scale(1.45, 0.45, 0.85);
+  const bladeGeo = new THREE.OctahedronGeometry(0.45, 0);
+  bladeGeo.scale(1.55, 0.42, 0.85);
   for (let i = 0; i < 8; i++) {
     const om = new THREE.Mesh(bladeGeo, mats.goldHDR);
     om.visible = false;
@@ -139,48 +254,62 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     orbiterMeshes.push(om);
   }
 
-  const fracture = new FractureSystem(scene, 280);
+  const fracture = new FractureSystem(scene, 340);
 
-  // Reusable Geometries & Materials
-  const boltGeo = new THREE.CapsuleGeometry(0.14, 0.64, 6, 10);
+  // Shared Combat Geometries & Tiered XP Gem Materials
+  const boltGeo = new THREE.CapsuleGeometry(0.14, 0.68, 6, 10);
   boltGeo.rotateX(Math.PI / 2);
-  const pelletGeo = new THREE.SphereGeometry(0.16, 8, 8);
-  const missileGeo = new THREE.ConeGeometry(0.18, 0.72, 8);
+  const pelletGeo = new THREE.SphereGeometry(0.17, 8, 8);
+  const missileGeo = new THREE.ConeGeometry(0.19, 0.78, 8);
   missileGeo.rotateX(Math.PI / 2);
-  const flameGeo = new THREE.SphereGeometry(0.32, 8, 8);
+  const flameGeo = new THREE.SphereGeometry(0.34, 8, 8);
   const flameMatBase = new THREE.MeshStandardMaterial({
     color: 0xff9a44,
     emissive: 0xff5a1f,
-    emissiveIntensity: 1.75,
+    emissiveIntensity: 1.8,
     roughness: 0.35,
     transparent: true,
     opacity: 0.88,
   });
-  const boomerRingGeo = new THREE.TorusGeometry(0.68, 0.11, 8, 24);
+  const boomerRingGeo = new THREE.TorusGeometry(0.72, 0.11, 8, 24);
   boomerRingGeo.rotateX(Math.PI / 2);
-  const boomerBladeGeo = new THREE.BoxGeometry(1.36, 0.08, 0.2);
-  const enemyBulletGeo = new THREE.SphereGeometry(0.28, 10, 10);
+  const boomerBladeGeo = new THREE.BoxGeometry(1.42, 0.08, 0.2);
+  const enemyBulletGeo = new THREE.SphereGeometry(0.3, 10, 10);
   const enemyBulletMat = new THREE.MeshStandardMaterial({
     color: 0xff9f5a,
-    emissive: 0xff5428,
-    emissiveIntensity: 2.1,
+    emissive: 0xff4c24,
+    emissiveIntensity: 2.2,
     roughness: 0.25,
   });
-  const xpGeo = new THREE.OctahedronGeometry(0.26, 0);
-  const medGeo = new THREE.BoxGeometry(0.48, 0.24, 0.48);
-  const crateGeo = new RoundedBoxGeometry(0.66, 0.66, 0.66, 2, 0.08);
-  const cacheGeo = new THREE.CylinderGeometry(0.42, 0.56, 1.35, 6);
-  const beamCoreGeo = new THREE.CylinderGeometry(0.28, 0.28, 28, 12);
+
+  // 4-Tier Vampire Survivors XP Gems (Sapphire -> Emerald -> Gold -> Ruby!)
+  const xpGeo = new THREE.OctahedronGeometry(0.3, 0);
+  xpGeo.scale(0.85, 1.35, 0.85);
+  const gemMats = {
+    blue: new THREE.MeshStandardMaterial({ color: 0x5ab8ff, emissive: 0x2f88ff, emissiveIntensity: 1.35, roughness: 0.2, metalness: 0.25 }),
+    green: new THREE.MeshStandardMaterial({ color: 0x5ce8a2, emissive: 0x2fc77a, emissiveIntensity: 1.35, roughness: 0.2, metalness: 0.25 }),
+    gold: mats.goldHDR,
+    ruby: mats.crimsonHDR,
+  };
+  const magnetGeo = new THREE.TorusGeometry(0.42, 0.13, 8, 18, Math.PI * 1.25);
+  const magnetMat = new THREE.MeshStandardMaterial({ color: 0x5cd8ff, emissive: 0x32a8ff, emissiveIntensity: 1.9, roughness: 0.2 });
+  const clockGeo = new THREE.OctahedronGeometry(0.48, 1);
+  const clockMat = new THREE.MeshStandardMaterial({ color: 0xaef6ff, emissive: 0x5ad8ff, emissiveIntensity: 1.85, roughness: 0.15 });
+  const medGeo = new THREE.BoxGeometry(0.56, 0.28, 0.56);
+
+  const beamCoreGeo = new THREE.CylinderGeometry(0.3, 0.3, 30, 12);
   beamCoreGeo.rotateZ(Math.PI / 2);
-  const beamHaloGeo = new THREE.CylinderGeometry(0.62, 0.62, 28, 12);
+  const beamHaloGeo = new THREE.CylinderGeometry(0.68, 0.68, 30, 12);
   beamHaloGeo.rotateZ(Math.PI / 2);
-  const novaGeo = new THREE.TorusGeometry(1.0, 0.11, 10, 48);
+  const novaGeo = new THREE.TorusGeometry(1.0, 0.12, 10, 48);
   novaGeo.rotateX(Math.PI / 2);
   const blastGeo = new THREE.SphereGeometry(1.0, 14, 10);
-  const teleRingGeo = new THREE.RingGeometry(0.68, 0.86, 24);
+  const teleRingGeo = new THREE.RingGeometry(0.72, 0.92, 24);
   teleRingGeo.rotateX(-Math.PI / 2);
-  const teleCrossGeo = new THREE.PlaneGeometry(1.1, 0.14);
+  const teleCrossGeo = new THREE.PlaneGeometry(1.18, 0.15);
   teleCrossGeo.rotateX(-Math.PI / 2);
+  const meteorDiscGeo = new THREE.CircleGeometry(1.0, 28);
+  meteorDiscGeo.rotateX(-Math.PI / 2);
   const projVec = new THREE.Vector3();
 
   function createBoomerangMesh(tier) {
@@ -194,20 +323,32 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     return g;
   }
 
+  function rebuildWeaponPods() {
+    while (drone.weaponRing.children.length) drone.weaponRing.remove(drone.weaponRing.children[0]);
+    const list = surv.weapons.slice(0, 6);
+    list.forEach((w, idx) => {
+      const ang = (idx / Math.max(1, list.length)) * Math.PI * 2;
+      const pod = buildWeaponPodModel(w.id, w.tier, mats);
+      pod.position.set(Math.cos(ang) * 1.48, 0.12, Math.sin(ang) * 1.48);
+      pod.rotation.y = -ang + Math.PI / 2;
+      drone.weaponRing.add(pod);
+    });
+  }
+
   /* -------------------------------------------------------------------------
-     Full Brotato v3 Run State
+     Full Run State (Brotato v3 + Vampire Survivors World Events & Buffs)
      ------------------------------------------------------------------------- */
   let selectedChassisId = "balanced";
   let selectedWeaponId = "railgun";
 
   const surv = {
-    state: "ready", // "ready" | "playing" | "waveclear" | "keystone" | "crate" | "levelup" | "shop" | "gameover"
+    state: "ready",
     chassisId: "balanced",
     trait: "balanced",
     maxSlots: 6,
     wave: 1,
-    waveDuration: 22,
-    waveTimeLeft: 22,
+    waveDuration: 26,
+    waveTimeLeft: 26,
     bannerTimer: 0,
     bannerText: "",
     bannerSub: "",
@@ -224,6 +365,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     keystonesOwned: {},
     credits: 0,
     score: 0,
+    kills: 0,
+    streak: 0,
+    streakTimer: 0,
     hp: 24,
     maxHp: 24,
     armor: 6,
@@ -243,7 +387,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     extraCaches: 0,
     bossDmgPct: 0,
     eliteBounty: 0,
-    boltSpeed: 30,
+    boltSpeed: 32,
     boltScale: 1.0,
     bonusParallel: 0,
     pierce: 0,
@@ -255,13 +399,20 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     shieldCd: 0,
     lifestealLevel: 0,
     lifestealKills: 0,
-    magnet: 5.8,
+    magnet: 6.4,
     dashCd: 0,
-    dashCdMax: 1.9,
+    dashCdMax: 1.85,
     dashTimer: 0,
     dashDirX: 0,
     dashDirZ: 0,
     invuln: 0,
+    // Shrine & Vampire Survivors World Buff Timers
+    frenzyTimer: 0,
+    midasTimer: 0,
+    globalFreezeTimer: 0,
+    vacuumTimer: 0,
+    hordeEventCd: 8.5,
+    flockEventCd: 5.5,
     // Keystone & Character Passive Flags
     bloodPact: false,
     bloodKills: 0,
@@ -285,19 +436,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     shopOffers: [],
     shopRerolls: 0,
     levelChoices: [],
-    spawnCd: 0.55,
+    spawnCd: 0.45,
     bossSpawnedThisWave: false,
     enemies: [],
     enemyBullets: [],
-    caches: [],
+    meteorZones: [],
+    caches: [], // Destructible Gothic Braziers / Candelabra
     telegraphs: [],
     bolts: [],
     flames: [],
     boomerangs: [],
     missiles: [],
     drops: [],
+    specialDrops: [], // Vacuum Magnets & Freeze Clocks!
     medkits: [],
-    crates: [],
+    crates: [], // Ornate Treasure Chests!
     turrets: [],
     beams: [],
     arcs: [],
@@ -307,17 +460,18 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     floats: [],
   };
 
-  /* Live Derived Combat Stats (Base + Active Weapon Class Set Bonuses + Speedster Scaling) */
   function getEffectiveStats() {
     const setB = computeWeaponSetStats(surv.weapons, surv.setMastery);
-    const movePct = surv.movePct + setB.movePct;
+    const frenzyAspd = surv.frenzyTimer > 0 ? 75 : 0;
+    const frenzyMove = surv.frenzyTimer > 0 ? 30 : 0;
+    const movePct = surv.movePct + setB.movePct + frenzyMove;
     const speedsterDmg = surv.trait === "speedster" ? Math.max(0, Math.round(movePct * 1.5)) : 0;
     return {
       setB,
       movePct,
       speedsterDmg,
       dmgPct: surv.dmgPct + setB.dmgPct + speedsterDmg,
-      aspdPct: Math.max(-55, surv.aspdPct + setB.aspdPct),
+      aspdPct: Math.max(-55, surv.aspdPct + setB.aspdPct + frenzyAspd),
       critPct: clamp(surv.critPct + setB.critPct, 0, 95),
       pierce: surv.pierce + setB.pierce,
       armor: clamp(surv.armor + setB.armor, -20, 78),
@@ -327,6 +481,23 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       blastScale: 1 + setB.blastScale,
       regen: surv.trait === "demon" || surv.bloodPact ? 0 : surv.regen,
     };
+  }
+
+  /* Smooth circular obstacle sliding against the 16 Gothic Pillars */
+  function resolvePillarCollision(entity, entR = 0.85) {
+    for (const p of pillars) {
+      const dx = entity.x - p.x;
+      const dz = entity.z - p.z;
+      const minD = p.radius + entR;
+      const dSq = dx * dx + dz * dz;
+      if (dSq < minD * minD && dSq > 0.0001) {
+        const d = Math.sqrt(dSq);
+        entity.x = p.x + (dx / d) * minD;
+        entity.z = p.z + (dz / d) * minD;
+      }
+    }
+    entity.x = clamp(entity.x, -ARENA_HALF + entR, ARENA_HALF - entR);
+    entity.z = clamp(entity.z, -ARENA_HALF + entR, ARENA_HALF - entR);
   }
 
   function serializeRun() {
@@ -396,8 +567,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function addFloatText(x, y, z, text, color = "#dde4ef", size = 11) {
-    if (surv.floats.length > 30) surv.floats.shift();
-    surv.floats.push({ x, y, z, text, color, size, life: 0.85, maxLife: 0.85 });
+    if (surv.floats.length > 36) surv.floats.shift();
+    surv.floats.push({ x, y, z, text, color, size, life: 0.78, maxLife: 0.78 });
   }
 
   function removeEnemyAimLine(e) {
@@ -410,11 +581,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function clearArenaEntities() {
-    for (const e of surv.enemies) {
-      removeEnemyAimLine(e);
-      scene.remove(e.model.root);
-    }
+    for (const e of surv.enemies) { removeEnemyAimLine(e); scene.remove(e.model.root); }
     for (const eb of surv.enemyBullets) scene.remove(eb.mesh);
+    for (const mz of surv.meteorZones) { scene.remove(mz.mesh); mz.mat.dispose(); }
     for (const ca of surv.caches) scene.remove(ca.group);
     for (const tg of surv.telegraphs) { scene.remove(tg.group); tg.mat.dispose(); }
     for (const b of surv.bolts) scene.remove(b.mesh);
@@ -422,6 +591,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (const bm of surv.boomerangs) scene.remove(bm.mesh);
     for (const ms of surv.missiles) scene.remove(ms.mesh);
     for (const g of surv.drops) scene.remove(g.mesh);
+    for (const sp of surv.specialDrops) scene.remove(sp.mesh);
     for (const m of surv.medkits) scene.remove(m.mesh);
     for (const cr of surv.crates) scene.remove(cr.mesh);
     for (const t of surv.turrets) scene.remove(t.root);
@@ -432,6 +602,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (const bl of surv.blasts) { scene.remove(bl.mesh); bl.mat.dispose(); }
     surv.enemies = [];
     surv.enemyBullets = [];
+    surv.meteorZones = [];
     surv.caches = [];
     surv.telegraphs = [];
     surv.bolts = [];
@@ -439,6 +610,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.boomerangs = [];
     surv.missiles = [];
     surv.drops = [];
+    surv.specialDrops = [];
     surv.medkits = [];
     surv.crates = [];
     surv.turrets = [];
@@ -451,24 +623,39 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     fracture.clear();
   }
 
+  function resetShrinesForWave() {
+    for (const sh of shrines) {
+      sh.active = true;
+      sh.charge = 0;
+      sh.crystal.visible = true;
+      sh.ringMat.opacity = 0.55;
+      sh.progDisc.scale.setScalar(0.01);
+    }
+  }
+
+  /* Destructible Gothic Braziers / Candelabra across the 96m Cathedral! */
   function spawnDataCaches(count) {
     for (let i = 0; i < count; i++) {
-      const ang = (i / Math.max(1, count)) * Math.PI * 2 + Math.random() * 0.7;
-      const rad = 6.2 + Math.random() * 8.2;
-      const cx = Math.cos(ang) * rad;
-      const cz = Math.sin(ang) * rad;
-      const group = new THREE.Group();
-      const body = new THREE.Mesh(cacheGeo, mats.titanium);
-      body.position.y = 0.68;
-      body.castShadow = true;
-      group.add(body);
-      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), mats.greenHDR);
-      cap.position.y = 1.52;
-      group.add(cap);
-      group.position.set(cx, 0, cz);
-      scene.add(group);
-      surv.caches.push({ x: cx, z: cz, hp: 3.5 + surv.wave * 0.6, radius: 0.75, group, cap });
+      let cx = 0, cz = 0;
+      for (let tries = 0; tries < 10; tries++) {
+        cx = (Math.random() - 0.5) * (ARENA_HALF * 1.75);
+        cz = (Math.random() - 0.5) * (ARENA_HALF * 1.75);
+        const farPlayer = Math.hypot(cx - surv.x, cz - surv.z) > 6.5;
+        const farPillar = pillars.every((p) => Math.hypot(cx - p.x, cz - p.z) > 4.2);
+        if (farPlayer && farPillar) break;
+      }
+      const prop = buildBrazierProp(mats);
+      prop.root.position.set(cx, 0, cz);
+      scene.add(prop.root);
+      surv.caches.push({ x: cx, z: cz, hp: 3.0 + surv.wave * 0.55, radius: 0.85, group: prop.root, cap: prop.cap });
     }
+  }
+
+  function spawnSpecialDrop(x, z, kind) {
+    const mesh = new THREE.Mesh(kind === "magnet" ? magnetGeo : clockGeo, kind === "magnet" ? magnetMat : clockMat);
+    mesh.position.set(x, 0.72, z);
+    scene.add(mesh);
+    surv.specialDrops.push({ x, z, kind, mesh });
   }
 
   function rebuildTurretsForWave() {
@@ -477,9 +664,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const turretWeps = surv.weapons.filter((w) => w.id === "turret");
     turretWeps.forEach((w, idx) => {
       const ang = (idx / Math.max(1, turretWeps.length)) * Math.PI * 2 + Math.PI / 4;
-      const dist = 5.0 + (idx % 2) * 2.2;
-      const tx = Math.cos(ang) * dist;
-      const tz = Math.sin(ang) * dist;
+      const dist = 5.5 + (idx % 2) * 2.4;
+      const tx = clamp(surv.x + Math.cos(ang) * dist, -ARENA_HALF + 3, ARENA_HALF - 3);
+      const tz = clamp(surv.z + Math.sin(ang) * dist, -ARENA_HALF + 3, ARENA_HALF - 3);
       const g = new THREE.Group();
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.68, 0.58, 8), mats.titaniumDark);
       base.position.y = 0.29;
@@ -519,21 +706,23 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       "Credits", `◈ ${Math.floor(surv.credits)}`,
       "Round", `W${surv.wave}/${MAX_CAMPAIGN_WAVES} · ${secs}s`,
       "HP", `${Math.ceil(surv.hp)} / ${surv.maxHp}`,
-      "Best", String(Math.floor(survBest))
+      "Kills", `${surv.kills}`
     );
   }
 
   /* -------------------------------------------------------------------------
-     Telegraphed Red X Spawner & 6 Enemy Archetypes
+     Sprawling Viewport-Edge Spawner & Vampire Survivors Horde Formations!
      ------------------------------------------------------------------------- */
-  function queueTelegraphedSpawn(kind = "spike") {
-    let ex = 0, ez = 0;
-    for (let tries = 0; tries < 8; tries++) {
-      const ang = Math.random() * Math.PI * 2;
-      const rad = 5.5 + Math.random() * (ARENA_R - 6.8);
-      ex = Math.cos(ang) * rad;
-      ez = Math.sin(ang) * rad;
-      if (Math.hypot(ex - surv.x, ez - surv.z) > 6.2) break;
+  function queueTelegraphedSpawn(kind = "spike", forcedX = null, forcedZ = null) {
+    let ex = forcedX, ez = forcedZ;
+    if (ex === null || ez === null) {
+      for (let tries = 0; tries < 8; tries++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 14.5 + Math.random() * 11.5;
+        ex = clamp(surv.x + Math.cos(ang) * rad, -ARENA_HALF + 2, ARENA_HALF - 2);
+        ez = clamp(surv.z + Math.sin(ang) * rad, -ARENA_HALF + 2, ARENA_HALF - 2);
+        if (Math.hypot(ex - surv.x, ez - surv.z) > 10.5) break;
+      }
     }
     const group = new THREE.Group();
     const color = kind === "boss" ? 0xe8c266 : kind === "sniper" ? 0xffa652 : kind === "splitter" ? 0x76e0d4 : 0xe67262;
@@ -544,52 +733,55 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const bar2 = new THREE.Mesh(teleCrossGeo, mat);
     bar2.rotation.y = -Math.PI / 4;
     group.add(ring, bar1, bar2);
-    group.position.set(ex, 0.06, ez);
-    if (kind === "boss") group.scale.setScalar(2.1);
+    group.position.set(ex, 0.07, ez);
+    if (kind === "boss") group.scale.setScalar(2.2);
     else if (kind === "heavy" || kind === "charger") group.scale.setScalar(1.3);
     scene.add(group);
-    surv.telegraphs.push({ x: ex, z: ez, kind, timer: 1.0, maxTimer: 1.0, group, mat });
+    surv.telegraphs.push({ x: ex, z: ez, kind, timer: 0.9, maxTimer: 0.9, group, mat });
   }
 
   function materializeEnemy(x, z, kind) {
     const model = buildSiliconEnemy(kind, mats);
-    model.root.position.set(x, kind === "boss" ? 1.05 : kind === "mini" ? 0.52 : 0.72, z);
+    const yBase = kind === "boss" ? 1.15 : kind === "mini" ? 0.56 : kind === "spike" ? 0.92 : 0.78;
+    model.root.position.set(x, yBase, z);
     scene.add(model.root);
-    const scaleW = (1 + (surv.wave - 1) * 0.25) * surv.enemyHpMult;
+    const scaleW = (1 + (surv.wave - 1) * 0.24) * surv.enemyHpMult;
     const baseHp =
-      kind === "boss" ? 44 :
-      kind === "heavy" ? 5.8 :
-      kind === "splitter" ? 4.2 :
-      kind === "charger" ? 4.0 :
-      kind === "sniper" ? 2.8 :
-      kind === "mini" ? 1.25 : 2.0;
+      kind === "boss" ? 50 :
+      kind === "heavy" ? 6.2 :
+      kind === "splitter" ? 4.4 :
+      kind === "charger" ? 4.2 :
+      kind === "sniper" ? 3.0 :
+      kind === "mini" ? 1.25 : 1.9;
     const hp = baseHp * scaleW;
     const baseSpeed =
-      kind === "boss" ? 2.8 :
-      kind === "heavy" ? 2.95 :
-      kind === "sniper" ? 3.2 :
-      kind === "charger" ? 3.4 :
-      kind === "splitter" ? 3.3 :
-      kind === "mini" ? Math.min(7.2, 5.2 + surv.wave * 0.18) :
-      Math.min(6.2, 3.7 + surv.wave * 0.18);
+      kind === "boss" ? 3.1 :
+      kind === "heavy" ? 3.1 :
+      kind === "sniper" ? 3.4 :
+      kind === "charger" ? 3.7 :
+      kind === "splitter" ? 3.5 :
+      kind === "mini" ? Math.min(7.5, 5.4 + surv.wave * 0.18) :
+      Math.min(6.6, 4.1 + surv.wave * 0.18);
 
     surv.enemies.push({
       kind,
-      x,
-      z,
+      x: clamp(x, -ARENA_HALF + 2, ARENA_HALF - 2),
+      z: clamp(z, -ARENA_HALF + 2, ARENA_HALF - 2),
+      yBase,
       hp,
       maxHp: hp,
       contactDmg: kind === "boss" ? 6 : kind === "heavy" || kind === "charger" ? 4 : kind === "mini" ? 2 : 3,
-      radius: kind === "boss" ? 2.15 : kind === "heavy" ? 0.95 : kind === "splitter" || kind === "charger" ? 0.85 : kind === "mini" ? 0.48 : 0.68,
+      radius: kind === "boss" ? 2.3 : kind === "heavy" ? 1.05 : kind === "splitter" || kind === "charger" ? 0.9 : kind === "mini" ? 0.5 : 0.72,
       speed: baseSpeed * surv.enemySpeedMult,
       chill: 0,
       stun: 0,
       burn: 0,
       burnTick: 0,
       burnDps: 0,
-      // AI state for Sniper, Charger & Boss ranged attacks
-      aiCd: kind === "sniper" ? 1.4 + Math.random() * 0.8 : kind === "charger" ? 1.6 + Math.random() * 0.7 : 2.8,
-      aiPhase: "move", // "move" | "aim" | "charge"
+      hitPunch: 0,
+      wingPhase: Math.random() * Math.PI * 2,
+      aiCd: kind === "sniper" ? 1.4 + Math.random() * 0.8 : kind === "charger" ? 1.6 + Math.random() * 0.7 : 2.6,
+      aiPhase: "move",
       aiTimer: 0,
       aimDirX: 0,
       aimDirZ: 0,
@@ -599,11 +791,49 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     });
   }
 
+  /* Vampire Survivors Signature Encirclement Ring Horde Event! */
+  function spawnEncirclementRing() {
+    const count = Math.min(20, 12 + Math.floor(surv.wave * 1.1));
+    const rad = 16.5;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2;
+      const ex = clamp(surv.x + Math.cos(a) * rad, -ARENA_HALF + 2, ARENA_HALF - 2);
+      const ez = clamp(surv.z + Math.sin(a) * rad, -ARENA_HALF + 2, ARENA_HALF - 2);
+      materializeEnemy(ex, ez, i % 4 === 0 && surv.wave >= 2 ? "heavy" : "spike");
+    }
+    surv.bannerText = "⚠ HORDE ENCIRCLEMENT!";
+    surv.bannerSub = "Blast through the Nightwing ring to break out!";
+    surv.bannerTimer = 1.6;
+    sfx.play("enemyShot");
+  }
+
+  /* Vampire Survivors Bat/Wraith V-Flock Swoop Event! */
+  function spawnWraithFlock() {
+    const ang = Math.random() * Math.PI * 2;
+    const cx = clamp(surv.x + Math.cos(ang) * 20, -ARENA_HALF + 4, ARENA_HALF - 4);
+    const cz = clamp(surv.z + Math.sin(ang) * 20, -ARENA_HALF + 4, ARENA_HALF - 4);
+    const perpX = -Math.sin(ang), perpZ = Math.cos(ang);
+    for (let i = -4; i <= 4; i++) {
+      const ox = perpX * i * 1.35 + Math.cos(ang) * Math.abs(i) * 0.9;
+      const oz = perpZ * i * 1.35 + Math.sin(ang) * Math.abs(i) * 0.9;
+      materializeEnemy(cx + ox, cz + oz, "spike");
+    }
+  }
+
   function spawnEnemyBullet(x, z, vx, vz, dmg) {
     const mesh = new THREE.Mesh(enemyBulletGeo, enemyBulletMat);
-    mesh.position.set(x, 0.85, z);
+    mesh.position.set(x, 0.9, z);
     scene.add(mesh);
-    surv.enemyBullets.push({ x, z, vx, vz, dmg, life: 3.4, mesh });
+    surv.enemyBullets.push({ x, z, vx, vz, dmg, life: 3.6, mesh });
+  }
+
+  function spawnBossMeteorRune(x, z, radius = 3.2) {
+    const mat = new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true, opacity: 0.36, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(meteorDiscGeo, mat);
+    mesh.position.set(x, 0.08, z);
+    mesh.scale.setScalar(radius);
+    scene.add(mesh);
+    surv.meteorZones.push({ x, z, radius, timer: 1.15, maxTimer: 1.15, mesh, mat });
   }
 
   /* -------------------------------------------------------------------------
@@ -611,11 +841,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
      ------------------------------------------------------------------------- */
   function spawnVortexAt(x, z, tier, pm, life = 3.2) {
     const vg = new THREE.Group();
-    const disc = new THREE.Mesh(new THREE.TorusGeometry(2.4 + tier * 0.32, 0.15, 10, 36), mats.goldHDR);
+    const disc = new THREE.Mesh(new THREE.TorusGeometry(2.5 + tier * 0.34, 0.16, 10, 36), mats.goldHDR);
     disc.rotation.x = Math.PI / 2;
     vg.add(disc);
-    vg.add(new THREE.Mesh(new THREE.SphereGeometry(0.72, 16, 12), mats.carbon));
-    vg.position.set(x, 0.55, z);
+    vg.add(new THREE.Mesh(new THREE.SphereGeometry(0.76, 16, 12), mats.carbon));
+    vg.position.set(x, 0.58, z);
     scene.add(vg);
     surv.vortices.push({ x, z, life, tick: 0, dmg: 1.6 * pm, boomDmg: 4.5 * pm, group: vg, disc });
     sfx.play("vortexDrop");
@@ -627,7 +857,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (let rIdx = 0; rIdx < 2; rIdx++) {
       const mat = new THREE.MeshBasicMaterial({ color: rIdx === 0 ? 0xe8c266 : 0x6ecfc2, transparent: true, opacity: 0.9 - rIdx * 0.2 });
       const mesh = new THREE.Mesh(novaGeo, mat);
-      mesh.position.set(x, 0.36 + rIdx * 0.12, z);
+      mesh.position.set(x, 0.38 + rIdx * 0.12, z);
       scene.add(mesh);
       surv.novas.push({ x, z, maxR: scaledR * (1 - rIdx * 0.22), life: 0.44 + rIdx * 0.08, maxLife: 0.44 + rIdx * 0.08, mesh, mat });
     }
@@ -638,8 +868,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       const d = Math.hypot(dx, dz) || 0.01;
       if (d < scaledR) {
         const push = e.kind === "boss" ? knock * 0.35 : knock;
-        e.x = clamp(e.x + (dx / d) * push, -ARENA_R + 1, ARENA_R - 1);
-        e.z = clamp(e.z + (dz / d) * push, -ARENA_R + 1, ARENA_R - 1);
+        e.x = clamp(e.x + (dx / d) * push, -ARENA_HALF + 2, ARENA_HALF - 2);
+        e.z = clamp(e.z + (dz / d) * push, -ARENA_HALF + 2, ARENA_HALF - 2);
         damageEnemy(e, i, dmg, true);
       }
     }
@@ -653,10 +883,10 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const mx2 = x1 + (x2 - x1) * 0.67 + (Math.random() - 0.5) * 1.1;
     const mz2 = z1 + (z2 - z1) * 0.67 + (Math.random() - 0.5) * 1.1;
     const pts = [
-      new THREE.Vector3(x1, 0.9, z1),
-      new THREE.Vector3(mx1, 1.32, mz1),
-      new THREE.Vector3(mx2, 1.12, mz2),
-      new THREE.Vector3(x2, 0.9, z2),
+      new THREE.Vector3(x1, 0.95, z1),
+      new THREE.Vector3(mx1, 1.38, mz1),
+      new THREE.Vector3(mx2, 1.15, mz2),
+      new THREE.Vector3(x2, 0.95, z2),
     ];
     const geo = new THREE.BufferGeometry().setFromPoints(pts);
     const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 1.0 });
@@ -670,11 +900,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const scaledR = radius * eff.blastScale;
     const mat = new THREE.MeshBasicMaterial({ color: 0xf29a58, transparent: true, opacity: 0.65, wireframe: true });
     const mesh = new THREE.Mesh(blastGeo, mat);
-    mesh.position.set(x, 0.72, z);
+    mesh.position.set(x, 0.78, z);
     mesh.scale.setScalar(0.5);
     scene.add(mesh);
     surv.blasts.push({ mesh, mat, maxR: scaledR, life: 0.28, maxLife: 0.28 });
-    fracture.burst(new THREE.Vector3(x, 0.85, z), 0xf0b858, 12, 8.2, 0.1, 15);
+    fracture.burst(new THREE.Vector3(x, 0.9, z), 0xf0b858, 12, 8.2, 0.1, 15);
     for (let i = surv.enemies.length - 1; i >= 0; i--) {
       const e = surv.enemies[i];
       if (!e) continue;
@@ -693,9 +923,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       const core = new THREE.Mesh(beamCoreGeo, coreMat);
       const halo = new THREE.Mesh(beamHaloGeo, haloMat);
       group.add(core, halo);
-      group.position.set(surv.x + bx * 14, 0.88, surv.z + bz * 14);
+      group.position.set(surv.x + bx * 15, 0.92, surv.z + bz * 15);
       group.rotation.y = -a;
-      const thick = 1.0 + tier * 0.25;
+      const thick = 1.0 + tier * 0.26;
       group.scale.set(1, thick, thick);
       scene.add(group);
       surv.beams.push({ group, coreMat, haloMat, life: 0.32, maxLife: 0.32 });
@@ -706,9 +936,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         const rx = e.x - surv.x, rz = e.z - surv.z;
         const along = rx * bx + rz * bz;
         const perp = Math.abs(-rx * bz + rz * bx);
-        if (along > 0 && along < 28 && perp < e.radius + 1.35 + tier * 0.22) {
-          e.x = clamp(e.x + bx * 1.35, -ARENA_R + 1, ARENA_R - 1);
-          e.z = clamp(e.z + bz * 1.35, -ARENA_R + 1, ARENA_R - 1);
+        if (along > 0 && along < 30 && perp < e.radius + 1.45 + tier * 0.22) {
+          e.x = clamp(e.x + bx * 1.4, -ARENA_HALF + 2, ARENA_HALF - 2);
+          e.z = clamp(e.z + bz * 1.4, -ARENA_HALF + 2, ARENA_HALF - 2);
           damageEnemy(e, j, 4.8 * pm, true);
         }
       }
@@ -718,25 +948,36 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   function spawnLootCrate(x, z) {
-    if (surv.crates.length >= 4) return;
-    const cm = new THREE.Mesh(crateGeo, mats.goldHDR);
-    cm.position.set(x, 0.62, z);
+    if (surv.crates.length >= 6) return;
+    const cm = buildTreasureChest(mats);
+    cm.position.set(x, 0.05, z);
     scene.add(cm);
     surv.crates.push({ x, z, mesh: cm });
   }
 
   function damageDataCache(ca, idx, dmg) {
     ca.hp -= dmg;
-    fracture.burst(new THREE.Vector3(ca.x, 0.9, ca.z), 0x6ecfc2, 6, 5.5, 0.1, 14);
+    fracture.burst(new THREE.Vector3(ca.x, 1.1, ca.z), 0xe8c266, 6, 5.5, 0.1, 14);
     if (ca.hp <= 0) {
-      fracture.burst(new THREE.Vector3(ca.x, 0.9, ca.z), 0x7be0a8, 16, 7.2, 0.1, 14);
-      const mm = new THREE.Mesh(medGeo, mats.greenHDR);
-      mm.position.set(ca.x + 0.5, 0.48, ca.z);
-      scene.add(mm);
-      surv.medkits.push({ x: ca.x + 0.5, z: ca.z, mesh: mm });
-      if (Math.random() < Math.min(0.85, 0.42 + surv.luck * 0.008)) {
-        spawnLootCrate(ca.x - 0.5, ca.z);
-        addFloatText(ca.x, 1.8, ca.z, "LOOT CRATE!", "#e8c266", 12);
+      fracture.burst(new THREE.Vector3(ca.x, 1.1, ca.z), 0xf0c14b, 18, 7.6, 0.1, 14);
+      const roll = Math.random();
+      if (roll < 0.24) {
+        // Vampire Survivors Map-Wide Vacuum Magnet!
+        spawnSpecialDrop(ca.x, ca.z, "magnet");
+        addFloatText(ca.x, 2.0, ca.z, "★ VACUUM MAGNET!", "#6ee2ff", 12);
+      } else if (roll < 0.42) {
+        // Vampire Survivors Freeze Clock!
+        spawnSpecialDrop(ca.x, ca.z, "clock");
+        addFloatText(ca.x, 2.0, ca.z, "❄ FREEZE CLOCK!", "#aef6ff", 12);
+      } else if (roll < Math.min(0.84, 0.62 + surv.luck * 0.005)) {
+        spawnLootCrate(ca.x, ca.z);
+        addFloatText(ca.x, 2.0, ca.z, "★ TREASURE CHEST!", "#e8c266", 12);
+      } else {
+        const mm = new THREE.Mesh(medGeo, mats.greenHDR);
+        mm.position.set(ca.x, 0.52, ca.z);
+        scene.add(mm);
+        surv.medkits.push({ x: ca.x, z: ca.z, mesh: mm });
+        addFloatText(ca.x, 1.8, ca.z, "+6 HP ROAST", "#7be0a8", 11);
       }
       sfx.play("enemyShatter");
       scene.remove(ca.group);
@@ -754,6 +995,21 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
   }
 
+  function spawnGemDrop(x, z, val) {
+    if (surv.drops.length > 130) {
+      // Merge into oldest drop to keep FPS rock-solid 60 even in huge hordes!
+      surv.drops[0].val += val;
+      return;
+    }
+    const gMat = val >= 14 ? gemMats.ruby : val >= 8 ? gemMats.gold : val >= 4 ? gemMats.green : gemMats.blue;
+    const xm = new THREE.Mesh(xpGeo, gMat);
+    xm.position.set(x, 0.52, z);
+    if (val >= 14) xm.scale.setScalar(1.3);
+    else if (val >= 8) xm.scale.setScalar(1.12);
+    scene.add(xm);
+    surv.drops.push({ x, z, mesh: xm, val });
+  }
+
   function damageEnemy(e, idx, rawDmg, allowCrit = true, knockX = 0, knockZ = 0) {
     if (!e || surv.enemies[idx] !== e) {
       idx = surv.enemies.indexOf(e);
@@ -762,22 +1018,25 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const eff = getEffectiveStats();
     let dmg = rawDmg * Math.max(0.35, 1 + eff.dmgPct / 100);
     const isElite = e.kind === "heavy" || e.kind === "charger" || e.kind === "boss";
-    if (isElite && surv.bossDmgPct > 0) {
-      dmg *= 1 + surv.bossDmgPct / 100;
-    }
+    if (isElite && surv.bossDmgPct > 0) dmg *= 1 + surv.bossDmgPct / 100;
+
     let isCrit = false;
     if (allowCrit && Math.random() < eff.critPct / 100) {
       isCrit = true;
       dmg *= surv.critMult;
-      fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xdfc074, 7, 6.5, 0.1, 14);
-      addFloatText(e.x, 1.55, e.z, `CRIT ${dmg.toFixed(1)}!`, "#e8c266", 12);
+      fracture.burst(new THREE.Vector3(e.x, 0.95, e.z), 0xdfc074, 7, 6.5, 0.1, 14);
+      addFloatText(e.x, 1.65, e.z, `${Math.round(dmg * 10)}!`, "#f0c14b", 13);
       sfx.play("hitCrit");
+    } else if (Math.random() < 0.34) {
+      addFloatText(e.x, 1.45, e.z, `${Math.round(dmg * 10)}`, "#d4deec", 10);
     }
+
+    e.hitPunch = 0.14;
     if (surv.frostLevel > 0) e.chill = 2.8;
     if (knockX || knockZ) {
-      const kMult = e.kind === "boss" ? 0.18 : e.kind === "heavy" || e.kind === "charger" ? 0.48 : 1.0;
-      e.x = clamp(e.x + knockX * kMult, -ARENA_R + 1, ARENA_R - 1);
-      e.z = clamp(e.z + knockZ * kMult, -ARENA_R + 1, ARENA_R - 1);
+      const kMult = e.kind === "boss" ? 0.16 : e.kind === "heavy" || e.kind === "charger" ? 0.45 : 1.0;
+      e.x = clamp(e.x + knockX * kMult, -ARENA_HALF + 2, ARENA_HALF - 2);
+      e.z = clamp(e.z + knockZ * kMult, -ARENA_HALF + 2, ARENA_HALF - 2);
     }
 
     e.hp -= dmg;
@@ -790,7 +1049,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           plate.visible = false;
           const wp = new THREE.Vector3();
           plate.getWorldPosition(wp);
-          fracture.burst(wp, 0x9ab0cc, 18, 9.2, 0.12, 16);
+          fracture.burst(wp, 0x9ab0cc, 20, 9.2, 0.12, 16);
           addShake(0.24);
           sfx.play("explosion");
         }
@@ -799,15 +1058,22 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
 
     if (e.hp <= 0) {
-      const col = e.kind === "boss" ? 0xdfc074 : e.kind === "splitter" ? 0x6ecfc2 : e.kind === "heavy" || e.kind === "charger" ? 0xe8a866 : 0xe67262;
-      fracture.burst(new THREE.Vector3(e.x, 0.85, e.z), col, e.kind === "boss" ? 42 : 14, e.kind === "boss" ? 11 : 7.0, 0.1, 16);
-      addShake(e.kind === "boss" ? 0.36 : isCrit ? 0.11 : 0.05);
+      surv.kills += 1;
+      surv.streak += 1;
+      surv.streakTimer = 2.8;
+      if (surv.streak === 25 || surv.streak === 50 || surv.streak === 100) {
+        addFloatText(surv.x, 2.5, surv.z, `🔥 ${surv.streak}× STREAK!`, "#ffaa5c", 14);
+      }
+
+      const col = e.kind === "boss" ? 0xdfc074 : e.kind === "splitter" ? 0x6ecfc2 : isElite ? 0xe8a866 : 0xe67262;
+      fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), col, e.kind === "boss" ? 46 : 12, e.kind === "boss" ? 11.5 : 7.0, 0.1, 16);
+      addShake(e.kind === "boss" ? 0.36 : isCrit ? 0.1 : 0.04);
       sfx.play(e.kind === "boss" ? "explosion" : "enemyShatter");
 
-      // Wave-Scaled Monster XP & Credit Drops (Stronger late-wave enemies drop MUCH more!)
+      // Wave-Scaled 4-Tier XP Gem & Credit Drops!
       const dropScale = waveDropMultiplier(surv.wave);
       const dropCfg =
-        e.kind === "boss" ? { count: 8, base: 6.0 } :
+        e.kind === "boss" ? { count: 10, base: 6.0 } :
         e.kind === "heavy" ? { count: 3, base: 3.6 } :
         e.kind === "charger" || e.kind === "splitter" ? { count: 2, base: 2.8 } :
         e.kind === "mini" ? { count: 1, base: 1.6 } :
@@ -815,12 +1081,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       const orbVal = Math.max(2, Math.round(dropCfg.base * dropScale));
 
       for (let d = 0; d < dropCfg.count; d++) {
-        const xm = new THREE.Mesh(xpGeo, mats.goldHDR);
-        const ox = (Math.random() - 0.5) * 1.25;
-        const oz = (Math.random() - 0.5) * 1.25;
-        xm.position.set(e.x + ox, 0.52, e.z + oz);
-        scene.add(xm);
-        surv.drops.push({ x: e.x + ox, z: e.z + oz, mesh: xm, val: orbVal });
+        const ox = (Math.random() - 0.5) * 1.4;
+        const oz = (Math.random() - 0.5) * 1.4;
+        spawnGemDrop(e.x + ox, e.z + oz, orbVal);
       }
 
       if (isElite && surv.eliteBounty > 0) {
@@ -828,35 +1091,32 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         addFloatText(e.x, 1.9, e.z, `+◈ ${surv.eliteBounty} BOUNTY`, "#e8c266", 11);
       }
 
-      // Singularity Dash Keystone: Elite kills instantly reset Dash!
       if (isElite && surv.dashBlackHole && surv.dashCd > 0) {
         surv.dashCd = 0;
         addFloatText(surv.x, 1.9, surv.z, "DASH RESET!", "#6ecfc2", 11);
       }
 
-      // Splitter Archetype: Splits into 3 fast Mini-Shards on death!
-      if (e.kind === "splitter" && surv.enemies.length < 48) {
+      if (e.kind === "splitter" && surv.enemies.length < 75) {
         for (let m = 0; m < 3; m++) {
           const ang = (m / 3) * Math.PI * 2 + Math.random() * 0.5;
-          const mx = clamp(e.x + Math.cos(ang) * 1.2, -ARENA_R + 1, ARENA_R - 1);
-          const mz = clamp(e.z + Math.sin(ang) * 1.2, -ARENA_R + 1, ARENA_R - 1);
-          materializeEnemy(mx, mz, "mini");
+          materializeEnemy(e.x + Math.cos(ang) * 1.2, e.z + Math.sin(ang) * 1.2, "mini");
         }
       }
 
-      // Luck-scaled Medkit & Golden Loot Crate drops!
+      // Treasure Chests, Vacuum Magnets & Medkits!
       const luckBonus = surv.luck * 0.004;
-      if (e.kind === "boss" || (isElite && Math.random() < Math.min(0.65, 0.22 + luckBonus))) {
+      if (e.kind === "boss" || (isElite && Math.random() < Math.min(0.65, 0.24 + luckBonus))) {
         spawnLootCrate(e.x, e.z);
-        addFloatText(e.x, 2.0, e.z, "LOOT CRATE!", "#e8c266", 12);
-      } else if (Math.random() < Math.min(0.45, (isElite ? 0.36 : 0.075) + luckBonus) && surv.medkits.length < 7) {
+        addFloatText(e.x, 2.1, e.z, "★ TREASURE CHEST!", "#e8c266", 12);
+      } else if (Math.random() < 0.018 && surv.specialDrops.length < 4) {
+        spawnSpecialDrop(e.x, e.z, Math.random() < 0.65 ? "magnet" : "clock");
+      } else if (Math.random() < Math.min(0.42, (isElite ? 0.34 : 0.065) + luckBonus) && surv.medkits.length < 8) {
         const mm = new THREE.Mesh(medGeo, mats.greenHDR);
-        mm.position.set(e.x, 0.48, e.z);
+        mm.position.set(e.x, 0.52, e.z);
         scene.add(mm);
         surv.medkits.push({ x: e.x, z: e.z, mesh: mm });
       }
 
-      // Blood Demon Passive (+1 Max HP permanently every 12 kills!)
       if (surv.trait === "demon") {
         surv.demonKills += 1;
         if (surv.demonKills >= 12) {
@@ -867,7 +1127,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Blood Pact Keystone (Every 5 kills heals +3 HP & +1% permanent Damage!)
       if (surv.bloodPact) {
         surv.bloodKills += 1;
         if (surv.bloodKills >= 5) {
@@ -890,7 +1149,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      const pts = Math.round((e.kind === "boss" ? 200 : isElite ? 40 : 16) * dropScale);
+      const pts = Math.round((e.kind === "boss" ? 220 : isElite ? 42 : 16) * dropScale);
       surv.score += pts;
       if (surv.score >= 100) unlockPatch("first_run", "Perimeter Held");
       if (e.kind === "boss") unlockPatch("boss_clear", "Outlier Slayer");
@@ -909,13 +1168,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     return false;
   }
 
-  /* Shared Player Hit Resolution (Melee + Sniper/Boss Plasma Orbs) */
   function applyPlayerHit(rawDmg) {
     if (surv.invuln > 0 || surv.state !== "playing") return false;
     const eff = getEffectiveStats();
     if (Math.random() < eff.dodge / 100) {
       surv.invuln = 0.65;
-      addFloatText(surv.x, 1.8, surv.z, "DODGE!", "#6ecfc2", 12);
+      addFloatText(surv.x, 1.85, surv.z, "DODGE!", "#6ecfc2", 12);
       sfx.play("dodge");
       return false;
     }
@@ -924,7 +1182,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       surv.shieldCd = Math.max(4.5, 10 - surv.shieldLevel * 1.5);
       surv.invuln = 0.9;
       fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0x6ecfc2, 18, 8.5, 0.1, 15);
-      addFloatText(surv.x, 1.8, surv.z, "SHIELD BLOCK!", "#6ecfc2", 12);
+      addFloatText(surv.x, 1.85, surv.z, "SHIELD BLOCK!", "#6ecfc2", 12);
       sfx.play("shieldBlock");
       return false;
     }
@@ -933,13 +1191,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.invuln = 1.2;
     addShake(0.3);
     fracture.burst(new THREE.Vector3(surv.x, 0.9, surv.z), 0xe68674, 14, 7.5, 0.1, 16);
-    addFloatText(surv.x, 1.8, surv.z, `−${dmgTaken} HP`, "#e68674", 12);
+    addFloatText(surv.x, 1.85, surv.z, `−${dmgTaken} HP`, "#e68674", 12);
     sfx.play("playerHit");
 
-    // Ramming Bull Character Passive: taking hits triggers an instant 9m Counter-Nova!
     if (surv.trait === "bull") {
-      spawnShockwaveNova(surv.x, surv.z, 9.0, 5.2 + surv.maxHp * 0.14, 5.5);
-      addFloatText(surv.x, 2.2, surv.z, "COUNTER NOVA!", "#e8c266", 13);
+      spawnShockwaveNova(surv.x, surv.z, 9.5, 5.4 + surv.maxHp * 0.14, 5.5);
+      addFloatText(surv.x, 2.25, surv.z, "COUNTER NOVA!", "#e8c266", 13);
     }
 
     syncHud();
@@ -953,9 +1210,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       if (ui.chassisPickerEl) { ui.chassisPickerEl.hidden = false; renderChassisPicker(); }
       if (ui.weaponStarterPickerEl) { ui.weaponStarterPickerEl.hidden = false; renderWeaponStarterPicker(); }
       if (ui.continueBtn) ui.continueBtn.hidden = true;
-      if (ui.overlayKicker) ui.overlayKicker.textContent = `RUN ENDED · WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} · LV ${surv.level}`;
+      if (ui.overlayKicker) ui.overlayKicker.textContent = `RUN ENDED · WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} · ${surv.kills} KILLS`;
       if (ui.overlayTitle) ui.overlayTitle.textContent = `Score ${Math.floor(surv.score)}`;
-      if (ui.overlayCopy) ui.overlayCopy.textContent = `Try Ramming Bull (44 HP Counter-Nova), One-Armed Titan (2.4×), or Quant Investor. Best: ${Math.floor(survBest)}.`;
+      if (ui.overlayCopy) ui.overlayCopy.textContent = `Claim Map Shrines (N/E/S/W) and smash Braziers for Vacuum Magnets & Freeze Clocks! Best: ${Math.floor(survBest)}.`;
       if (ui.startBtn) ui.startBtn.textContent = "Start New Run";
       return true;
     }
@@ -963,21 +1220,22 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   }
 
   /* -------------------------------------------------------------------------
-     True Brotato Wave Clear Sequence:
-     Vacuum -> Harvesting & Piggy Bank Interest -> Milestone Keystone -> Crates -> Level-Up -> Shop!
+     Wave Clear -> Keystone -> Crates -> Level-Up -> Brotato Shop!
      ------------------------------------------------------------------------- */
   function startWaveClearSequence() {
     surv.state = "waveclear";
-    surv.waveClearTimer = 1.15;
+    surv.waveClearTimer = 1.2;
 
     for (const e of surv.enemies) {
       removeEnemyAimLine(e);
-      fracture.burst(new THREE.Vector3(e.x, 0.85, e.z), 0xdfc074, 8, 5.2, 0.1, 14);
+      fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xdfc074, 8, 5.2, 0.1, 14);
       scene.remove(e.model.root);
     }
     surv.enemies = [];
     for (const eb of surv.enemyBullets) scene.remove(eb.mesh);
     surv.enemyBullets = [];
+    for (const mz of surv.meteorZones) { scene.remove(mz.mesh); mz.mat.dispose(); }
+    surv.meteorZones = [];
     for (const tg of surv.telegraphs) { scene.remove(tg.group); tg.mat.dispose(); }
     surv.telegraphs = [];
 
@@ -988,15 +1246,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
     if (surv.harvesting > 0) surv.harvesting = Math.round(surv.harvesting * 1.06 + 1);
     surv.credits += waveBonus + harvestPay + interestPay;
-
-    // Harvesting also feeds linear XP scaled by XP Gain %!
     grantXp(harvestPay * (1 + eff.xpGainPct / 100));
 
     const parts = [`Wave +◈${waveBonus}`];
     if (harvestPay > 0) parts.push(`Harvest +◈${harvestPay}`);
     if (interestPay > 0) parts.push(`Interest(${surv.interestPct}%) +◈${interestPay}`);
 
-    // Swarm Engineer Passive: Free Turret every 3 Waves!
     if (surv.trait === "engineer" && surv.wave % 3 === 0) {
       const res = tryEquipOrMergeWeapon(surv.weapons, "turret", 1, surv.maxSlots);
       if (res.ok) parts.push(res.merged ? "Free Turret MERGE!" : "Free Turret!");
@@ -1020,12 +1275,15 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   function finishWaveClearToIntermission() {
     const eff = getEffectiveStats();
+    const midasMult = surv.midasTimer > 0 ? 2 : 1;
     for (const d of surv.drops) {
-      surv.credits += Math.round(d.val * (1 + surv.creditGainPct / 100));
+      surv.credits += Math.round(d.val * (1 + surv.creditGainPct / 100) * midasMult);
       grantXp(d.val * (1 + eff.xpGainPct / 100));
       scene.remove(d.mesh);
     }
     surv.drops = [];
+    for (const sp of surv.specialDrops) scene.remove(sp.mesh);
+    surv.specialDrops = [];
     for (const cr of surv.crates) {
       surv.pendingCrates += 1;
       scene.remove(cr.mesh);
@@ -1036,7 +1294,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (const ca of surv.caches) scene.remove(ca.group);
     surv.caches = [];
 
-    // Milestone Waves (3, 6, 9, 12, 15, 20...) grant a Free Keystone Talent Draft!
     if ((MILESTONE_WAVES.has(surv.wave) || (surv.wave >= 20 && surv.wave % 5 === 0)) && rollKeystoneChoices(surv.keystonesOwned, 1).length) {
       surv.pendingKeystones += 1;
     }
@@ -1073,7 +1330,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     syncHud();
   }
 
-  /* Smooth Linear XP Curve (fixes exponential late-game wall!) */
   function grantXp(amount) {
     surv.xp += amount;
     while (surv.xp >= surv.xpNext) {
@@ -1081,17 +1337,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       surv.level += 1;
       surv.pendingLevelUps += 1;
       surv.xpNext = xpNeededForLevel(surv.level);
-      addFloatText(surv.x, 2.0, surv.z, `LEVEL ${surv.level}!`, "#e8c266", 13);
+      addFloatText(surv.x, 2.2, surv.z, `★ LEVEL ${surv.level}!`, "#e8c266", 14);
       sfx.play("levelUp");
     }
   }
 
   /* -------------------------------------------------------------------------
-     Brotato 2-Pane Intermission Modal:
-     0) Milestone Keystone Talent Draft (超强天赋与代价)
-     1) Loot Crate Claim / Recycle
-     2) Level-Up Stat Picker (4 cards)
-     3) 4-Slot Brotato Shop + Weapon Class Set Bonuses Sidebar
+     Brotato 2-Pane Intermission Modal (Hero Portrait, SVG Icons, Keystones, Shop)
      ------------------------------------------------------------------------- */
   function renderSidePanel() {
     const eff = getEffectiveStats();
@@ -1168,7 +1420,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       });
     }
 
-    // Active Weapon Class Set Bonuses + Keystone Badges
     if (ui.setBonusesEl) {
       const badges = [];
       for (const b of eff.setB.activeBadges) {
@@ -1179,12 +1430,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           `</span>`
         );
       }
-      const ksIds = Object.keys(surv.keystonesOwned);
-      for (const kid of ksIds) {
+      for (const kid of Object.keys(surv.keystonesOwned)) {
         const ks = KEYSTONE_TALENTS.find((k) => k.id === kid);
-        if (ks) {
-          badges.push(`<span class="set-badge is-keystone" title="${ks.pros.join(" · ")}">★ ${ks.name}</span>`);
-        }
+        if (ks) badges.push(`<span class="set-badge is-keystone" title="${ks.pros.join(" · ")}">★ ${ks.name}</span>`);
       }
       ui.setBonusesEl.innerHTML = badges.length
         ? badges.join("")
@@ -1220,11 +1468,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       ui.shopWalletEl.textContent = `◈ ${Math.floor(surv.credits)} Credits${payNote}`;
     }
 
-    // Phase 0: Milestone Keystone Talent Draft (超强天赋与代价!)
     if (surv.state === "keystone") {
-      if (ui.upgradeKickerEl) {
-        ui.upgradeKickerEl.textContent = `★ MILESTONE WAVE ${surv.wave} · PICK 1 ULTRA-STRONG KEYSTONE TALENT (OR SKIP)`;
-      }
+      if (ui.upgradeKickerEl) ui.upgradeKickerEl.textContent = `★ MILESTONE WAVE ${surv.wave} · PICK 1 ULTRA-STRONG KEYSTONE TALENT (OR SKIP)`;
       if (ui.rerollBtn) ui.rerollBtn.hidden = true;
       if (ui.nextWaveBtn) ui.nextWaveBtn.hidden = true;
       if (ui.upgradeCardsEl) {
@@ -1239,9 +1484,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
                     ks.pros.map((p) => `<span class="upg-pro">${p.startsWith("+") ? p : `+ ${p}`}</span>`).join("") +
                     ks.cons.map((c) => `<span class="upg-con">${c.startsWith("−") || c.startsWith("-") ? c : `− ${c}`}</span>`).join("") +
                   `</div>` +
-                  `<div class="upg-foot">` +
-                    `<button type="button" class="upg-buy-btn is-keystone-btn" data-ks-idx="${idx}">[${idx + 1}] Bind Keystone</button>` +
-                  `</div>` +
+                  `<div class="upg-foot"><button type="button" class="upg-buy-btn is-keystone-btn" data-ks-idx="${idx}">[${idx + 1}] Bind Keystone</button></div>` +
                 `</div>`
             )
             .join("") +
@@ -1251,7 +1494,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             `<small>Skip risky trade-offs and receive +◈ 35 Credits instead.</small>` +
             `<div class="upg-foot"><button type="button" class="upg-lock-btn" id="ks-skip-btn">[0] Take +◈ 35</button></div>` +
           `</div>`;
-
         ui.upgradeCardsEl.querySelectorAll("[data-ks-idx]").forEach((btn) => {
           btn.addEventListener("click", () => pickKeystone(Number(btn.dataset.ksIdx)));
         });
@@ -1260,20 +1502,17 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       return;
     }
 
-    // Phase A: Brotato Loot Crate Claim / Recycle
     if (surv.state === "crate" && surv.activeCrateItem) {
       const it = surv.activeCrateItem;
       const tm = TIER_META[it.tier] || TIER_META[1];
       const recVal = Math.round(it.price * 0.65 * (1 + surv.recyclePct / 100));
-      if (ui.upgradeKickerEl) {
-        ui.upgradeKickerEl.textContent = `LOOT CRATE FOUND (${surv.pendingCrates} LEFT) · TAKE FREE ITEM OR RECYCLE`;
-      }
+      if (ui.upgradeKickerEl) ui.upgradeKickerEl.textContent = `TREASURE CHEST (${surv.pendingCrates} LEFT) · TAKE FREE ITEM OR RECYCLE`;
       if (ui.rerollBtn) ui.rerollBtn.hidden = true;
       if (ui.nextWaveBtn) ui.nextWaveBtn.hidden = true;
       if (ui.upgradeCardsEl) {
         ui.upgradeCardsEl.innerHTML =
           `<div class="upgrade-card rarity-${tm.name}" style="grid-column: 1 / -1">` +
-            `<div class="upg-top"><span class="upg-key">★ FREE LOOT CRATE · ${it.tag}</span><span class="upg-tier" style="color:${tm.color}">${tm.label}</span></div>` +
+            `<div class="upg-top"><span class="upg-key">★ TREASURE CHEST · ${it.tag}</span><span class="upg-tier" style="color:${tm.color}">${tm.label}</span></div>` +
             `<div class="upg-title-row"><div class="upg-icon-box" style="border-color:${tm.color}">${renderItemIcon(it.id, it.tag, tm.color, 30)}</div><strong>${it.name}</strong></div>` +
             `<div class="upg-lines">` +
               (it.pros || []).map((p) => `<span class="upg-pro">${p}</span>`).join("") +
@@ -1290,11 +1529,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       return;
     }
 
-    // Phase B: Brotato Level-Up Stat Picker
     if (surv.state === "levelup") {
-      if (ui.upgradeKickerEl) {
-        ui.upgradeKickerEl.textContent = `LEVEL ${surv.level} UPGRADE (${surv.pendingLevelUps} LEFT) · PICK 1 FREE STAT (KEYS 1–4)`;
-      }
+      if (ui.upgradeKickerEl) ui.upgradeKickerEl.textContent = `LEVEL ${surv.level} UPGRADE (${surv.pendingLevelUps} LEFT) · PICK 1 FREE STAT (KEYS 1–4)`;
       if (ui.rerollBtn) ui.rerollBtn.hidden = true;
       if (ui.nextWaveBtn) ui.nextWaveBtn.hidden = true;
       if (ui.upgradeCardsEl) {
@@ -1317,10 +1553,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       return;
     }
 
-    // Phase C: Authentic Brotato 4-Slot Wave Shop (supports Weapons, Items & Rare Shop Keystones!)
-    if (ui.upgradeKickerEl) {
-      ui.upgradeKickerEl.textContent = `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} CLEARED · BROTATO SHOP · AUTO-SAVED ✓`;
-    }
+    if (ui.upgradeKickerEl) ui.upgradeKickerEl.textContent = `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES} CLEARED · BROTATO SHOP · AUTO-SAVED ✓`;
     const rawReroll = Math.round((6 + surv.shopRerolls * 4 + surv.wave * 2) * (1 + surv.rerollPenalty));
     const rerollCost = applyDiscount(rawReroll, surv.discountPct);
     if (ui.rerollBtn) {
@@ -1374,7 +1607,6 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           );
         })
         .join("");
-
       ui.upgradeCardsEl.querySelectorAll("[data-shop-buy]").forEach((btn) => {
         btn.addEventListener("click", () => buyShopSlot(Number(btn.dataset.shopBuy)));
       });
@@ -1436,17 +1668,11 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       sfx.play(res.merged ? "shopMerge" : "shopBuy");
     } else if (offer.kind === "keystone") {
       const ks = KEYSTONE_TALENTS.find((k) => k.id === offer.id);
-      if (ks) {
-        ks.apply(surv);
-        surv.keystonesOwned[ks.id] = true;
-      }
+      if (ks) { ks.apply(surv); surv.keystonesOwned[ks.id] = true; }
       sfx.play("keystonePick");
     } else {
       const item = SHOP_ITEMS.find((x) => x.id === offer.id);
-      if (item) {
-        item.apply(surv);
-        surv.itemsOwned[item.id] = (surv.itemsOwned[item.id] || 0) + 1;
-      }
+      if (item) { item.apply(surv); surv.itemsOwned[item.id] = (surv.itemsOwned[item.id] || 0) + 1; }
       sfx.play("shopBuy");
     }
     surv.credits -= offer.price;
@@ -1487,17 +1713,27 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     beginWavePlay();
   }
 
+  function pickEnemyKindForWave(allowSpecial = true) {
+    if (!allowSpecial) return "spike";
+    const r = Math.random();
+    if (surv.wave >= 4 && r < 0.16) return "splitter";
+    if (surv.wave >= 3 && r < 0.32) return "charger";
+    if (surv.wave >= 2 && r < 0.48) return "sniper";
+    if (surv.wave >= 2 && r < 0.65) return "heavy";
+    return "spike";
+  }
+
   function beginWavePlay() {
     clearArenaEntities();
+    resetShrinesForWave();
+    rebuildWeaponPods();
     surv.state = "playing";
-    surv.waveDuration = Math.min(50, 20 + surv.wave * 3);
+    surv.waveDuration = Math.min(55, 24 + surv.wave * 3);
     surv.waveTimeLeft = surv.waveDuration;
     const dropScale = waveDropMultiplier(surv.wave).toFixed(1);
     surv.bannerText = `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES}`;
-    surv.bannerSub = surv.interestPct > 0
-      ? `Drop Scale ${dropScale}× · Hold ◈ for +${surv.interestPct}% Piggy Bank Interest!`
-      : `Survive ${surv.waveDuration}s · Enemy XP/◈ Drops ${dropScale}×`;
-    surv.bannerTimer = 1.45;
+    surv.bannerSub = `96m Gothic Foundry · Claim N/E/S/W Shrines · Drops ${dropScale}×`;
+    surv.bannerTimer = 1.5;
     surv.hp = surv.maxHp;
     surv.invuln = 0.9;
     surv.x = 0;
@@ -1506,23 +1742,31 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.vz = 0;
     surv.dashCd = 0;
     surv.dashTimer = 0;
+    surv.frenzyTimer = 0;
+    surv.midasTimer = 0;
+    surv.globalFreezeTimer = 0;
+    surv.vacuumTimer = 0;
+    surv.hordeEventCd = 9.0;
+    surv.flockEventCd = 4.5;
     surv.shieldReady = surv.shieldLevel > 0;
     surv.shieldCd = 0;
     surv.bossSpawnedThisWave = false;
-    surv.spawnCd = 0.45;
+    surv.spawnCd = 0.35;
     surv.weaponCds = surv.weapons.map(() => 0.15);
 
     rebuildTurretsForWave();
-    spawnDataCaches(2 + surv.extraCaches);
-    for (let i = 0; i < 4; i++) queueTelegraphedSpawn(pickEnemyKindForWave(i === 0));
-    materializeEnemy(-9.2, -6.5, "spike");
-    materializeEnemy(9.2, -5.8, surv.wave >= 2 ? "sniper" : "spike");
+    spawnDataCaches(10 + surv.extraCaches * 2);
+
+    // Immediately populate rich Vampire Survivors initial vanguard around player!
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const dist = 14 + (i % 2) * 3.5;
+      materializeEnemy(Math.cos(a) * dist, Math.sin(a) * dist, i % 4 === 0 && surv.wave >= 2 ? "heavy" : "spike");
+    }
+    for (let i = 0; i < 4; i++) queueTelegraphedSpawn(pickEnemyKindForWave(true));
 
     if (ui.upgradeModal) ui.upgradeModal.hidden = true;
-    if (ui.overlayEl) {
-      ui.overlayEl.classList.add("is-hidden");
-      ui.overlayEl.classList.remove("is-picker-mode");
-    }
+    if (ui.overlayEl) { ui.overlayEl.classList.add("is-hidden"); ui.overlayEl.classList.remove("is-picker-mode"); }
     if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
     if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
     if (ui.continueBtn) ui.continueBtn.hidden = true;
@@ -1531,18 +1775,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     sfx.play("waveStart");
   }
 
-  function pickEnemyKindForWave(allowSpecial = true) {
-    if (!allowSpecial) return "spike";
-    const r = Math.random();
-    if (surv.wave >= 4 && r < 0.17) return "splitter";
-    if (surv.wave >= 3 && r < 0.34) return "charger";
-    if (surv.wave >= 2 && r < 0.52) return "sniper";
-    if (surv.wave >= 2 && r < 0.68) return "heavy";
-    return "spike";
-  }
-
   /* -------------------------------------------------------------------------
-     2-Step Brotato Launch Picker (10 Characters × 11 Weapons = 110 Starts!)
+     2-Step Brotato Launch Picker (10 Heroes w/ Portraits × 11 Weapons)
      ------------------------------------------------------------------------- */
   function renderChassisPicker() {
     if (!ui.chassisPickerEl) return;
@@ -1615,6 +1849,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.keystonesOwned = {};
     surv.credits = 0;
     surv.score = 0;
+    surv.kills = 0;
+    surv.streak = 0;
+    surv.streakTimer = 0;
     surv.lastPayoutSummary = "";
     surv.maxHp = ch.stats.maxHp;
     surv.hp = ch.stats.maxHp;
@@ -1635,7 +1872,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.extraCaches = 0;
     surv.bossDmgPct = 0;
     surv.eliteBounty = 0;
-    surv.boltSpeed = 30;
+    surv.boltSpeed = 32;
     surv.boltScale = 1.0;
     surv.bonusParallel = 0;
     surv.pierce = 0;
@@ -1647,8 +1884,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.shieldCd = 0;
     surv.lifestealLevel = ch.trait === "demon" ? 1 : 0;
     surv.lifestealKills = 0;
-    surv.magnet = 5.8;
-    surv.dashCdMax = ch.trait === "speedster" ? 0.9 : 1.9;
+    surv.magnet = 6.4;
+    surv.dashCdMax = ch.trait === "speedster" ? 0.9 : 1.85;
     surv.bloodPact = false;
     surv.bloodKills = 0;
     surv.demonKills = 0;
@@ -1662,20 +1899,18 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.creditGainPct = 0;
     surv.rerollPenalty = 0;
 
-    // Starting Loadout per Character Trait!
     if (ch.trait === "onearmed") {
       surv.weapons = [{ id: startWep, tier: 2 }];
     } else if (ch.trait === "engineer") {
       surv.weapons = [{ id: startWep, tier: 1 }, { id: "orbit", tier: 1 }];
       if (startWep !== "turret") surv.weapons.push({ id: "turret", tier: 1 });
     } else {
-      // Start with 2× chosen weapon so 2-piece Set Bonus & Tier Merging feel alive from Wave 1!
       surv.weapons = [{ id: startWep, tier: 1 }, { id: startWep, tier: 1 }];
     }
-
     surv.itemsOwned = {};
     surv.shopOffers = [];
     surv.shopRerolls = 0;
+    rebuildWeaponPods();
   }
 
   function resumeSavedRun() {
@@ -1714,7 +1949,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       extraCaches: saved.extraCaches || 0,
       bossDmgPct: saved.bossDmgPct || 0,
       eliteBounty: saved.eliteBounty || 0,
-      boltSpeed: saved.boltSpeed || 30,
+      boltSpeed: saved.boltSpeed || 32,
       boltScale: saved.boltScale || 1.0,
       bonusParallel: saved.bonusParallel || 0,
       pierce: saved.pierce || 0,
@@ -1723,8 +1958,8 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       frostLevel: saved.frostLevel || 0,
       shieldLevel: saved.shieldLevel || 0,
       lifestealLevel: saved.lifestealLevel || 0,
-      magnet: saved.magnet || 5.8,
-      dashCdMax: saved.dashCdMax || 1.9,
+      magnet: saved.magnet || 6.4,
+      dashCdMax: saved.dashCdMax || 1.85,
       bloodPact: Boolean(saved.bloodPact),
       resonanceNova: Boolean(saved.resonanceNova),
       dashBlackHole: Boolean(saved.dashBlackHole),
@@ -1740,11 +1975,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       shopRerolls: saved.shopRerolls || 0,
       lastPayoutSummary: saved.lastPayoutSummary || "",
     });
+    rebuildWeaponPods();
     if (saved.inShop && surv.shopOffers.length) {
-      if (ui.overlayEl) {
-        ui.overlayEl.classList.add("is-hidden");
-        ui.overlayEl.classList.remove("is-picker-mode");
-      }
+      if (ui.overlayEl) { ui.overlayEl.classList.add("is-hidden"); ui.overlayEl.classList.remove("is-picker-mode"); }
       if (ui.chassisPickerEl) ui.chassisPickerEl.hidden = true;
       if (ui.weaponStarterPickerEl) ui.weaponStarterPickerEl.hidden = true;
       if (ui.continueBtn) ui.continueBtn.hidden = true;
@@ -1756,6 +1989,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
   function reset(autoStart = false) {
     clearArenaEntities();
+    resetShrinesForWave();
     applyNewChassis(selectedChassisId, selectedWeaponId);
     if (ui.rcsPad) ui.rcsPad.hidden = true;
     if (ui.hwyLagBtn) ui.hwyLagBtn.hidden = true;
@@ -1767,30 +2001,24 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     }
 
     surv.state = "ready";
-    const previewKinds = ["spike", "sniper", "charger", "splitter", "heavy"];
-    for (let i = 0; i < 5; i++) {
-      const ang = (i / 5) * Math.PI * 2;
-      materializeEnemy(Math.cos(ang) * 9.2, Math.sin(ang) * 9.2, previewKinds[i]);
+    const previewKinds = ["spike", "sniper", "charger", "splitter", "heavy", "spike", "spike", "heavy"];
+    for (let i = 0; i < previewKinds.length; i++) {
+      const ang = (i / previewKinds.length) * Math.PI * 2;
+      materializeEnemy(Math.cos(ang) * 10.5, Math.sin(ang) * 10.5, previewKinds[i]);
     }
 
     if (ui.overlayEl) {
       ui.overlayEl.classList.remove("is-hidden");
       ui.overlayEl.classList.add("is-picker-mode");
     }
-    if (ui.overlayKicker) ui.overlayKicker.textContent = "BROTATO V3 · 10 CHARACTERS · 11 WEAPONS · 10 KEYSTONES · LINEAR XP";
+    if (ui.overlayKicker) ui.overlayKicker.textContent = "VAMPIRE SURVIVORS × BROTATO · 96M GOTHIC FOUNDRY · 10 HEROES · 11 WEAPONS";
     if (ui.overlayTitle) ui.overlayTitle.textContent = "Pick Hero & Starting Weapon";
     if (ui.overlayCopy) {
       ui.overlayCopy.textContent =
-        "Mix 10 distinct heroes with 11 weapons across 4 Set Classes. Stronger waves scale XP & Credit drops; Waves 3/6/9/12/15 draft ultra-strong Keystones.";
+        "Roam a sprawling torchlit 96m cathedral arena, claim Runic Map Shrines, survive horde encirclements, and draft ultra-strong Keystones.";
     }
-    if (ui.chassisPickerEl) {
-      ui.chassisPickerEl.hidden = false;
-      renderChassisPicker();
-    }
-    if (ui.weaponStarterPickerEl) {
-      ui.weaponStarterPickerEl.hidden = false;
-      renderWeaponStarterPicker();
-    }
+    if (ui.chassisPickerEl) { ui.chassisPickerEl.hidden = false; renderChassisPicker(); }
+    if (ui.weaponStarterPickerEl) { ui.weaponStarterPickerEl.hidden = false; renderWeaponStarterPicker(); }
     const saved = loadBrotatoRun();
     if (ui.continueBtn) {
       if (saved) {
@@ -1817,29 +2045,65 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     surv.dashTimer = 0.22;
     surv.dashCd = surv.dashCdMax;
     surv.invuln = Math.max(surv.invuln, 0.38);
-    fracture.burst(new THREE.Vector3(surv.x, 0.7, surv.z), 0x6ecfc2, 12, 6.5, 0.1, 12);
+    fracture.burst(new THREE.Vector3(surv.x, 0.8, surv.z), 0x6ecfc2, 12, 6.5, 0.1, 12);
     sfx.play("dash");
 
-    // Ramming Bull Passive: Dashing unleashes a 9m Counter-Nova!
-    if (surv.trait === "bull") {
-      spawnShockwaveNova(preX, preZ, 9.0, 5.0 + surv.maxHp * 0.14, 5.2);
-    }
-    // Singularity Dash Keystone: Leaves a Gravity Black Hole behind!
-    if (surv.dashBlackHole) {
-      spawnVortexAt(preX, preZ, 2, 1.5, 2.8);
-    }
+    if (surv.trait === "bull") spawnShockwaveNova(preX, preZ, 9.5, 5.2 + surv.maxHp * 0.14, 5.2);
+    if (surv.dashBlackHole) spawnVortexAt(preX, preZ, 2, 1.5, 2.8);
   }
 
   /* -------------------------------------------------------------------------
-     Per-Frame Simulation
+     Per-Frame Simulation (Hordes, Shrines, Torch Flicker, Events & Combat)
      ------------------------------------------------------------------------- */
   function update(dt, globalT, keys, pointer, camera, camRig, shakeMag) {
     fracture.update(dt);
-    drone.gyroA.rotation.x += dt * 2.2;
-    drone.gyroA.rotation.y += dt * 1.5;
-    drone.gyroB.rotation.z -= dt * 2.9;
-    drone.core.rotation.y += dt * 2.5;
+    drone.gyroA.rotation.x += dt * 2.1;
+    drone.gyroA.rotation.y += dt * 1.4;
+    drone.gyroB.rotation.z -= dt * 2.8;
+    drone.core.rotation.y += dt * 2.4;
+    drone.weaponRing.rotation.y += dt * 0.85;
     if (surv.bannerTimer > 0) surv.bannerTimer = Math.max(0, surv.bannerTimer - dt);
+
+    // Keep shadow directional light centered cleanly on player across the 96m cathedral!
+    keyLight.position.set(surv.x + 16, 30, surv.z + 16);
+    keyLight.target.position.set(surv.x, 0, surv.z);
+
+    // Animate all 16 Gothic Pillar Torch Flames & assign the 4 nearest dynamic torch lights!
+    const nearestPillars = pillars
+      .map((p, idx) => ({ p, idx, dSq: (p.x - surv.x) ** 2 + (p.z - surv.z) ** 2 }))
+      .sort((a, b) => a.dSq - b.dSq);
+    for (let i = 0; i < pillars.length; i++) {
+      const p = pillars[i];
+      if (p.flameOuter) {
+        const flick = 0.86 + Math.sin(globalT * 11 + i * 2.1) * 0.14 + Math.cos(globalT * 17 + i) * 0.08;
+        p.flameOuter.scale.set(1, flick, 1);
+        p.flameOuter.rotation.y = globalT * 2.4 + i;
+      }
+      if (p.flameInner) p.flameInner.scale.set(1, 0.9 + Math.cos(globalT * 14 + i) * 0.12, 1);
+    }
+    for (let i = 0; i < torchLights.length; i++) {
+      const target = nearestPillars[i];
+      if (target) {
+        torchLights[i].position.set(target.p.x, 6.4, target.p.z);
+        torchLights[i].intensity = 13.5 + Math.sin(globalT * 13 + i * 1.9) * 2.6;
+      }
+    }
+
+    // Drift ambient embers/dust motes softly
+    const mArr = moteGeo.attributes.position.array;
+    for (let i = 0; i < moteCount; i++) {
+      mArr[i * 3 + 1] += moteSeeds[i] * dt * 0.72;
+      if (mArr[i * 3 + 1] > 9.5) mArr[i * 3 + 1] = 0.5;
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+
+    // Spin Shrine crystals & check player capture progress!
+    for (const sh of shrines) {
+      if (sh.active) {
+        sh.crystal.rotation.y += dt * 1.8;
+        sh.crystal.position.y = 2.05 + Math.sin(globalT * 2.6 + sh.x) * 0.2;
+      }
+    }
 
     const eff = getEffectiveStats();
 
@@ -1847,18 +2111,18 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     const orb = getOrbitStats();
     const orbSpd = 4.4 * Math.max(0.5, 1 + eff.aspdPct / 200);
     orbitTrack.visible = orb.count > 0;
-    if (orbitTrack.visible) orbitTrack.position.set(surv.x, 0.78, surv.z);
+    if (orbitTrack.visible) orbitTrack.position.set(surv.x, 0.82, surv.z);
     for (let i = 0; i < orbiterMeshes.length; i++) {
       const om = orbiterMeshes[i];
       om.visible = i < orb.count;
       if (om.visible) {
         const ang = globalT * orbSpd + (i / orb.count) * Math.PI * 2;
-        om.position.set(surv.x + Math.cos(ang) * 2.75, 0.8, surv.z + Math.sin(ang) * 2.75);
+        om.position.set(surv.x + Math.cos(ang) * 2.9, 0.84, surv.z + Math.sin(ang) * 2.9);
         om.rotation.y = -ang;
       }
     }
 
-    // Decay transient 3D VFX
+    // Decay transient VFX
     for (let i = surv.beams.length - 1; i >= 0; i--) {
       const b = surv.beams[i];
       b.life -= dt;
@@ -1892,22 +2156,22 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     for (let i = surv.floats.length - 1; i >= 0; i--) {
       const f = surv.floats[i];
       f.life -= dt;
-      f.y += dt * 1.4;
+      f.y += dt * 1.45;
       if (f.life <= 0) surv.floats.splice(i, 1);
     }
 
-    // End-of-Wave Celebratory Magnetic Credit Vacuum!
     if (surv.state === "waveclear") {
       surv.waveClearTimer -= dt;
+      const midasMult = surv.midasTimer > 0 ? 2 : 1;
       for (let i = surv.drops.length - 1; i >= 0; i--) {
         const g = surv.drops[i];
         const dx = surv.x - g.x, dz = surv.z - g.z;
         const d = Math.hypot(dx, dz) || 0.01;
-        g.x += (dx / d) * 36 * dt;
-        g.z += (dz / d) * 36 * dt;
+        g.x += (dx / d) * 44 * dt;
+        g.z += (dz / d) * 44 * dt;
         g.mesh.position.set(g.x, 0.55, g.z);
-        if (d < 1.5) {
-          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100));
+        if (d < 1.6) {
+          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100) * midasMult);
           grantXp(g.val * (1 + eff.xpGainPct / 100));
           scene.remove(g.mesh);
           surv.drops.splice(i, 1);
@@ -1917,9 +2181,15 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       if (surv.waveClearTimer <= 0) finishWaveClearToIntermission();
     } else if (surv.state === "playing") {
       surv.waveTimeLeft -= dt;
-      if (surv.waveTimeLeft <= 0) {
-        startWaveClearSequence();
-        return;
+      if (surv.waveTimeLeft <= 0) { startWaveClearSequence(); return; }
+
+      if (surv.frenzyTimer > 0) surv.frenzyTimer = Math.max(0, surv.frenzyTimer - dt);
+      if (surv.midasTimer > 0) surv.midasTimer = Math.max(0, surv.midasTimer - dt);
+      if (surv.globalFreezeTimer > 0) surv.globalFreezeTimer = Math.max(0, surv.globalFreezeTimer - dt);
+      if (surv.vacuumTimer > 0) surv.vacuumTimer = Math.max(0, surv.vacuumTimer - dt);
+      if (surv.streakTimer > 0) {
+        surv.streakTimer -= dt;
+        if (surv.streakTimer <= 0) surv.streak = 0;
       }
 
       if (surv.hp < surv.maxHp && eff.regen > 0) surv.hp = Math.min(surv.maxHp, surv.hp + eff.regen * dt);
@@ -1929,16 +2199,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         surv.shieldCd -= dt;
         if (surv.shieldCd <= 0) {
           surv.shieldReady = true;
-          addFloatText(surv.x, 1.7, surv.z, "SHIELD READY", "#6ecfc2", 10);
+          addFloatText(surv.x, 1.8, surv.z, "SHIELD READY", "#6ecfc2", 10);
         }
       }
 
-      // Movement + Dash
-      const moveSpd = Math.max(5.5, 11.6 * (1 + eff.movePct / 100));
+      // Movement + Dash + Pillar Cover Sliding
+      const moveSpd = Math.max(5.8, 12.6 * (1 + eff.movePct / 100));
       if (surv.dashTimer > 0) {
         surv.dashTimer = Math.max(0, surv.dashTimer - dt);
-        surv.vx = surv.dashDirX * moveSpd * 2.8;
-        surv.vz = surv.dashDirZ * moveSpd * 2.8;
+        surv.vx = surv.dashDirX * moveSpd * 2.85;
+        surv.vz = surv.dashDirZ * moveSpd * 2.85;
       } else {
         let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
         let mz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
@@ -1950,26 +2220,65 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       }
       surv.x += surv.vx * dt;
       surv.z += surv.vz * dt;
-      const distR = Math.hypot(surv.x, surv.z);
-      if (distR > ARENA_R - 1.0) {
-        surv.x = (surv.x / distR) * (ARENA_R - 1.0);
-        surv.z = (surv.z / distR) * (ARENA_R - 1.0);
-      }
+      resolvePillarCollision(surv, 0.95);
 
-      drone.root.position.set(surv.x, 0.72 + Math.sin(globalT * 5) * 0.08, surv.z);
-      drone.root.rotation.z = THREE.MathUtils.lerp(drone.root.rotation.z, -surv.vx * 0.025, 0.2);
-      drone.root.rotation.x = THREE.MathUtils.lerp(drone.root.rotation.x, surv.vz * 0.022, 0.2);
+      drone.root.position.set(surv.x, 0.78 + Math.sin(globalT * 5) * 0.08, surv.z);
+      drone.root.rotation.z = THREE.MathUtils.lerp(drone.root.rotation.z, -surv.vx * 0.022, 0.2);
+      drone.root.rotation.x = THREE.MathUtils.lerp(drone.root.rotation.x, surv.vz * 0.02, 0.2);
       drone.root.visible = true;
       shieldDome.visible = surv.shieldReady || surv.invuln > 0;
 
-      for (const ca of surv.caches) ca.cap.rotation.y += dt * 2.5;
+      // Interactive Map Shrine Charging & Activation!
+      for (const sh of shrines) {
+        if (!sh.active) continue;
+        const distSh = Math.hypot(surv.x - sh.x, surv.z - sh.z);
+        if (distSh < 4.4) {
+          sh.charge = Math.min(2.2, sh.charge + dt);
+          sh.progDisc.scale.setScalar(Math.max(0.02, sh.charge / 2.2));
+          if (sh.charge >= 2.2) {
+            sh.active = false;
+            sh.crystal.visible = false;
+            sh.ringMat.opacity = 0.12;
+            sh.progDisc.scale.setScalar(0.01);
+            fracture.burst(new THREE.Vector3(sh.x, 1.8, sh.z), sh.color, 34, 10.5, 0.1, 14);
+            sfx.play("keystonePick");
+            if (sh.kind === "frenzy") {
+              surv.frenzyTimer = 14;
+              surv.bannerText = "⚡ FRENZY OBELISK CLAIMED!";
+              surv.bannerSub = "+75% Attack Speed & +30% Move Speed for 14s!";
+            } else if (sh.kind === "midas") {
+              surv.credits += 55;
+              surv.midasTimer = 15;
+              surv.bannerText = "◈ MIDAS ALTAR CLAIMED!";
+              surv.bannerSub = "+◈ 55 Instant & 2× Credits from Kills for 15s!";
+            } else if (sh.kind === "frost") {
+              surv.globalFreezeTimer = 6.5;
+              spawnShockwaveNova(sh.x, sh.z, 13.5, 7.5, 4.5);
+              surv.bannerText = "❄ FROST MONOLITH CLAIMED!";
+              surv.bannerSub = "All enemies across the Cathedral frozen for 6.5s!";
+            } else {
+              surv.hp = surv.maxHp;
+              surv.shieldReady = true;
+              spawnShockwaveNova(sh.x, sh.z, 15.0, 9.0, 6.5);
+              surv.bannerText = "🛡 AEGIS SANCTUM CLAIMED!";
+              surv.bannerSub = "Full Heal + Barrier + 15m Seismic Blast!";
+            }
+            surv.bannerTimer = 1.85;
+          }
+        } else if (sh.charge > 0) {
+          sh.charge = Math.max(0, sh.charge - dt * 0.7);
+          sh.progDisc.scale.setScalar(Math.max(0.01, sh.charge / 2.2));
+        }
+      }
+
+      for (const ca of surv.caches) ca.cap.rotation.y += dt * 3.0;
 
       // Telegraphed Spawns
       for (let i = surv.telegraphs.length - 1; i >= 0; i--) {
         const tg = surv.telegraphs[i];
         tg.timer -= dt;
         const pulse = 0.8 + Math.sin(globalT * 18) * 0.16;
-        const baseScale = tg.kind === "boss" ? 2.1 : tg.kind === "heavy" || tg.kind === "charger" ? 1.3 : 1.0;
+        const baseScale = tg.kind === "boss" ? 2.2 : tg.kind === "heavy" || tg.kind === "charger" ? 1.3 : 1.0;
         tg.group.scale.setScalar(baseScale * pulse);
         tg.mat.opacity = 0.35 + (1 - Math.max(0, tg.timer / tg.maxTimer)) * 0.65;
         if (tg.timer <= 0) {
@@ -1980,21 +2289,53 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Density-Scaled Wave Spawning (respects Swarm Magnet & High-Stakes Escalation!)
+      // True Vampire Survivors High-Density Horde Spawning + Scripted Wave Formations!
       surv.spawnCd -= dt;
-      const maxCap = Math.round((24 + surv.wave * 2.5) * surv.spawnDensityMult);
+      const maxCap = Math.min(82, Math.round((42 + surv.wave * 3.5) * surv.spawnDensityMult));
       if (surv.spawnCd <= 0 && surv.enemies.length + surv.telegraphs.length < maxCap) {
-        queueTelegraphedSpawn(pickEnemyKindForWave(true));
-        const baseCd = Math.max(0.32, 1.08 - surv.wave * 0.075);
+        const burst = surv.wave >= 3 ? 2 : 1;
+        for (let b = 0; b < burst; b++) queueTelegraphedSpawn(pickEnemyKindForWave(true));
+        const baseCd = Math.max(0.24, 0.86 - surv.wave * 0.055);
         surv.spawnCd = baseCd / Math.max(0.8, surv.spawnDensityMult);
       }
+
+      surv.hordeEventCd -= dt;
+      if (surv.hordeEventCd <= 0 && surv.enemies.length < maxCap - 10) {
+        spawnEncirclementRing();
+        surv.hordeEventCd = Math.max(12, 18 - surv.wave * 0.5);
+      }
+      surv.flockEventCd -= dt;
+      if (surv.flockEventCd <= 0 && surv.enemies.length < maxCap - 8) {
+        spawnWraithFlock();
+        surv.flockEventCd = Math.max(7, 11.5 - surv.wave * 0.35);
+      }
+
       if ((surv.wave % 3 === 0 || surv.wave === MAX_CAMPAIGN_WAVES) && !surv.bossSpawnedThisWave && surv.waveTimeLeft < surv.waveDuration - 4) {
         surv.bossSpawnedThisWave = true;
         queueTelegraphedSpawn("boss");
       }
 
-      // Nearest Target (enemies first, neutral Data Caches second)
-      let nearest = null, bestD = Infinity;
+      // Boss Ground Meteor Rune AoE Circles
+      for (let i = surv.meteorZones.length - 1; i >= 0; i--) {
+        const mz = surv.meteorZones[i];
+        mz.timer -= dt;
+        const pct = 1 - Math.max(0, mz.timer / mz.maxTimer);
+        mz.mat.opacity = 0.22 + pct * 0.58;
+        if (mz.timer <= 0) {
+          fracture.burst(new THREE.Vector3(mz.x, 1.0, mz.z), 0xff6a3c, 22, 9.5, 0.1, 16);
+          addShake(0.22);
+          sfx.play("explosion");
+          if (Math.hypot(surv.x - mz.x, surv.z - mz.z) < mz.radius + 0.5) {
+            if (applyPlayerHit(5)) return;
+          }
+          scene.remove(mz.mesh);
+          mz.mat.dispose();
+          surv.meteorZones.splice(i, 1);
+        }
+      }
+
+      // Nearest Target (prioritize enemies within 24m, then nearby braziers)
+      let nearest = null, bestD = 26;
       for (const e of surv.enemies) {
         const d = Math.hypot(e.x - surv.x, e.z - surv.z);
         if (d < bestD) { bestD = d; nearest = e; }
@@ -2007,7 +2348,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
       }
       if (nearest) drone.root.rotation.y = Math.atan2(surv.x - nearest.x, surv.z - nearest.z);
 
-      // Fire ALL Equipped Supercharged 3D Weapons (11 Types!)
+      // Fire ALL Equipped Weapons (11 Distinct Types!)
       const rofMult = Math.max(0.45, 1 + eff.aspdPct / 100);
       for (let wi = 0; wi < surv.weapons.length; wi++) {
         const w = surv.weapons[wi];
@@ -2016,41 +2357,40 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         if (surv.weaponCds[wi] > 0) continue;
 
         if (w.id === "railgun" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.09, 0.38 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.08, 0.36 / rofMult);
           const bolts = Math.min(9, 1 + w.tier + (w.tier === 4 ? 1 : 0) + surv.bonusParallel);
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           const bMat = w.tier >= 3 ? mats.goldHDR : mats.cyanHDR;
           for (let s = 0; s < bolts; s++) {
-            const spread = (s - (bolts - 1) * 0.5) * 0.11;
-            const ang = baseAng + spread;
+            const ang = baseAng + (s - (bolts - 1) * 0.5) * 0.11;
             const bm = new THREE.Mesh(boltGeo, bMat);
-            bm.position.set(surv.x, 0.78, surv.z);
+            bm.position.set(surv.x, 0.85, surv.z);
             bm.rotation.y = -ang + Math.PI / 2;
             bm.scale.setScalar(surv.boltScale * (1 + w.tier * 0.08));
             scene.add(bm);
             surv.bolts.push({
               x: surv.x, z: surv.z, vx: Math.cos(ang) * surv.boltSpeed, vz: Math.sin(ang) * surv.boltSpeed,
-              life: 1.35, mesh: bm, dmg: 1.85 * pm, knock: 0.75,
+              life: 1.35, mesh: bm, dmg: 1.9 * pm, knock: 0.75,
               pierceLeft: eff.pierce + (w.tier >= 3 ? 1 : 0), bouncesLeft: surv.bounces, hitSet: new Set(),
             });
           }
           triggerResonanceHook(nearest);
           sfx.play("shootRailgun");
         } else if (w.id === "scatter" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.18, 0.58 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.16, 0.56 / rofMult);
           const pellets = 4 + w.tier + surv.bonusParallel;
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           const pMat = w.tier >= 3 ? mats.goldHDR : mats.crimsonHDR;
           for (let s = 0; s < pellets; s++) {
             const ang = baseAng + (s - (pellets - 1) * 0.5) * 0.11 + (Math.random() - 0.5) * 0.05;
             const bm = new THREE.Mesh(pelletGeo, pMat);
-            bm.position.set(surv.x, 0.78, surv.z);
+            bm.position.set(surv.x, 0.85, surv.z);
             bm.scale.setScalar(surv.boltScale);
             scene.add(bm);
             const sp = surv.boltSpeed * (0.86 + Math.random() * 0.24);
             surv.bolts.push({
               x: surv.x, z: surv.z, vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp,
-              life: 0.58, mesh: bm, dmg: 1.45 * pm, knock: 1.65,
+              life: 0.58, mesh: bm, dmg: 1.5 * pm, knock: 1.75,
               pierceLeft: eff.pierce, bouncesLeft: surv.bounces, hitSet: new Set(),
             });
           }
@@ -2058,89 +2398,71 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           triggerResonanceHook(nearest);
           sfx.play("shootScatter");
         } else if (w.id === "boomerang" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.38, 0.96 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.35, 0.94 / rofMult);
           const count = (w.tier >= 4 ? 3 : w.tier >= 2 ? 2 : 1) + Math.floor(surv.bonusParallel * 0.5);
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           for (let b = 0; b < count; b++) {
             const ang = baseAng + (b - (count - 1) * 0.5) * 0.42;
             const bm = createBoomerangMesh(w.tier);
-            bm.position.set(surv.x, 0.82, surv.z);
-            bm.scale.setScalar(0.85 + w.tier * 0.12);
+            bm.position.set(surv.x, 0.86, surv.z);
+            bm.scale.setScalar(0.88 + w.tier * 0.12);
             scene.add(bm);
             surv.boomerangs.push({
-              x: surv.x,
-              z: surv.z,
-              dirX: Math.cos(ang),
-              dirZ: Math.sin(ang),
-              speed: 22 + w.tier * 2.5,
-              distGone: 0,
-              maxDist: 10.5 + w.tier * 1.6,
-              returning: false,
-              dmg: 2.8 * pm,
-              radius: 0.92 + w.tier * 0.12,
-              hitSet: new Set(),
-              mesh: bm,
+              x: surv.x, z: surv.z, dirX: Math.cos(ang), dirZ: Math.sin(ang),
+              speed: 23 + w.tier * 2.5, distGone: 0, maxDist: 11.5 + w.tier * 1.6,
+              returning: false, dmg: 2.9 * pm, radius: 0.96 + w.tier * 0.12, hitSet: new Set(), mesh: bm,
             });
           }
           triggerResonanceHook(nearest);
           sfx.play("shootBoomerang");
         } else if (w.id === "flamer" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.08, 0.17 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.08, 0.16 / rofMult);
           const puffs = 2 + Math.floor(w.tier * 0.6);
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           for (let p = 0; p < puffs; p++) {
             const ang = baseAng + (Math.random() - 0.5) * 0.52;
             const fMat = flameMatBase.clone();
             const fm = new THREE.Mesh(flameGeo, fMat);
-            fm.position.set(surv.x, 0.78, surv.z);
+            fm.position.set(surv.x, 0.84, surv.z);
             scene.add(fm);
-            const sp = 14 + Math.random() * 5.5;
+            const sp = 14.5 + Math.random() * 5.5;
             surv.flames.push({
-              x: surv.x,
-              z: surv.z,
-              vx: Math.cos(ang) * sp,
-              vz: Math.sin(ang) * sp,
-              life: 0.58 + w.tier * 0.07,
-              maxLife: 0.58 + w.tier * 0.07,
-              dmg: 0.95 * pm,
-              burnDps: 2.3 * pm,
-              hitSet: new Set(),
-              mesh: fm,
-              mat: fMat,
+              x: surv.x, z: surv.z, vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp,
+              life: 0.6 + w.tier * 0.07, maxLife: 0.6 + w.tier * 0.07,
+              dmg: 1.0 * pm, burnDps: 2.4 * pm, hitSet: new Set(), mesh: fm, mat: fMat,
             });
           }
           triggerResonanceHook(nearest);
           sfx.play("shootFlamer");
         } else if (w.id === "missile" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.28, 0.9 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.26, 0.88 / rofMult);
           const count = w.tier >= 3 ? 3 : w.tier === 2 ? 2 : 1;
           const baseAng = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
           for (let m = 0; m < count; m++) {
             const ang = baseAng + (m - (count - 1) * 0.5) * 0.55;
             const mm = new THREE.Mesh(missileGeo, mats.goldHDR);
-            mm.position.set(surv.x, 0.95, surv.z);
+            mm.position.set(surv.x, 0.98, surv.z);
             mm.rotation.y = -ang + Math.PI / 2;
             scene.add(mm);
             surv.missiles.push({
-              x: surv.x, z: surv.z, vx: Math.cos(ang) * 18, vz: Math.sin(ang) * 18,
-              life: 2.2, dmg: 3.4 * pm, blastR: 2.9 + w.tier * 0.45, mesh: mm,
+              x: surv.x, z: surv.z, vx: Math.cos(ang) * 19, vz: Math.sin(ang) * 19,
+              life: 2.3, dmg: 3.5 * pm, blastR: 3.0 + w.tier * 0.45, mesh: mm,
             });
           }
           triggerResonanceHook(nearest);
           sfx.play("shootMissile");
         } else if (w.id === "laser" && nearest) {
-          surv.weaponCds[wi] = Math.max(0.65, 1.95 / rofMult);
-          const ang = Math.atan2(nearest.z - surv.z, nearest.x - surv.x);
-          fireAttentionBeam(ang, w.tier, pm);
+          surv.weaponCds[wi] = Math.max(0.62, 1.9 / rofMult);
+          fireAttentionBeam(Math.atan2(nearest.z - surv.z, nearest.x - surv.x), w.tier, pm);
           triggerResonanceHook(nearest);
         } else if (w.id === "chain" && surv.enemies.length) {
-          surv.weaponCds[wi] = Math.max(0.26, 0.8 / rofMult);
+          surv.weaponCds[wi] = Math.max(0.24, 0.78 / rofMult);
           const jumps = 2 + w.tier * 1.5;
           let cx = surv.x, cz = surv.z;
           const visited = new Set();
           let hitAny = false;
           for (let c = 0; c < Math.floor(jumps); c++) {
-            let nxt = null, bestC = 12.0;
+            let nxt = null, bestC = 13.0;
             for (const cand of surv.enemies) {
               if (visited.has(cand)) continue;
               const dc = Math.hypot(cand.x - cx, cand.z - cz);
@@ -2152,26 +2474,23 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             spawnLightningArc(cx, cz, nxt.x, nxt.z);
             nxt.stun = Math.max(nxt.stun, 0.35);
             cx = nxt.x; cz = nxt.z;
-            damageEnemy(nxt, surv.enemies.indexOf(nxt), 2.8 * pm, true);
+            damageEnemy(nxt, surv.enemies.indexOf(nxt), 2.9 * pm, true);
           }
-          if (hitAny) {
-            triggerResonanceHook(nearest);
-            sfx.play("shootChain");
-          }
+          if (hitAny) { triggerResonanceHook(nearest); sfx.play("shootChain"); }
         } else if (w.id === "nova") {
-          surv.weaponCds[wi] = Math.max(0.9, 2.35 / rofMult);
-          spawnShockwaveNova(surv.x, surv.z, 6.8 + w.tier * 1.15, 3.4 * pm, 4.2 + w.tier * 0.5);
+          surv.weaponCds[wi] = Math.max(0.85, 2.3 / rofMult);
+          spawnShockwaveNova(surv.x, surv.z, 7.2 + w.tier * 1.15, 3.5 * pm, 4.4 + w.tier * 0.5);
         } else if (w.id === "vortex" && nearest) {
-          surv.weaponCds[wi] = Math.max(1.75, 3.7 / rofMult);
+          surv.weaponCds[wi] = Math.max(1.7, 3.6 / rofMult);
           spawnVortexAt(nearest.x, nearest.z, w.tier, pm, 3.4);
         }
       }
 
-      // Supercharged Autonomous Microservice Turrets (Engineer gets +45% faster ROF!)
+      // Autonomous Microservice Turrets
       const engMult = surv.trait === "engineer" ? 0.68 : 1.0;
       for (const tur of surv.turrets) {
         tur.cd -= dt;
-        let tNear = null, tDist = 17;
+        let tNear = null, tDist = 19;
         for (const e of surv.enemies) {
           const d = Math.hypot(e.x - tur.x, e.z - tur.z);
           if (d < tDist) { tDist = d; tNear = e; }
@@ -2183,12 +2502,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             tur.cd = Math.max(0.12, (0.34 * engMult) / rofMult);
             const ang = Math.atan2(tNear.z - tur.z, tNear.x - tur.x);
             const bm = new THREE.Mesh(boltGeo, tur.tier >= 3 ? mats.goldHDR : mats.cyanHDR);
-            bm.position.set(tur.x, 0.74, tur.z);
+            bm.position.set(tur.x, 0.78, tur.z);
             bm.rotation.y = -ang + Math.PI / 2;
             bm.scale.setScalar(0.95);
             scene.add(bm);
             surv.bolts.push({
-              x: tur.x, z: tur.z, vx: Math.cos(ang) * 34, vz: Math.sin(ang) * 34,
+              x: tur.x, z: tur.z, vx: Math.cos(ang) * 35, vz: Math.sin(ang) * 35,
               life: 1.0, mesh: bm, dmg: 2.0 * pm, knock: 0.65,
               explosiveR: tur.tier >= 3 ? 2.6 : 0, pierceLeft: 0, bouncesLeft: 0, hitSet: new Set(),
             });
@@ -2196,7 +2515,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Recursive Boomerang Chakrams (fly out piercing, flip & curve back slicing a 2nd time!)
+      // Boomerangs
       for (let i = surv.boomerangs.length - 1; i >= 0; i--) {
         const bm = surv.boomerangs[i];
         bm.mesh.rotation.y += dt * 16;
@@ -2205,23 +2524,15 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           bm.x += bm.dirX * step;
           bm.z += bm.dirZ * step;
           bm.distGone += step;
-          if (bm.distGone >= bm.maxDist) {
-            bm.returning = true;
-            bm.hitSet.clear(); // Slices every enemy AGAIN on the return pass!
-          }
+          if (bm.distGone >= bm.maxDist) { bm.returning = true; bm.hitSet.clear(); }
         } else {
           const dx = surv.x - bm.x, dz = surv.z - bm.z;
           const d = Math.hypot(dx, dz) || 0.01;
-          bm.x += (dx / d) * (bm.speed * 1.25) * dt;
-          bm.z += (dz / d) * (bm.speed * 1.25) * dt;
-          if (d < 1.15) {
-            scene.remove(bm.mesh);
-            surv.boomerangs.splice(i, 1);
-            continue;
-          }
+          bm.x += (dx / d) * (bm.speed * 1.28) * dt;
+          bm.z += (dz / d) * (bm.speed * 1.28) * dt;
+          if (d < 1.2) { scene.remove(bm.mesh); surv.boomerangs.splice(i, 1); continue; }
         }
-        bm.mesh.position.set(bm.x, 0.82, bm.z);
-
+        bm.mesh.position.set(bm.x, 0.86, bm.z);
         for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
           const ca = surv.caches[ci];
           if (!bm.hitSet.has(ca) && Math.hypot(ca.x - bm.x, ca.z - bm.z) < ca.radius + bm.radius) {
@@ -2239,18 +2550,17 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Thermal Flamer Puffs (expanding burning plasma cone + burn DoT!)
+      // Thermal Flamer Puffs
       for (let i = surv.flames.length - 1; i >= 0; i--) {
         const fl = surv.flames[i];
         fl.life -= dt;
         fl.x += fl.vx * dt;
         fl.z += fl.vz * dt;
         const prog = 1 - Math.max(0, fl.life / fl.maxLife);
-        const rad = (0.55 + prog * 1.35) * eff.blastScale;
-        fl.mesh.position.set(fl.x, 0.78 + prog * 0.25, fl.z);
+        const rad = (0.55 + prog * 1.38) * eff.blastScale;
+        fl.mesh.position.set(fl.x, 0.84 + prog * 0.25, fl.z);
         fl.mesh.scale.setScalar(rad);
         fl.mat.opacity = Math.max(0, (1 - prog) * 0.85);
-
         for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
           const ca = surv.caches[ci];
           if (!fl.hitSet.has(ca) && Math.hypot(ca.x - fl.x, ca.z - fl.z) < ca.radius + rad * 0.75) {
@@ -2268,32 +2578,27 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             damageEnemy(e, j, fl.dmg, true);
           }
         }
-        if (fl.life <= 0) {
-          scene.remove(fl.mesh);
-          fl.mat.dispose();
-          surv.flames.splice(i, 1);
-        }
+        if (fl.life <= 0) { scene.remove(fl.mesh); fl.mat.dispose(); surv.flames.splice(i, 1); }
       }
 
-      // Homing Micro-Missiles update
+      // Missiles
       for (let i = surv.missiles.length - 1; i >= 0; i--) {
         const ms = surv.missiles[i];
         ms.life -= dt;
-        let tgt = null, bestM = 18;
+        let tgt = null, bestM = 20;
         for (const e of surv.enemies) {
           const d = Math.hypot(e.x - ms.x, e.z - ms.z);
           if (d < bestM) { bestM = d; tgt = e; }
         }
         if (tgt) {
           const desired = Math.atan2(tgt.z - ms.z, tgt.x - ms.x);
-          const curSp = Math.hypot(ms.vx, ms.vz) || 20;
-          const nextSp = Math.min(34, curSp + 26 * dt);
+          const nextSp = Math.min(35, (Math.hypot(ms.vx, ms.vz) || 20) + 26 * dt);
           ms.vx = THREE.MathUtils.lerp(ms.vx, Math.cos(desired) * nextSp, dt * 8.5);
           ms.vz = THREE.MathUtils.lerp(ms.vz, Math.sin(desired) * nextSp, dt * 8.5);
         }
         ms.x += ms.vx * dt;
         ms.z += ms.vz * dt;
-        ms.mesh.position.set(ms.x, 0.92, ms.z);
+        ms.mesh.position.set(ms.x, 0.96, ms.z);
         ms.mesh.rotation.y = -Math.atan2(ms.vz, ms.vx) + Math.PI / 2;
 
         let detonated = false;
@@ -2312,7 +2617,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Thermal Singularity Black Holes
+      // Black Holes
       for (let i = surv.vortices.length - 1; i >= 0; i--) {
         const v = surv.vortices[i];
         v.life -= dt;
@@ -2323,34 +2628,34 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           if (!e) continue;
           const dx = v.x - e.x, dz = v.z - e.z;
           const d = Math.hypot(dx, dz) || 0.01;
-          if (d < 8.5 * eff.blastScale) {
+          if (d < 8.8 * eff.blastScale) {
             const pull = e.kind === "boss" ? 2.0 : 6.8;
             e.x += (dx / d) * pull * dt;
             e.z += (dz / d) * pull * dt;
-            if (v.tick >= 0.18 && d < 4.2 * eff.blastScale) damageEnemy(e, j, v.dmg, false);
+            if (v.tick >= 0.18 && d < 4.3 * eff.blastScale) damageEnemy(e, j, v.dmg, false);
           }
         }
         if (v.tick >= 0.18) v.tick = 0;
         if (v.life <= 0) {
-          spawnBlastSphere(v.x, v.z, 5.2, v.boomDmg, true);
+          spawnBlastSphere(v.x, v.z, 5.4, v.boomDmg, true);
           addShake(0.22);
           scene.remove(v.group);
           surv.vortices.splice(i, 1);
         }
       }
 
-      // Bolts update
+      // Bolts
       for (let i = surv.bolts.length - 1; i >= 0; i--) {
         const b = surv.bolts[i];
         b.x += b.vx * dt;
         b.z += b.vz * dt;
         b.life -= dt;
-        b.mesh.position.set(b.x, 0.78, b.z);
+        b.mesh.position.set(b.x, 0.85, b.z);
         let removeBolt = false;
 
         for (let ci = surv.caches.length - 1; ci >= 0; ci--) {
           const ca = surv.caches[ci];
-          if (!b.hitSet.has(ca) && Math.hypot(ca.x - b.x, ca.z - b.z) < ca.radius + 0.4) {
+          if (!b.hitSet.has(ca) && Math.hypot(ca.x - b.x, ca.z - b.z) < ca.radius + 0.45) {
             b.hitSet.add(ca);
             damageDataCache(ca, ci, b.dmg);
             if (b.pierceLeft > 0) b.pierceLeft--;
@@ -2363,7 +2668,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
           for (let j = surv.enemies.length - 1; j >= 0; j--) {
             const e = surv.enemies[j];
             if (!e || b.hitSet.has(e)) continue;
-            if (Math.hypot(e.x - b.x, e.z - b.z) < e.radius + 0.46) {
+            if (Math.hypot(e.x - b.x, e.z - b.z) < e.radius + 0.48) {
               b.hitSet.add(e);
               const hx = e.x, hz = e.z;
               const bSp = Math.hypot(b.vx, b.vz) || 1;
@@ -2371,11 +2676,10 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
               if (b.explosiveR > 0) spawnBlastSphere(hx, hz, b.explosiveR, b.dmg * 0.75, true);
               if (surv.blastLevel > 0) spawnBlastSphere(hx, hz, 2.5 + surv.blastLevel * 0.55, b.dmg * (0.55 + surv.blastLevel * 0.22), false);
 
-              if (b.pierceLeft > 0) {
-                b.pierceLeft--;
-              } else if (b.bouncesLeft > 0) {
+              if (b.pierceLeft > 0) b.pierceLeft--;
+              else if (b.bouncesLeft > 0) {
                 b.bouncesLeft--;
-                let nxt = null, bestB = 12;
+                let nxt = null, bestB = 13;
                 for (const cand of surv.enemies) {
                   if (b.hitSet.has(cand)) continue;
                   const db = Math.hypot(cand.x - b.x, cand.z - b.z);
@@ -2395,75 +2699,77 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         if (removeBolt || b.life <= 0) { scene.remove(b.mesh); surv.bolts.splice(i, 1); }
       }
 
-      // Dodgeable Enemy Plasma Orbs (Sniper + Boss rings!)
+      // Enemy Plasma Bullets
       for (let i = surv.enemyBullets.length - 1; i >= 0; i--) {
         const eb = surv.enemyBullets[i];
         eb.life -= dt;
         eb.x += eb.vx * dt;
         eb.z += eb.vz * dt;
-        eb.mesh.position.set(eb.x, 0.85, eb.z);
-        if (Math.hypot(eb.x - surv.x, eb.z - surv.z) < 1.05) {
+        eb.mesh.position.set(eb.x, 0.9, eb.z);
+        if (Math.hypot(eb.x - surv.x, eb.z - surv.z) < 1.08) {
           scene.remove(eb.mesh);
           surv.enemyBullets.splice(i, 1);
           if (applyPlayerHit(eb.dmg)) return;
           continue;
         }
-        if (eb.life <= 0 || Math.hypot(eb.x, eb.z) > ARENA_R + 4) {
+        if (eb.life <= 0 || Math.abs(eb.x) > ARENA_HALF + 2 || Math.abs(eb.z) > ARENA_HALF + 2) {
           scene.remove(eb.mesh);
           surv.enemyBullets.splice(i, 1);
         }
       }
 
-      // Enemies Archetype AI + Burn DoT + Orbital Slicing + Contact
+      // Enemies Horde AI + Separation + Flapping Wings + Hit-Punch + Global Freeze Clock!
+      const isFrozen = surv.globalFreezeTimer > 0;
       for (let i = surv.enemies.length - 1; i >= 0; i--) {
         const e = surv.enemies[i];
         if (!e) continue;
         if (e.chill > 0) e.chill = Math.max(0, e.chill - dt);
         if (e.stun > 0) e.stun = Math.max(0, e.stun - dt);
+        if (e.hitPunch > 0) e.hitPunch = Math.max(0, e.hitPunch - dt);
         if (e.burn > 0) {
           e.burn = Math.max(0, e.burn - dt);
           e.burnTick += dt;
           if (e.burnTick >= 0.35) {
             e.burnTick = 0;
-            fracture.burst(new THREE.Vector3(e.x, 0.9, e.z), 0xff7b2e, 3, 3.6, 0.1, 10);
+            fracture.burst(new THREE.Vector3(e.x, 0.95, e.z), 0xff7b2e, 3, 3.6, 0.1, 10);
             if (damageEnemy(e, i, e.burnDps * 0.35, false)) continue;
           }
         }
 
         const dx = surv.x - e.x, dz = surv.z - e.z;
         const dist = Math.max(0.01, Math.hypot(dx, dz));
-        const slowMult = e.stun > 0 ? 0.18 : e.chill > 0 ? 0.56 : 1.0;
+        const slowMult = isFrozen ? (e.kind === "boss" ? 0.2 : 0.0) : e.stun > 0 ? 0.18 : e.chill > 0 ? 0.56 : 1.0;
 
         if (e.kind === "sniper") {
-          e.aiCd -= dt;
+          if (!isFrozen) e.aiCd -= dt;
           if (e.aiPhase === "aim") {
             e.aiTimer -= dt;
             if (e.aimLine) {
               const pArr = e.aimLine.geometry.attributes.position.array;
-              pArr[0] = e.x; pArr[1] = 1.05; pArr[2] = e.z;
-              pArr[3] = e.x + e.aimDirX * 15; pArr[4] = 0.85; pArr[5] = e.z + e.aimDirZ * 15;
+              pArr[0] = e.x; pArr[1] = 1.1; pArr[2] = e.z;
+              pArr[3] = e.x + e.aimDirX * 16; pArr[4] = 0.9; pArr[5] = e.z + e.aimDirZ * 16;
               e.aimLine.geometry.attributes.position.needsUpdate = true;
             }
             if (e.aiTimer <= 0) {
               removeEnemyAimLine(e);
-              spawnEnemyBullet(e.x, e.z, e.aimDirX * 12.2, e.aimDirZ * 12.2, 3 + Math.floor(surv.wave * 0.25));
+              spawnEnemyBullet(e.x, e.z, e.aimDirX * 12.5, e.aimDirZ * 12.5, 3 + Math.floor(surv.wave * 0.25));
               sfx.play("enemyShot");
               e.aiPhase = "move";
               e.aiCd = 2.4 + Math.random() * 0.8;
             }
           } else {
-            // Keep sweet-spot range 9.5–13.5m
-            const dirSign = dist > 13 ? 1 : dist < 8.5 ? -0.7 : 0.15;
-            e.x = clamp(e.x + (dx / dist) * e.speed * slowMult * dirSign * dt, -ARENA_R + 1, ARENA_R - 1);
-            e.z = clamp(e.z + (dz / dist) * e.speed * slowMult * dirSign * dt, -ARENA_R + 1, ARENA_R - 1);
-            if (e.aiCd <= 0 && dist < 17 && e.stun <= 0) {
+            const dirSign = dist > 14 ? 1 : dist < 9 ? -0.7 : 0.15;
+            e.x += (dx / dist) * e.speed * slowMult * dirSign * dt;
+            e.z += (dz / dist) * e.speed * slowMult * dirSign * dt;
+            e.model.root.rotation.y = Math.atan2(dx, dz);
+            if (e.aiCd <= 0 && dist < 19 && e.stun <= 0 && !isFrozen) {
               e.aiPhase = "aim";
               e.aiTimer = 0.72;
               e.aimDirX = dx / dist;
               e.aimDirZ = dz / dist;
               const lineGeo = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(e.x, 1.05, e.z),
-                new THREE.Vector3(e.x + e.aimDirX * 15, 0.85, e.z + e.aimDirZ * 15),
+                new THREE.Vector3(e.x, 1.1, e.z),
+                new THREE.Vector3(e.x + e.aimDirX * 16, 0.9, e.z + e.aimDirZ * 16),
               ]);
               const lineMat = new THREE.LineBasicMaterial({ color: 0xff8b44, transparent: true, opacity: 0.72 });
               e.aimLine = new THREE.Line(lineGeo, lineMat);
@@ -2471,36 +2777,28 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             }
           }
         } else if (e.kind === "charger") {
-          e.aiCd -= dt;
+          if (!isFrozen) e.aiCd -= dt;
           if (e.aiPhase === "aim") {
             e.aiTimer -= dt;
             e.model.root.rotation.y = Math.atan2(e.aimDirX, e.aimDirZ);
-            if (e.aiTimer <= 0) {
-              removeEnemyAimLine(e);
-              e.aiPhase = "charge";
-              e.aiTimer = 0.65;
-              sfx.play("enemyShot");
-            }
+            if (e.aiTimer <= 0) { removeEnemyAimLine(e); e.aiPhase = "charge"; e.aiTimer = 0.65; sfx.play("enemyShot"); }
           } else if (e.aiPhase === "charge") {
             e.aiTimer -= dt;
-            e.x = clamp(e.x + e.aimDirX * 16.5 * slowMult * dt, -ARENA_R + 1, ARENA_R - 1);
-            e.z = clamp(e.z + e.aimDirZ * 16.5 * slowMult * dt, -ARENA_R + 1, ARENA_R - 1);
-            if (e.aiTimer <= 0) {
-              e.aiPhase = "move";
-              e.aiCd = 2.6 + Math.random() * 0.7;
-            }
+            e.x += e.aimDirX * 17.5 * slowMult * dt;
+            e.z += e.aimDirZ * 17.5 * slowMult * dt;
+            if (e.aiTimer <= 0) { e.aiPhase = "move"; e.aiCd = 2.6 + Math.random() * 0.7; }
           } else {
             e.x += (dx / dist) * e.speed * slowMult * dt;
             e.z += (dz / dist) * e.speed * slowMult * dt;
             e.model.root.rotation.y = Math.atan2(dx, dz);
-            if (e.aiCd <= 0 && dist < 11.5 && e.stun <= 0) {
+            if (e.aiCd <= 0 && dist < 13 && e.stun <= 0 && !isFrozen) {
               e.aiPhase = "aim";
               e.aiTimer = 0.62;
               e.aimDirX = dx / dist;
               e.aimDirZ = dz / dist;
               const lineGeo = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(e.x, 0.6, e.z),
-                new THREE.Vector3(e.x + e.aimDirX * 11, 0.6, e.z + e.aimDirZ * 11),
+                new THREE.Vector3(e.x, 0.65, e.z),
+                new THREE.Vector3(e.x + e.aimDirX * 12, 0.65, e.z + e.aimDirZ * 12),
               ]);
               const lineMat = new THREE.LineBasicMaterial({ color: 0xff5a42, transparent: true, opacity: 0.85 });
               e.aimLine = new THREE.Line(lineGeo, lineMat);
@@ -2508,60 +2806,95 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             }
           }
         } else {
-          // Standard chase + Boss radial bullet ring!
           e.x += (dx / dist) * e.speed * slowMult * dt;
           e.z += (dz / dist) * e.speed * slowMult * dt;
-          if (e.kind === "boss") {
+          e.model.root.rotation.y = Math.atan2(dx, dz);
+          if (e.kind === "boss" && !isFrozen) {
             e.aiCd -= dt;
             if (e.aiCd <= 0) {
-              e.aiCd = 3.5;
-              const count = 8;
-              const baseA = globalT;
-              for (let k = 0; k < count; k++) {
-                const a = baseA + (k / count) * Math.PI * 2;
-                spawnEnemyBullet(e.x, e.z, Math.cos(a) * 9.5, Math.sin(a) * 9.5, 4);
+              e.aiCd = 3.2;
+              if (Math.random() < 0.5) {
+                const count = 8;
+                for (let k = 0; k < count; k++) {
+                  const a = globalT + (k / count) * Math.PI * 2;
+                  spawnEnemyBullet(e.x, e.z, Math.cos(a) * 10, Math.sin(a) * 10, 4);
+                }
+              } else {
+                // Boss telegraphed crimson meteor runes around player!
+                for (let m = 0; m < 3; m++) {
+                  const ma = Math.random() * Math.PI * 2;
+                  const mr = m === 0 ? 0.5 : 3.2 + Math.random() * 3.2;
+                  spawnBossMeteorRune(surv.x + Math.cos(ma) * mr, surv.z + Math.sin(ma) * mr, 3.0);
+                }
               }
               sfx.play("enemyShot");
             }
           }
         }
 
-        e.model.root.position.set(e.x, e.kind === "boss" ? 1.05 : e.kind === "mini" ? 0.52 : 0.72, e.z);
+        // Light neighbor separation (keeps Vampire Survivors hordes fanning out cleanly!)
+        for (let k = Math.max(0, i - 6); k < i; k++) {
+          const o = surv.enemies[k];
+          if (!o) continue;
+          const sdx = e.x - o.x, sdz = e.z - o.z;
+          const minSep = e.radius + o.radius;
+          const sdSq = sdx * sdx + sdz * sdz;
+          if (sdSq < minSep * minSep && sdSq > 0.001) {
+            const sd = Math.sqrt(sdSq);
+            const push = (minSep - sd) * 0.28;
+            e.x += (sdx / sd) * push;
+            e.z += (sdz / sd) * push;
+          }
+        }
+        resolvePillarCollision(e, e.radius);
+
+        // Animate Flapping Wings + Hit-Punch + Hover
+        const bob = e.kind === "spike" ? Math.sin(globalT * 9 + e.wingPhase) * 0.14 : 0;
+        e.model.root.position.set(e.x, e.yBase + bob, e.z);
+        const punchScale = e.hitPunch > 0 ? 1 + e.hitPunch * 1.6 : 1.0;
+        e.model.root.scale.setScalar(punchScale);
         if (e.model.spinPart) e.model.spinPart.rotation.y += dt * (e.kind === "boss" ? 1.2 : 3.2);
+        if (e.model.wingL && e.model.wingR && !isFrozen) {
+          const flap = Math.sin(globalT * 14 + e.wingPhase) * 0.58;
+          e.model.wingL.rotation.z = flap;
+          e.model.wingR.rotation.z = -flap;
+        }
 
         for (let k = 0; k < orb.count; k++) {
           const op = orbiterMeshes[k].position;
-          if (Math.hypot(op.x - e.x, op.z - e.z) < e.radius + 0.62) {
+          if (Math.hypot(op.x - e.x, op.z - e.z) < e.radius + 0.65) {
             damageEnemy(e, i, 4.2 * orb.power * dt * 5, false, (-dx / dist) * 0.85, (-dz / dist) * 0.85);
             break;
           }
         }
         if (surv.enemies[i] !== e) continue;
 
-        if (dist < e.radius + 0.78) {
+        if (dist < e.radius + 0.82) {
           if (applyPlayerHit(e.contactDmg)) return;
         }
       }
 
-      // Pickup Golden Compute Credits (+ Chaos Gambler Homing Lightning Passive!)
+      // Pickup XP Gems (+ Map-Wide Vacuum Magnet Sweep & Midas 2× Bonus!)
+      const midasMult = surv.midasTimer > 0 ? 2 : 1;
+      const effMag = surv.vacuumTimer > 0 ? 120 : surv.magnet;
+      const pullSpd = surv.vacuumTimer > 0 ? 48 : 20;
       for (let i = surv.drops.length - 1; i >= 0; i--) {
         const g = surv.drops[i];
         g.mesh.rotation.y += dt * 3.8;
         const dx = surv.x - g.x, dz = surv.z - g.z;
         const d = Math.hypot(dx, dz);
-        if (d < surv.magnet) {
-          g.x += (dx / Math.max(0.05, d)) * 19 * dt;
-          g.z += (dz / Math.max(0.05, d)) * 19 * dt;
+        if (d < effMag) {
+          g.x += (dx / Math.max(0.05, d)) * pullSpd * dt;
+          g.z += (dz / Math.max(0.05, d)) * pullSpd * dt;
           g.mesh.position.set(g.x, 0.52, g.z);
         }
-        if (d < 1.3) {
-          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100));
+        if (d < 1.38) {
+          surv.credits += Math.round(g.val * (1 + surv.creditGainPct / 100) * midasMult);
           grantXp(g.val * (1 + eff.xpGainPct / 100));
           scene.remove(g.mesh);
           surv.drops.splice(i, 1);
           sfx.play("pickupCredit");
 
-          // Chaos Gambler Passive: Picking credits zaps a random enemy with Luck-scaled golden lightning!
           if (surv.trait === "gambler" && surv.enemies.length && Math.random() < 0.24) {
             const tgt = surv.enemies[Math.floor(Math.random() * surv.enemies.length)];
             if (tgt) {
@@ -2573,7 +2906,28 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         }
       }
 
-      // Pickup Green Coolant Medkits (+5 HP)
+      // Pickup Vacuum Magnets & Freeze Clocks!
+      for (let i = surv.specialDrops.length - 1; i >= 0; i--) {
+        const sp = surv.specialDrops[i];
+        sp.mesh.rotation.y += dt * 3.4;
+        sp.mesh.position.y = 0.72 + Math.sin(globalT * 4.5 + i) * 0.14;
+        const d = Math.hypot(surv.x - sp.x, surv.z - sp.z);
+        if (d < 1.6) {
+          if (sp.kind === "magnet") {
+            surv.vacuumTimer = 3.2;
+            addFloatText(surv.x, 2.3, surv.z, "★ MAP VACUUM!", "#6ee2ff", 14);
+            sfx.play("pickupCrate");
+          } else {
+            surv.globalFreezeTimer = 5.5;
+            addFloatText(surv.x, 2.3, surv.z, "❄ TIME FROZEN 5.5s!", "#aef6ff", 14);
+            sfx.play("shieldBlock");
+          }
+          scene.remove(sp.mesh);
+          surv.specialDrops.splice(i, 1);
+        }
+      }
+
+      // Pickup Medkits / Roast (+6 HP)
       for (let i = surv.medkits.length - 1; i >= 0; i--) {
         const m = surv.medkits[i];
         m.mesh.rotation.y += dt * 2.6;
@@ -2582,144 +2936,255 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         if (d < surv.magnet * 0.9) {
           m.x += (dx / Math.max(0.05, d)) * 15 * dt;
           m.z += (dz / Math.max(0.05, d)) * 15 * dt;
-          m.mesh.position.set(m.x, 0.48, m.z);
+          m.mesh.position.set(m.x, 0.52, m.z);
         }
-        if (d < 1.35) {
-          const heal = Math.min(5, surv.maxHp - surv.hp);
-          surv.hp = Math.min(surv.maxHp, surv.hp + 5);
+        if (d < 1.4) {
+          const heal = Math.min(6, surv.maxHp - surv.hp);
+          surv.hp = Math.min(surv.maxHp, surv.hp + 6);
           scene.remove(m.mesh);
           surv.medkits.splice(i, 1);
-          addFloatText(surv.x, 1.8, surv.z, heal > 0 ? `+${Math.ceil(heal)} HP` : "HP FULL", "#7be0a8", 12);
+          addFloatText(surv.x, 1.85, surv.z, heal > 0 ? `+${Math.ceil(heal)} HP` : "HP FULL", "#7be0a8", 12);
           sfx.play("pickupMedkit");
         }
       }
 
-      // Pickup Golden Loot Crates
+      // Pickup Ornate Treasure Chests
       for (let i = surv.crates.length - 1; i >= 0; i--) {
         const cr = surv.crates[i];
-        cr.mesh.rotation.y += dt * 2.8;
-        cr.mesh.position.y = 0.62 + Math.sin(globalT * 4.5) * 0.12;
+        cr.mesh.rotation.y += dt * 1.4;
         const dx = surv.x - cr.x, dz = surv.z - cr.z;
         const d = Math.hypot(dx, dz);
-        if (d < surv.magnet * 0.85) {
-          cr.x += (dx / Math.max(0.05, d)) * 14 * dt;
-          cr.z += (dz / Math.max(0.05, d)) * 14 * dt;
-          cr.mesh.position.set(cr.x, cr.mesh.position.y, cr.z);
-        }
-        if (d < 1.5) {
+        if (d < 1.8) {
           surv.pendingCrates += 1;
           scene.remove(cr.mesh);
           surv.crates.splice(i, 1);
-          addFloatText(surv.x, 2.0, surv.z, "★ CRATE STORED!", "#e8c266", 13);
+          addFloatText(surv.x, 2.1, surv.z, "★ CHEST COLLECTED!", "#e8c266", 13);
           sfx.play("pickupCrate");
         }
       }
 
       syncHud();
     } else if (surv.state === "ready") {
-      surv.x = Math.sin(globalT * 0.55) * 3.0;
-      surv.z = Math.cos(globalT * 0.45) * 2.0;
-      drone.root.position.set(surv.x, 0.72 + Math.sin(globalT * 3.8) * 0.07, surv.z);
+      surv.x = Math.sin(globalT * 0.45) * 4.0;
+      surv.z = Math.cos(globalT * 0.35) * 3.0;
+      drone.root.position.set(surv.x, 0.78 + Math.sin(globalT * 3.8) * 0.07, surv.z);
       for (let i = 0; i < surv.enemies.length; i++) {
         const e = surv.enemies[i];
-        const ang = globalT * 0.3 + (i / surv.enemies.length) * Math.PI * 2;
-        e.x = Math.cos(ang) * 9.5;
-        e.z = Math.sin(ang) * 9.5;
-        e.model.root.position.set(e.x, 0.72, e.z);
+        const ang = globalT * 0.28 + (i / surv.enemies.length) * Math.PI * 2;
+        e.x = Math.cos(ang) * 10.8;
+        e.z = Math.sin(ang) * 10.8;
+        e.model.root.position.set(e.x, e.yBase, e.z);
+        e.model.root.rotation.y = Math.atan2(surv.x - e.x, surv.z - e.z);
         if (e.model.spinPart) e.model.spinPart.rotation.y += dt * 2.2;
+        if (e.model.wingL && e.model.wingR) {
+          const flap = Math.sin(globalT * 12 + e.wingPhase) * 0.52;
+          e.model.wingL.rotation.z = flap;
+          e.model.wingR.rotation.z = -flap;
+        }
       }
     }
 
-    camera.fov = THREE.MathUtils.lerp(camera.fov, 46, 0.12);
+    // Smooth Tracking Tactical Camera across the 96m Gothic Cathedral!
+    camera.fov = THREE.MathUtils.lerp(camera.fov, 48, 0.12);
     camera.updateProjectionMatrix();
     const sx = (Math.random() - 0.5) * shakeMag;
     const sy = (Math.random() - 0.5) * shakeMag;
+    const leadX = surv.vx * 0.16;
+    const leadZ = surv.vz * 0.16;
     if (camRig === "close") {
-      camera.position.lerp(new THREE.Vector3(surv.x + sx, 9.2 + sy, surv.z + 9.4), 0.14);
-      camera.lookAt(surv.x, 0.5, surv.z);
+      camera.position.lerp(new THREE.Vector3(surv.x + leadX + sx, 11.2 + sy, surv.z + leadZ + 10.8), 0.14);
+      camera.lookAt(surv.x + leadX * 0.5, 0.5, surv.z + leadZ * 0.5);
     } else if (camRig === "cinema") {
       const a = globalT * 0.22;
-      camera.position.lerp(new THREE.Vector3(surv.x + Math.cos(a) * 16 + sx, 11.5 + sy, surv.z + Math.sin(a) * 16), 0.08);
-      camera.lookAt(surv.x, 0.5, surv.z);
+      camera.position.lerp(new THREE.Vector3(surv.x + Math.cos(a) * 18 + sx, 13.0 + sy, surv.z + Math.sin(a) * 18), 0.08);
+      camera.lookAt(surv.x, 0.6, surv.z);
     } else {
-      camera.position.lerp(new THREE.Vector3(surv.x * 0.72 + sx, 16.5 + sy, surv.z * 0.72 + 13.8), 0.12);
-      camera.lookAt(surv.x * 0.85, 0.4, surv.z * 0.85);
+      // Sweeping Vampire Survivors / Hades angled isometric tactical view!
+      camera.position.lerp(new THREE.Vector3(surv.x + leadX + sx, 18.8 + sy, surv.z + leadZ + 15.6), 0.12);
+      camera.lookAt(surv.x + leadX * 0.4, 0.4, surv.z + leadZ * 0.4);
     }
   }
 
   /* -------------------------------------------------------------------------
-     Brotato HUD Overlay (HP, Linear XP Bar, Dash, Wave X/20 Timer, Credits, Banners)
+     Vampire Survivors × Brotato HUD + Tactical 96m Minimap Radar!
      ------------------------------------------------------------------------- */
   function drawHud(hudCtx, W, H, camera) {
     if (surv.state !== "playing" && surv.state !== "waveclear") return;
 
     const eff = getEffectiveStats();
-    const barW = Math.min(188, W * 0.28);
+    const isNarrow = W < 540;
+    const barW = isNarrow ? Math.min(116, W * 0.3) : Math.min(204, W * 0.28);
+
+    // Full-Width Vampire Survivors Top XP Strip (razor thin 4px golden-cyan top edge!)
+    hudCtx.fillStyle = "rgba(12, 16, 28, 0.88)";
+    hudCtx.fillRect(0, 0, W, 5);
+    hudCtx.fillStyle = "#6ecfc2";
+    hudCtx.fillRect(0, 0, W * clamp(surv.xp / Math.max(1, surv.xpNext), 0, 1), 5);
+
     // HP Bar
-    hudCtx.fillStyle = "rgba(15, 21, 34, 0.84)";
-    hudCtx.fillRect(14, 14, barW, 16);
+    hudCtx.fillStyle = "rgba(15, 20, 34, 0.88)";
+    hudCtx.fillRect(12, 14, barW, 17);
     const hpPct = clamp(surv.hp / Math.max(1, surv.maxHp), 0, 1);
-    hudCtx.fillStyle = hpPct > 0.35 ? "#69c997" : "#e67262";
-    hudCtx.fillRect(16, 16, (barW - 4) * hpPct, 12);
-    hudCtx.fillStyle = "#dde4ef";
-    hudCtx.font = "600 10px ui-monospace, monospace";
-    hudCtx.fillText(`HP ${Math.ceil(surv.hp)} / ${surv.maxHp}`, 21, 25);
+    hudCtx.fillStyle = hpPct > 0.35 ? "#5ed494" : "#e66e5e";
+    hudCtx.fillRect(14, 16, (barW - 4) * hpPct, 13);
+    hudCtx.save();
+    hudCtx.shadowColor = "rgba(8, 12, 22, 0.92)";
+    hudCtx.shadowBlur = 3;
+    hudCtx.fillStyle = "#ffffff";
+    hudCtx.font = isNarrow ? "600 9.5px ui-monospace, monospace" : "600 10.5px ui-monospace, monospace";
+    hudCtx.fillText(`HP ${Math.ceil(surv.hp)}/${surv.maxHp}`, 18, 26);
 
-    // Smooth Linear XP Bar right below HP
-    hudCtx.fillStyle = "rgba(15, 21, 34, 0.8)";
-    hudCtx.fillRect(14, 33, barW, 11);
-    hudCtx.fillStyle = "#dfc074";
-    hudCtx.fillRect(16, 35, (barW - 4) * clamp(surv.xp / Math.max(1, surv.xpNext), 0, 1), 7);
-    hudCtx.fillStyle = "rgba(221,228,239,0.92)";
-    hudCtx.font = "500 9px ui-monospace, monospace";
-    hudCtx.fillText(`LV ${surv.level} · ${Math.floor(surv.xp)}/${surv.xpNext} (+${eff.xpGainPct}%)`, 20, 42);
+    // Linear XP Readout
+    hudCtx.shadowBlur = 0;
+    hudCtx.fillStyle = "rgba(15, 20, 34, 0.85)";
+    hudCtx.fillRect(12, 34, barW, 13);
+    hudCtx.fillStyle = "#d9ad4e";
+    hudCtx.fillRect(14, 36, (barW - 4) * clamp(surv.xp / Math.max(1, surv.xpNext), 0, 1), 9);
+    hudCtx.shadowBlur = 3;
+    hudCtx.fillStyle = "#ffffff";
+    hudCtx.font = isNarrow ? "600 8.5px ui-monospace, monospace" : "600 9.5px ui-monospace, monospace";
+    hudCtx.fillText(
+      isNarrow ? `LV ${surv.level} · +${eff.xpGainPct}%` : `LV ${surv.level} · ${Math.floor(surv.xp)}/${surv.xpNext} (+${eff.xpGainPct}%)`,
+      18,
+      44
+    );
+    hudCtx.restore();
 
-    // Dash readiness indicator
+    // Dash bar + Active Shrine Overdrive Buff Pills
     const dashPct = surv.dashCd <= 0 ? 1 : 1 - clamp(surv.dashCd / surv.dashCdMax, 0, 1);
-    hudCtx.fillStyle = "rgba(15, 21, 34, 0.75)";
-    hudCtx.fillRect(14, 47, barW, 7);
+    hudCtx.fillStyle = "rgba(15, 20, 34, 0.78)";
+    hudCtx.fillRect(12, 50, barW, 6);
     hudCtx.fillStyle = dashPct >= 1 ? "#6ecfc2" : "#5a768a";
-    hudCtx.fillRect(16, 49, (barW - 4) * dashPct, 3);
-    hudCtx.fillStyle = "rgba(221, 228, 239, 0.78)";
-    hudCtx.fillText(dashPct >= 1 ? "SPACE · DASH READY" : "DASH RECHARGING", 14, 65);
+    hudCtx.fillRect(14, 52, (barW - 4) * dashPct, 2.5);
 
-    // Top-Center Brotato Round Countdown Timer
+    let buffY = isNarrow ? 84 : 72;
+    hudCtx.font = isNarrow ? "600 9px ui-monospace, monospace" : "600 10px ui-monospace, monospace";
+    if (surv.frenzyTimer > 0) {
+      hudCtx.fillStyle = "#ffaa5c";
+      hudCtx.fillText(`⚡ FRENZY · ${surv.frenzyTimer.toFixed(1)}s`, 12, buffY);
+      buffY += 13;
+    }
+    if (surv.midasTimer > 0) {
+      hudCtx.fillStyle = "#e8c266";
+      hudCtx.fillText(`◈ MIDAS 2× · ${surv.midasTimer.toFixed(1)}s`, 12, buffY);
+      buffY += 13;
+    }
+    if (surv.globalFreezeTimer > 0) {
+      hudCtx.fillStyle = "#9ef2ff";
+      hudCtx.fillText(`❄ FROZEN · ${surv.globalFreezeTimer.toFixed(1)}s`, 12, buffY);
+      buffY += 13;
+    }
+    if (surv.streak >= 5) {
+      hudCtx.fillStyle = "#ff9b6a";
+      hudCtx.fillText(`🔥 ${surv.streak}× STREAK`, 12, buffY);
+    }
+
+    // Top-Center Round Timer
     const secs = Math.max(0, Math.ceil(surv.waveTimeLeft));
     hudCtx.textAlign = "center";
-    hudCtx.fillStyle = secs <= 5 ? "#e8c266" : "#dde4ef";
-    hudCtx.font = "600 18px ui-monospace, monospace";
-    hudCtx.fillText(`WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES}  ·  0:${String(secs).padStart(2, "0")}`, W * 0.5, 28);
+    hudCtx.fillStyle = secs <= 5 ? "#e8c266" : "#eef4fc";
+    hudCtx.font = isNarrow ? "600 13px ui-monospace, monospace" : "600 19px ui-monospace, monospace";
+    hudCtx.fillText(
+      isNarrow ? `W${surv.wave} · 0:${String(secs).padStart(2, "0")}` : `WAVE ${surv.wave} / ${MAX_CAMPAIGN_WAVES}  ·  0:${String(secs).padStart(2, "0")}`,
+      W * 0.5,
+      isNarrow ? 26 : 30
+    );
 
-    // Top-Right Compute Credits + Drop Multiplier / Interest / Crates
+    // Top-Right Credits + Kill Count + Chests
     hudCtx.textAlign = "right";
-    hudCtx.fillStyle = "#dfc074";
-    hudCtx.font = "600 12px ui-monospace, monospace";
-    const dropTag = surv.wave > 1 ? ` · ${waveDropMultiplier(surv.wave).toFixed(1)}×DROP` : "";
-    const crateTag = surv.pendingCrates > 0 ? ` · ★${surv.pendingCrates}` : "";
-    const intTag = surv.interestPct > 0 ? ` · +${surv.interestPct}%INT` : "";
-    hudCtx.fillText(`◈ ${Math.floor(surv.credits)}${dropTag}${intTag}${crateTag}`, W - 14, 26);
+    hudCtx.fillStyle = "#e8c266";
+    hudCtx.font = isNarrow ? "600 10px ui-monospace, monospace" : "600 12px ui-monospace, monospace";
+    const crateTag = surv.pendingCrates > 0 ? ` ★${surv.pendingCrates}` : "";
+    hudCtx.fillText(`◈ ${Math.floor(surv.credits)} · ☠ ${surv.kills}${crateTag}`, W - 12, 26);
     hudCtx.textAlign = "left";
 
-    // Wave Start / Wave Clear Center Banner
+    // Bottom-Right Tactical Minimap Radar (shows full 96m Gothic Cathedral, Shrines, Chests & Hordes!)
+    if (W >= 460 && H >= 320) {
+      const mapSize = 112;
+      const mx = W - mapSize - 14;
+      const my = H - mapSize - 14;
+      const toMapX = (wx) => mx + ((wx + ARENA_HALF) / (ARENA_HALF * 2)) * mapSize;
+      const toMapY = (wz) => my + ((wz + ARENA_HALF) / (ARENA_HALF * 2)) * mapSize;
+
+      hudCtx.fillStyle = "rgba(13, 18, 30, 0.84)";
+      hudCtx.fillRect(mx, my, mapSize, mapSize);
+      hudCtx.strokeStyle = "rgba(173, 194, 224, 0.32)";
+      hudCtx.lineWidth = 1;
+      hudCtx.strokeRect(mx, my, mapSize, mapSize);
+
+      // Subtle crosshair paths on radar
+      hudCtx.strokeStyle = "rgba(198, 163, 94, 0.16)";
+      hudCtx.beginPath();
+      hudCtx.moveTo(mx + mapSize * 0.5, my + 8); hudCtx.lineTo(mx + mapSize * 0.5, my + mapSize - 8);
+      hudCtx.moveTo(mx + 8, my + mapSize * 0.5); hudCtx.lineTo(mx + mapSize - 8, my + mapSize * 0.5);
+      hudCtx.stroke();
+
+      // Pillars (muted slate dots)
+      hudCtx.fillStyle = "rgba(120, 140, 170, 0.45)";
+      for (const p of pillars) hudCtx.fillRect(toMapX(p.x) - 1, toMapY(p.z) - 1, 2.5, 2.5);
+
+      // Active Shrines (glowing diamonds!)
+      for (const sh of shrines) {
+        if (!sh.active) continue;
+        const sx = toMapX(sh.x), sy = toMapY(sh.z);
+        hudCtx.fillStyle = sh.kind === "frenzy" ? "#ff9b52" : sh.kind === "midas" ? "#e8c266" : sh.kind === "frost" ? "#6ecfc2" : "#69d89f";
+        hudCtx.beginPath();
+        hudCtx.moveTo(sx, sy - 4); hudCtx.lineTo(sx + 4, sy); hudCtx.lineTo(sx, sy + 4); hudCtx.lineTo(sx - 4, sy);
+        hudCtx.closePath();
+        hudCtx.fill();
+      }
+
+      // Treasure Chests & Special Drops
+      hudCtx.fillStyle = "#f2c95e";
+      for (const cr of surv.crates) hudCtx.fillRect(toMapX(cr.x) - 2.5, toMapY(cr.z) - 2.5, 5, 5);
+      hudCtx.fillStyle = "#6ee2ff";
+      for (const sp of surv.specialDrops) hudCtx.fillRect(toMapX(sp.x) - 2, toMapY(sp.z) - 2, 4, 4);
+
+      // Enemy Horde Blips
+      for (const e of surv.enemies) {
+        const ex = toMapX(e.x), ey = toMapY(e.z);
+        if (e.kind === "boss") {
+          hudCtx.fillStyle = "#ff5544";
+          hudCtx.beginPath(); hudCtx.arc(ex, ey, 4.2, 0, Math.PI * 2); hudCtx.fill();
+        } else {
+          hudCtx.fillStyle = e.kind === "heavy" || e.kind === "charger" ? "#ff9e52" : "rgba(235, 96, 84, 0.85)";
+          hudCtx.fillRect(ex - 1, ey - 1, 2.2, 2.2);
+        }
+      }
+
+      // Player Beacon
+      hudCtx.fillStyle = "#ffffff";
+      hudCtx.beginPath();
+      hudCtx.arc(toMapX(surv.x), toMapY(surv.z), 3.2, 0, Math.PI * 2);
+      hudCtx.fill();
+      hudCtx.strokeStyle = "#6ecfc2";
+      hudCtx.stroke();
+
+      hudCtx.fillStyle = "rgba(180, 198, 224, 0.65)";
+      hudCtx.font = "500 8px ui-monospace, monospace";
+      hudCtx.fillText("96M CATHEDRAL", mx + 5, my + mapSize - 4);
+    }
+
+    // Center Banner
     if (surv.bannerTimer > 0 && surv.bannerText) {
       const alpha = Math.min(1, surv.bannerTimer * 1.6);
       hudCtx.save();
       hudCtx.globalAlpha = alpha;
-      hudCtx.fillStyle = "rgba(15, 21, 34, 0.84)";
-      hudCtx.fillRect(W * 0.5 - 235, H * 0.34 - 32, 470, 68);
-      hudCtx.strokeStyle = "rgba(223, 192, 116, 0.55)";
-      hudCtx.strokeRect(W * 0.5 - 235, H * 0.34 - 32, 470, 68);
+      hudCtx.fillStyle = "rgba(13, 18, 30, 0.86)";
+      hudCtx.fillRect(W * 0.5 - 245, H * 0.28 - 32, 490, 66);
+      hudCtx.strokeStyle = "rgba(223, 192, 116, 0.58)";
+      hudCtx.strokeRect(W * 0.5 - 245, H * 0.28 - 32, 490, 66);
       hudCtx.textAlign = "center";
       hudCtx.fillStyle = "#e8c266";
-      hudCtx.font = "600 20px ui-monospace, monospace";
-      hudCtx.fillText(surv.bannerText, W * 0.5, H * 0.34 - 4);
+      hudCtx.font = "600 19px ui-monospace, monospace";
+      hudCtx.fillText(surv.bannerText, W * 0.5, H * 0.28 - 4);
       hudCtx.fillStyle = "#dde4ef";
       hudCtx.font = "500 11.5px ui-monospace, monospace";
-      hudCtx.fillText(surv.bannerSub, W * 0.5, H * 0.34 + 19);
+      hudCtx.fillText(surv.bannerSub, W * 0.5, H * 0.28 + 18);
       hudCtx.restore();
     }
 
-    // Floating Combat Callouts
+    // Floating Damage & Combat Callouts
     for (const f of surv.floats) {
       projVec.set(f.x, f.y, f.z).project(camera);
       if (projVec.z > 1) continue;
@@ -2736,16 +3201,17 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
 
     const boss = surv.enemies.find((e) => e.kind === "boss");
     if (boss) {
-      const bw = Math.min(320, W * 0.42);
+      const bw = isNarrow ? Math.min(220, W * 0.56) : Math.min(340, W * 0.42);
       const bx = (W - bw) * 0.5;
-      hudCtx.fillStyle = "rgba(15, 21, 34, 0.85)";
-      hudCtx.fillRect(bx, 38, bw, 11);
-      hudCtx.fillStyle = "#e67262";
-      hudCtx.fillRect(bx + 2, 40, (bw - 4) * clamp(boss.hp / boss.maxHp, 0, 1), 7);
-      hudCtx.fillStyle = "#dde4ef";
-      hudCtx.font = "500 10px ui-monospace, monospace";
+      const by = isNarrow ? 60 : 40;
+      hudCtx.fillStyle = "rgba(15, 20, 34, 0.88)";
+      hudCtx.fillRect(bx, by, bw, 11);
+      hudCtx.fillStyle = "#e66b5c";
+      hudCtx.fillRect(bx + 2, by + 2, (bw - 4) * clamp(boss.hp / boss.maxHp, 0, 1), 7);
+      hudCtx.fillStyle = "#eef4fc";
+      hudCtx.font = isNarrow ? "600 8.5px ui-monospace, monospace" : "600 10px ui-monospace, monospace";
       hudCtx.textAlign = "center";
-      hudCtx.fillText(`MEMORY TITAN · ARMOR ${4 - boss.platesBroken}/4`, W * 0.5, 62);
+      hudCtx.fillText(`ABYSSAL DREAD WARDEN · ${4 - boss.platesBroken}/4`, W * 0.5, by + 22);
       hudCtx.textAlign = "left";
     }
   }
@@ -2788,6 +3254,38 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     update,
     drawHud,
     handleKeyDown,
+    debugInspectBattlefield() {
+      applyNewChassis("speedster", "boomerang");
+      surv.weapons.push({ id: "flamer", tier: 3 }, { id: "chain", tier: 2 }, { id: "orbit", tier: 2 });
+      surv.wave = 6;
+      surv.level = 11;
+      surv.xp = 68;
+      surv.xpNext = xpNeededForLevel(11);
+      surv.credits = 240;
+      surv.kills = 87;
+      surv.streak = 28;
+      surv.streakTimer = 2.5;
+      surv.frenzyTimer = 9.4;
+      beginWavePlay();
+      surv.bannerTimer = 0; // Let the gothic battlefield shine unobstructed!
+      surv.x = 0;
+      surv.z = -14; // Near courtyard torch pillars & North Frenzy Shrine!
+      // Spawn a rich Vampire Survivors horde swarm + Boss + Treasure Chest + Gem Field!
+      const ringKinds = ["spike", "spike", "heavy", "sniper", "charger", "splitter", "spike", "spike"];
+      for (let i = 0; i < 26; i++) {
+        const a = (i / 26) * Math.PI * 2;
+        const r = 7.5 + (i % 3) * 3.4;
+        materializeEnemy(surv.x + Math.cos(a) * r, surv.z + Math.sin(a) * r, ringKinds[i % ringKinds.length]);
+      }
+      materializeEnemy(surv.x + 8.2, surv.z - 6.8, "boss");
+      spawnLootCrate(surv.x - 5.5, surv.z - 3.2);
+      spawnSpecialDrop(surv.x + 5.2, surv.z + 2.8, "magnet");
+      for (let g = 0; g < 18; g++) {
+        const ga = (g / 18) * Math.PI * 2;
+        spawnGemDrop(surv.x + Math.cos(ga) * (4 + (g % 4) * 2.2), surv.z + Math.sin(ga) * (4 + (g % 4) * 2.2), [3, 6, 10, 16][g % 4]);
+      }
+      syncHud();
+    },
     debugOpenShop() {
       applyNewChassis("investor", "boomerang");
       surv.weapons.push({ id: "flamer", tier: 2 }, { id: "chain", tier: 2 });
@@ -2841,11 +3339,12 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     },
     debugVerifyMath() {
       return {
+        arenaMeters: ARENA_HALF * 2,
+        pillars: pillars.length,
+        shrines: shrines.length,
         characters: STARTER_CHASSIS.length,
         weapons: WEAPONS_CATALOG.length,
         keystones: KEYSTONE_TALENTS.length,
-        xpCurve: [1, 5, 10, 15, 20].map((lv) => ({ lv, xpNext: xpNeededForLevel(lv) })),
-        waveDrops: [1, 5, 10, 15, 20].map((w) => ({ w, mult: Number(waveDropMultiplier(w).toFixed(2)) })),
       };
     },
   };

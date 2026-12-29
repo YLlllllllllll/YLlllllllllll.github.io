@@ -359,9 +359,9 @@ export function createCarbonFiberMaps() {
 }
 
 /* ---------------------------------------------------------------------------
-   6. Eye-Friendly Matte Anodized Studio Silicon Slab (Brotato-Readability Arena)
-   Low-frequency satin slate panels with soft tonal depth — zero high-frequency
-   emissive grid strobe so bullets, enemies & spawn X markers read effortlessly.
+   6. Gothic-Arcane Stone & Bronze Runic Cathedral Floor (Vampire Survivors / Hades Mood)
+   Rich weathered obsidian-indigo flagstones, deeply beveled mortar joints, antique bronze
+   inlay medallions, and ultra-subtle low-glare arcane runes tiled across a huge 144m world.
    --------------------------------------------------------------------------- */
 export function createSiliconDieMaps() {
   const size = 512;
@@ -379,63 +379,134 @@ export function createSiliconDieMaps() {
 
   const height = new Float32Array(size * size);
 
-  // Calm matte slate-stone base (comfortable mid-dark luminance for long sessions!)
+  // Dark weathered stone base with organic mineral noise
   const albImg = alb.createImageData(size, size);
   const rghImg = rgh.createImageData(size, size);
+  const rows = 4;
+  const rowH = size / rows;
+  const cols = 4;
+  const colW = size / cols;
+
   for (let y = 0; y < size; y++) {
     const v = y / size;
+    const row = Math.floor(y / rowH);
+    const localY = y - row * rowH;
+    const stagger = (row % 2) * (colW * 0.5);
+
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const macro = fbmTileable(u, v, 4, 3);
-      const grain = hash2(x * 0.91, y * 0.91) * 0.25 + macro * 0.75;
+      const sx = (x + stagger) % size;
+      const col = Math.floor(sx / colW);
+      const localX = sx - col * colW;
+
+      // Per-flagstone subtle color & weathering seed
+      const stoneSeed = hash2(col * 7.3 + row * 19.1, row * 11.7 + 3.1);
+      const stoneWarm = hash2(col * 13.1, row * 5.9);
+      const macro = fbmTileable(u, v, 6, 3);
+      const fine = fbmTileable(u + 0.21, v + 0.43, 18, 2);
+
+      // Mortar seam + beveled stone edge profile
+      const edgeX = Math.min(localX, colW - localX);
+      const edgeY = Math.min(localY, rowH - localY);
+      const edge = Math.min(edgeX, edgeY);
+      const inMortar = edge < 3.5;
+      const bevel = Math.min(1, Math.max(0, (edge - 3.5) / 7.5));
+
+      // Subtle dark slate-indigo stone palette (high readability + rich gothic texture!)
+      let r, g, b, rough, h;
+      if (inMortar) {
+        // Dark indigo-moss crevice mortar
+        r = 12 + fine * 7;
+        g = 15 + fine * 9;
+        b = 22 + fine * 11;
+        rough = 0.96;
+        h = 0.14 + fine * 0.06;
+      } else {
+        const lum = (27 + stoneSeed * 15 + (macro - 0.5) * 14 + (fine - 0.5) * 8) * (0.78 + bevel * 0.22);
+        const warmShift = (stoneWarm - 0.5) * 6;
+        r = lum * 0.95 + warmShift;
+        g = lum * 1.01 + warmShift * 0.4;
+        b = lum * 1.24 - warmShift * 0.3;
+        // Occasional subtle mossy-teal stone tint in recessed pockets
+        if (macro > 0.66 && bevel < 0.7) {
+          g += 5;
+          b += 4;
+        }
+        rough = 0.72 + (1 - fine) * 0.2 - bevel * 0.06;
+        h = 0.45 + bevel * 0.38 + (macro - 0.5) * 0.16 + (fine - 0.5) * 0.09;
+      }
+
       const idx = (y * size + x) * 4;
-      const base = 28 + grain * 13;
-      albImg.data[idx] = Math.round(base * 0.88);
-      albImg.data[idx + 1] = Math.round(base * 0.98);
-      albImg.data[idx + 2] = Math.round(base * 1.18);
+      albImg.data[idx] = Math.max(0, Math.min(255, Math.round(r)));
+      albImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(g)));
+      albImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(b)));
       albImg.data[idx + 3] = 255;
 
-      // High satin-matte roughness (0.76–0.90) prevents harsh specular moiré shimmer!
-      const rv = Math.round((0.76 + (1 - macro) * 0.14) * 255);
+      const rv = Math.max(0, Math.min(255, Math.round(rough * 255)));
       rghImg.data[idx] = rv;
       rghImg.data[idx + 1] = rv;
       rghImg.data[idx + 2] = rv;
       rghImg.data[idx + 3] = 255;
-
-      height[y * size + x] = 0.5 + (macro - 0.5) * 0.22 + (grain - 0.5) * 0.06;
+      height[y * size + x] = h;
     }
   }
   alb.putImageData(albImg, 0, 0);
   rgh.putImageData(rghImg, 0, 0);
 
-  // Zero glaring emissive grid!
+  // Subtle hand-carved cracks across random flagstones
+  alb.strokeStyle = "rgba(8, 11, 18, 0.55)";
+  alb.lineWidth = 1.4;
+  for (let c = 0; c < 18; c++) {
+    let cx = hash2(c * 3.1, 1.7) * size;
+    let cy = hash2(2.9, c * 4.3) * size;
+    alb.beginPath();
+    alb.moveTo(cx, cy);
+    for (let s = 0; s < 4; s++) {
+      cx += (hash2(c + s * 2.1, s * 7.3) - 0.5) * 28;
+      cy += (hash2(s * 5.7, c + s * 3.3) - 0.5) * 28;
+      alb.lineTo(cx, cy);
+    }
+    alb.stroke();
+  }
+
+  // Tarnished antique bronze inlaid geometric cathedral border & runic diamond accents
+  alb.strokeStyle = "rgba(182, 148, 86, 0.26)";
+  alb.lineWidth = 2.4;
+  alb.strokeRect(18, 18, size - 36, size - 36);
+
+  // Center antique bronze compass rosette inlaid in the stonework
+  const mid = size * 0.5;
+  alb.strokeStyle = "rgba(188, 152, 88, 0.22)";
+  alb.lineWidth = 2;
+  alb.beginPath();
+  alb.arc(mid, mid, 68, 0, Math.PI * 2);
+  alb.stroke();
+  alb.beginPath();
+  alb.moveTo(mid, mid - 84); alb.lineTo(mid + 84, mid);
+  alb.lineTo(mid, mid + 84); alb.lineTo(mid - 84, mid);
+  alb.closePath();
+  alb.stroke();
+
+  // Gentle, eye-comfortable arcane emissive inlay (barely glowing bronze-teal rune nodes)
   em.fillStyle = "#000000";
   em.fillRect(0, 0, size, size);
-
-  // Broad, subtle architectural wafer tile joints (only 2x2 per 512px -> calm spatial orientation!)
-  alb.strokeStyle = "rgba(110, 140, 175, 0.11)";
-  alb.lineWidth = 2;
-  for (let p = 0; p <= size; p += 256) {
-    alb.beginPath(); alb.moveTo(p, 0); alb.lineTo(p, size); alb.stroke();
-    alb.beginPath(); alb.moveTo(0, p); alb.lineTo(size, p); alb.stroke();
-  }
-  // Subtle muted micro-alignment crosshairs at broad slab corners
-  alb.strokeStyle = "rgba(110, 207, 194, 0.16)";
-  alb.lineWidth = 1.5;
-  for (const cx of [128, 384]) {
-    for (const cy of [128, 384]) {
-      alb.beginPath();
-      alb.moveTo(cx - 8, cy); alb.lineTo(cx + 8, cy);
-      alb.moveTo(cx, cy - 8); alb.lineTo(cx, cy + 8);
-      alb.stroke();
-    }
+  em.strokeStyle = "rgba(110, 195, 185, 0.24)";
+  em.lineWidth = 1.6;
+  em.beginPath();
+  em.arc(mid, mid, 68, 0, Math.PI * 2);
+  em.stroke();
+  em.fillStyle = "rgba(218, 178, 96, 0.34)";
+  for (const [rx, ry] of [[mid, mid - 84], [mid + 84, mid], [mid, mid + 84], [mid - 84, mid], [18, 18], [size - 18, 18], [18, size - 18], [size - 18, size - 18]]) {
+    em.beginPath();
+    em.arc(rx, ry, 3.2, 0, Math.PI * 2);
+    em.fill();
   }
 
   return {
-    map: makeCanvasTex(albC, true, 3, 3),
-    roughnessMap: makeCanvasTex(rghC, false, 3, 3),
-    emissiveMap: makeCanvasTex(emC, true, 3, 3),
-    normalMap: (() => { const n = heightToNormalTexture(height, size, 0.9); n.repeat.set(3, 3); return n; })(),
+    map: makeCanvasTex(albC, true, 16, 16),
+    roughnessMap: makeCanvasTex(rghC, false, 16, 16),
+    emissiveMap: makeCanvasTex(emC, true, 16, 16),
+    normalMap: (() => { const n = heightToNormalTexture(height, size, 2.8); n.repeat.set(16, 16); return n; })(),
   };
 }
 

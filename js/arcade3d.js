@@ -77,6 +77,8 @@ export function initCosmicArcade3D() {
   const continueBtn = document.getElementById("arcade-continue");
   const chassisPickerEl = document.getElementById("chassis-picker");
   const weaponStarterPickerEl = document.getElementById("weapon-starter-picker");
+  const arcadeConsole = document.querySelector(".arcade-console");
+  const fsBtn = document.getElementById("arcade-fs-btn");
   const resetBtn = document.getElementById("arcade-reset");
   const sfxBtn = document.getElementById("arcade-sfx");
   const hwyLagBtn = document.getElementById("hwy-lag-toggle");
@@ -1177,16 +1179,17 @@ export function initCosmicArcade3D() {
       camera.position.set(dock.x + 3.8, dock.y + 1.85, dock.z + 6.5);
       camera.lookAt(dock.x * 0.4, dock.y * 0.4 - 0.25, dock.z * 0.25);
     } else {
-      camera.fov = 46;
+      camera.fov = 48;
       const sp = brotato.getPos();
-      camera.position.set(sp.x * 0.72, 16.5, sp.z * 0.72 + 13.8);
-      camera.lookAt(sp.x * 0.85, 0.4, sp.z * 0.85);
+      camera.position.set(sp.x, 18.8, sp.z + 15.6);
+      camera.lookAt(sp.x, 0.4, sp.z);
     }
     camera.updateProjectionMatrix();
   }
 
   function switchArcadeMode(next) {
     mode = next;
+    if (hudCtx) hudCtx.clearRect(0, 0, W, H);
     modeBtns.forEach((b) => {
       const on = b.dataset.arcadeMode === mode;
       b.classList.toggle("is-active", on);
@@ -1284,6 +1287,11 @@ export function initCosmicArcade3D() {
       camRig = rig;
       camBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.camRig === rig));
     },
+    debugInspectBattlefield() {
+      if (mode !== "survivors") switchArcadeMode("survivors");
+      brotato.debugInspectBattlefield();
+      snapCameraForMode();
+    },
     debugOpenShop() {
       if (mode !== "survivors") switchArcadeMode("survivors");
       brotato.debugOpenShop();
@@ -1331,6 +1339,18 @@ export function initCosmicArcade3D() {
     if (mode === "highway") resetHighway(false);
     else if (mode === "dock") resetDock(false);
     else resetSurvivors(false);
+  });
+
+  fsBtn?.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else if (arcadeConsole?.requestFullscreen) {
+      arcadeConsole.requestFullscreen().catch(() => {});
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    if (fsBtn) fsBtn.textContent = document.fullscreenElement ? "✕ Exit Full" : "⛶ Fullscreen";
+    setTimeout(resize, 60);
   });
 
   sfxBtn?.addEventListener("click", () => {
