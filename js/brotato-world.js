@@ -13,6 +13,7 @@ import * as THREE from "./vendor/three/three.module.min.js";
 import { RoundedBoxGeometry } from "./vendor/three/geometries/RoundedBoxGeometry.js";
 import { FractureSystem } from "./pbr-studio.js";
 import { buildNpuDrone, buildSiliconEnemy } from "./arcade3d-models.js";
+import { renderWeaponIcon, renderKeystoneIcon, renderItemIcon, HERO_PORTRAITS } from "./arcade-icons.js";
 import {
   MAX_CAMPAIGN_WAVES,
   TIER_META,
@@ -1094,6 +1095,13 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
      ------------------------------------------------------------------------- */
   function renderSidePanel() {
     const eff = getEffectiveStats();
+    if (ui.heroBadgeEl) {
+      const ch = STARTER_CHASSIS.find((c) => c.id === surv.chassisId) || STARTER_CHASSIS[0];
+      const portrait = HERO_PORTRAITS[ch.id] || HERO_PORTRAITS.balanced;
+      ui.heroBadgeEl.innerHTML =
+        `<img class="hero-side-avatar" src="${portrait}" alt="${ch.name}" width="38" height="38" decoding="async" />` +
+        `<div class="hero-side-meta"><strong>${ch.name}</strong><span>${ch.tag} · LV ${surv.level}</span></div>`;
+    }
     if (ui.wepCountEl) ui.wepCountEl.textContent = String(surv.weapons.length);
     if (ui.wepMaxEl) ui.wepMaxEl.textContent = String(surv.maxSlots);
 
@@ -1119,7 +1127,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         const canSell = surv.weapons.length > 1 && surv.state === "shop";
         html.push(
           `<div class="wep-slot ${canMerge ? "can-merge" : ""}" style="border-left:2px solid ${tm.color}">` +
-            `<span>${meta?.name || w.id}</span>` +
+            `<div class="wep-slot-head">${renderWeaponIcon(w.id, meta?.wClass || "BALLISTIC", 19)}<span>${meta?.name || w.id}</span></div>` +
             `<div class="wep-slot-foot">` +
               `<em style="color:${tm.color}">${tm.label}</em>` +
               (canMerge ? `<button type="button" class="slot-act-btn is-merge" data-merge-slot="${i}">Merge ↑</button>` : "") +
@@ -1226,7 +1234,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
               (ks, idx) =>
                 `<div class="upgrade-card rarity-keystone">` +
                   `<div class="upg-top"><span class="upg-key">[${idx + 1}] ${ks.tag}</span><span class="upg-tier" style="color:#ff9b7a">KEYSTONE</span></div>` +
-                  `<strong>${ks.name}</strong>` +
+                  `<div class="upg-title-row"><div class="upg-icon-box is-keystone">${renderKeystoneIcon(ks.id, 28)}</div><strong>${ks.name}</strong></div>` +
                   `<div class="upg-lines">` +
                     ks.pros.map((p) => `<span class="upg-pro">${p.startsWith("+") ? p : `+ ${p}`}</span>`).join("") +
                     ks.cons.map((c) => `<span class="upg-con">${c.startsWith("−") || c.startsWith("-") ? c : `− ${c}`}</span>`).join("") +
@@ -1239,7 +1247,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             .join("") +
           `<div class="upgrade-card rarity-common" style="justify-content:center">` +
             `<div class="upg-top"><span class="upg-key">[0] NO TRADE-OFF</span><span class="upg-tier">SAFE</span></div>` +
-            `<strong>Decline Keystone</strong>` +
+            `<div class="upg-title-row"><div class="upg-icon-box">${renderItemIcon("piggybank", "finance", "#dfc074", 26)}</div><strong>Decline Keystone</strong></div>` +
             `<small>Skip risky trade-offs and receive +◈ 35 Credits instead.</small>` +
             `<div class="upg-foot"><button type="button" class="upg-lock-btn" id="ks-skip-btn">[0] Take +◈ 35</button></div>` +
           `</div>`;
@@ -1266,7 +1274,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
         ui.upgradeCardsEl.innerHTML =
           `<div class="upgrade-card rarity-${tm.name}" style="grid-column: 1 / -1">` +
             `<div class="upg-top"><span class="upg-key">★ FREE LOOT CRATE · ${it.tag}</span><span class="upg-tier" style="color:${tm.color}">${tm.label}</span></div>` +
-            `<strong>${it.name}</strong>` +
+            `<div class="upg-title-row"><div class="upg-icon-box" style="border-color:${tm.color}">${renderItemIcon(it.id, it.tag, tm.color, 30)}</div><strong>${it.name}</strong></div>` +
             `<div class="upg-lines">` +
               (it.pros || []).map((p) => `<span class="upg-pro">${p}</span>`).join("") +
               (it.cons || []).map((c) => `<span class="upg-con">${c}</span>`).join("") +
@@ -1296,7 +1304,7 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
             return (
               `<button type="button" class="upgrade-card rarity-${tm.name}" data-lvl-idx="${idx}">` +
                 `<div class="upg-top"><span class="upg-key">[${idx + 1}] ${c.tag}</span><span class="upg-tier" style="color:${tm.color}">FREE STAT</span></div>` +
-                `<strong>${c.name}</strong>` +
+                `<div class="upg-title-row"><div class="upg-icon-box" style="border-color:${tm.color}">${renderItemIcon(c.id, c.tag, tm.color, 26)}</div><strong>${c.name}</strong></div>` +
                 `<small>${c.desc}</small>` +
               `</button>`
             );
@@ -1341,13 +1349,18 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
                 (offer.pros || []).map((p) => `<span class="upg-pro">${p}</span>`).join("") +
                 (offer.cons || []).map((c) => `<span class="upg-con">${c}</span>`).join("") +
               `</div>`;
+          const iconHtml = isWeapon
+            ? renderWeaponIcon(offer.id, offer.wClass || "BALLISTIC", 28)
+            : isKeystone
+              ? renderKeystoneIcon(offer.id, 28)
+              : renderItemIcon(offer.id, offer.tag, tm.color, 28);
           return (
             `<div class="upgrade-card ${rarityClass} ${offer.bought ? "is-bought" : ""} ${offer.locked ? "is-locked" : ""}">` +
               `<div class="upg-top">` +
                 `<span class="upg-key">[${idx + 1}] ${isWeapon ? "WEAPON · " : isKeystone ? "★ " : ""}${offer.tag}</span>` +
                 `<span class="upg-tier" style="color:${isKeystone ? "#ff9b7a" : tm.color}">${isKeystone ? "KEYSTONE" : tm.label}</span>` +
               `</div>` +
-              `<strong>${offer.name}</strong>` +
+              `<div class="upg-title-row"><div class="upg-icon-box ${isKeystone ? "is-keystone" : ""}" style="border-color:${isKeystone ? "#ff8e72" : tm.color}">${iconHtml}</div><strong>${offer.name}</strong></div>` +
               bodyHtml +
               `<div class="upg-foot">` +
                 `<button type="button" class="upg-buy-btn ${isKeystone ? "is-keystone-btn" : ""}" data-shop-buy="${idx}" ${canBuy ? "" : "disabled"}>` +
@@ -1536,12 +1549,16 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
     ui.chassisPickerEl.innerHTML = STARTER_CHASSIS.map((c) => {
       const proLine = c.pros[0] || "";
       const conLine = c.cons[0] ? `<em class="ch-con">${c.cons[0]}</em>` : "";
+      const portrait = HERO_PORTRAITS[c.id] || HERO_PORTRAITS.balanced;
       return (
         `<button type="button" class="chassis-card ${c.id === selectedChassisId ? "is-selected" : ""}" data-chassis="${c.id}">` +
-          `<span>${c.tag}</span>` +
-          `<strong>${c.name}</strong>` +
-          `<small class="ch-pro">${proLine}</small>` +
-          conLine +
+          `<img class="chassis-avatar" src="${portrait}" alt="${c.name}" width="44" height="44" loading="lazy" decoding="async" />` +
+          `<div class="chassis-info">` +
+            `<span>${c.tag}</span>` +
+            `<strong>${c.name}</strong>` +
+            `<small class="ch-pro">${proLine}</small>` +
+            conLine +
+          `</div>` +
         `</button>`
       );
     }).join("");
@@ -1560,11 +1577,9 @@ export function createBrotatoWorld({ maps, mats, envProbes, ui, helpers }) {
   function renderWeaponStarterPicker() {
     if (!ui.weaponStarterPickerEl) return;
     const pills = WEAPONS_CATALOG.map((w) => {
-      const clsMeta = WEAPON_SET_BONUSES[w.wClass];
-      const dotColor = clsMeta ? clsMeta.color : "#6ecfc2";
       return (
         `<button type="button" class="starter-wep-pill ${w.id === selectedWeaponId ? "is-selected" : ""}" data-starter-wep="${w.id}" title="${w.desc}">` +
-          `<i class="wep-dot" style="background:${dotColor}"></i>` +
+          renderWeaponIcon(w.id, w.wClass, 17) +
           `<span>${w.name}</span>` +
           `<em>${w.wClass}</em>` +
         `</button>`

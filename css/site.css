@@ -1155,12 +1155,39 @@ section[id] {
 .chassis-card {
   border: 1px solid var(--rule-strong);
   background: rgba(20, 27, 42, 0.94);
-  padding: 6px 8px;
+  padding: 5px 7px;
   text-align: left;
   display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.chassis-card:hover {
+  border-color: rgba(110, 207, 194, 0.6);
+  transform: translateY(-1px);
+}
+
+.chassis-avatar {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border: 1px solid rgba(173, 194, 224, 0.24);
+  background: #121928;
+  display: block;
+}
+
+.chassis-card.is-selected .chassis-avatar {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(110, 207, 194, 0.4);
+}
+
+.chassis-info {
+  min-width: 0;
+  display: grid;
   align-content: start;
-  gap: 2px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  gap: 1px;
 }
 
 .chassis-card.is-selected {
@@ -1171,32 +1198,123 @@ section[id] {
 
 .chassis-card span {
   font-family: var(--mono);
-  font-size: 0.58rem;
+  font-size: 0.54rem;
   color: var(--gold);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .chassis-card strong {
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   color: var(--ink);
-  line-height: 1.18;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chassis-card small,
 .chassis-card .ch-pro {
-  font-size: 0.65rem;
+  font-size: 0.61rem;
   color: #84dbb0;
-  line-height: 1.25;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .chassis-card .ch-con {
   font-style: normal;
-  font-size: 0.62rem;
+  font-size: 0.59rem;
   color: #e68c7c;
-  line-height: 1.2;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arc-ico {
+  flex-shrink: 0;
+  display: block;
+}
+
+.upg-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.upg-icon-box {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule-strong);
+  background: radial-gradient(circle at 35% 30%, rgba(36, 48, 72, 0.96), rgba(13, 18, 30, 0.98));
+}
+
+.upg-icon-box.is-keystone {
+  border-color: #ff8e72;
+  background: radial-gradient(circle at 35% 30%, rgba(68, 30, 42, 0.96), rgba(18, 15, 26, 0.98));
+}
+
+.hero-side-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--rule-strong);
+  background: rgba(18, 25, 38, 0.94);
+}
+
+.hero-side-avatar {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border: 1px solid var(--cyan);
+  background: #121928;
+  flex-shrink: 0;
+}
+
+.hero-side-meta {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.hero-side-meta strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-side-meta span {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wep-slot-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wep-slot-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .starter-weapon-picker {
@@ -1424,14 +1542,15 @@ section[id] {
 
 .brotato-side {
   display: grid;
-  gap: 10px;
+  gap: 7px;
   border-left: 1px solid var(--rule);
   padding-left: 12px;
+  align-content: start;
 }
 
 .side-block {
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 
 .side-label {
@@ -1537,13 +1656,13 @@ section[id] {
 .build-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 10px;
+  gap: 3px 8px;
   font-family: var(--mono);
-  font-size: 0.71rem;
+  font-size: 0.67rem;
   color: var(--ink-secondary);
   background: rgba(18, 25, 38, 0.85);
   border: 1px solid var(--rule);
-  padding: 8px 9px;
+  padding: 6px 8px;
 }
 
 .build-stats-grid strong {
@@ -1746,12 +1865,68 @@ section[id] {
 
 .note-card {
   min-width: 0;
-  padding: 18px;
+  padding: 0;
   background: var(--panel);
   border: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.note-card:hover {
+  border-color: var(--rule-strong);
+  transform: translateY(-2px);
+}
+
+.note-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d1320;
+  border-bottom: 1px solid var(--rule);
+}
+
+.note-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.note-card:hover .note-media img {
+  transform: scale(1.04);
+}
+
+.note-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(15, 21, 34, 0.72) 100%);
+  pointer-events: none;
+}
+
+.note-stat-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  background: rgba(13, 19, 31, 0.88);
+  border: 1px solid rgba(223, 192, 116, 0.45);
+}
+
+.note-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
+  flex: 1;
 }
 
 .note-kicker {
@@ -1779,14 +1954,15 @@ section[id] {
 .note-code {
   max-width: 100%;
   margin: 4px 0 0;
-  padding: 10px 12px;
-  background: #050811;
+  padding: 9px 10px;
+  background: #0a0f1c;
   border: 1px solid var(--rule);
   font-family: var(--mono);
-  font-size: 0.73rem;
+  font-size: 0.68rem;
   line-height: 1.5;
   color: var(--gold);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* -------------------------------------------------------------------------
@@ -1847,6 +2023,108 @@ section[id] {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 24px 32px;
   align-items: start;
+}
+
+.atlas-hero-figure {
+  margin: 0 0 16px;
+  position: relative;
+  border: 1px solid var(--rule);
+  background: #0e1422;
+  overflow: hidden;
+}
+
+.atlas-hero-figure img {
+  width: 100%;
+  aspect-ratio: 16 / 7.8;
+  object-fit: cover;
+  display: block;
+}
+
+.atlas-hero-figure figcaption {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  background: rgba(13, 19, 31, 0.86);
+  border: 1px solid rgba(223, 192, 116, 0.35);
+}
+
+.film-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.film-thumb,
+.film-thumb.shot-jump {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.film-thumb:hover,
+.film-thumb.shot-jump:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+}
+
+.film-thumb img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.film-thumb span {
+  width: 100%;
+  padding: 7px 9px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--rule);
+}
+
+.exp-banner {
+  margin: 18px 0 28px;
+  position: relative;
+  border: 1px solid var(--rule);
+  background: #0e1422;
+  overflow: hidden;
+}
+
+.exp-banner img {
+  width: 100%;
+  aspect-ratio: 21 / 8.6;
+  object-fit: cover;
+  display: block;
+}
+
+.exp-banner figcaption {
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--rule);
+  background: rgba(15, 21, 34, 0.94);
+}
+
+@media (max-width: 720px) {
+  .film-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .atlas-meta-row {

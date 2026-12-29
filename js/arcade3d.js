@@ -90,6 +90,7 @@ export function initCosmicArcade3D() {
   const upgradeCardsEl = document.getElementById("arcade-upgrade-cards");
   const rerollBtn = document.getElementById("arcade-reroll");
   const nextWaveBtn = document.getElementById("arcade-next-wave");
+  const heroBadgeEl = document.getElementById("arcade-hero-badge");
   const wepSlotsEl = document.getElementById("arcade-weapon-slots");
   const wepCountEl = document.getElementById("arcade-wep-count");
   const wepMaxEl = document.getElementById("arcade-wep-max");
@@ -1070,7 +1071,7 @@ export function initCosmicArcade3D() {
     ui: {
       startBtn, continueBtn, chassisPickerEl, weaponStarterPickerEl, overlayEl, overlayKicker, overlayTitle, overlayCopy,
       upgradeModal, upgradeKickerEl, shopWalletEl, upgradeCardsEl, rerollBtn, nextWaveBtn,
-      wepSlotsEl, wepCountEl, wepMaxEl, setBonusesEl, buildStatsEl, rcsPad, hwyLagBtn,
+      heroBadgeEl, wepSlotsEl, wepCountEl, wepMaxEl, setBonusesEl, buildStatsEl, rcsPad, hwyLagBtn,
     },
     helpers: {
       sfx,

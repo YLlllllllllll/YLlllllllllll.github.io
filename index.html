@@ -548,6 +548,7 @@
                       <div class="upgrade-cards" id="arcade-upgrade-cards"></div>
                     </div>
                     <aside class="brotato-side" aria-label="Weapons and character stats">
+                      <div class="hero-side-badge" id="arcade-hero-badge"></div>
                       <div class="side-block">
                         <span class="side-label">WEAPONS (<i id="arcade-wep-count">2</i>/<i id="arcade-wep-max">6</i> · MERGE OR SELL)</span>
                         <div class="weapon-slots" id="arcade-weapon-slots"></div>
@@ -631,27 +632,45 @@
             <!-- Deep-Dive Architecture Cards -->
             <div class="notes-grid">
               <article class="note-card">
-                <span class="note-kicker">ONNX GRAPH SURGERY · QNN/SNPE</span>
-                <h3>Eliminating NPU Fallback Stalls</h3>
-                <p>Sparse 4D models frequently emit dynamic Gather/Reshape patterns that drop off Hexagon NPU onto ARM CPU, incurring costly sync barriers. Fusing spatial-temporal projections statically cut pass latency from 62 ms to 18 ms.</p>
-                <pre class="note-code">Before: Conv(NPU) → Reshape/Gather(CPU sync) → Head  [62 ms]
+                <div class="note-media">
+                  <img src="media/work-onnx-npu.webp" alt="Automotive AI NPU silicon processor die with luminous golden compute pathways" width="640" height="360" loading="lazy" decoding="async" />
+                  <span class="note-stat-badge">62 → 18 ms</span>
+                </div>
+                <div class="note-body">
+                  <span class="note-kicker">ONNX GRAPH SURGERY · QNN/SNPE</span>
+                  <h3>Eliminating NPU Fallback Stalls</h3>
+                  <p>Sparse 4D models frequently emit dynamic Gather/Reshape patterns that drop off Hexagon NPU onto ARM CPU, incurring costly sync barriers. Fusing spatial-temporal projections statically cut pass latency from 62 ms to 18 ms.</p>
+                  <pre class="note-code">Before: Conv(NPU) → Reshape/Gather(CPU sync) → Head  [62 ms]
 After : Fused Static Indexing + AIMET INT8/FP16      [18 ms]</pre>
+                </div>
               </article>
 
               <article class="note-card">
-                <span class="note-kicker">OPENCL KERNELS · ZERO-COPY DMA</span>
-                <h3>Single-Pass 7×4K Preprocessing</h3>
-                <p>Instead of copying seven 4K YUV frames through host DRAM, a fused OpenCL kernel performs UYVY→BGR color conversion, ROI crop, and bilinear scaling straight into shared ION memory handles bound to QNN input tensors.</p>
-                <pre class="note-code">ISP(7×4K) ──ION fd──▶ OpenCL(8 ms) ──DMA──▶ QNN NPU
+                <div class="note-media">
+                  <img src="media/work-opencl-7cam.webp" alt="Multi-camera automotive perception optical lens array converging onto shared memory" width="640" height="360" loading="lazy" decoding="async" />
+                  <span class="note-stat-badge">7×4K · 8 ms</span>
+                </div>
+                <div class="note-body">
+                  <span class="note-kicker">OPENCL KERNELS · ZERO-COPY DMA</span>
+                  <h3>Single-Pass 7×4K Preprocessing</h3>
+                  <p>Instead of copying seven 4K YUV frames through host DRAM, a fused OpenCL kernel performs UYVY→BGR color conversion, ROI crop, and bilinear scaling straight into shared ION memory handles bound to QNN input tensors.</p>
+                  <pre class="note-code">ISP(7×4K) ──ION fd──▶ OpenCL(8 ms) ──DMA──▶ QNN NPU
 Host memcpy: 0 bytes · ARM CPU pool load: ~3%</pre>
+                </div>
               </article>
 
               <article class="note-card">
-                <span class="note-kicker">LLM COMPRESSION · W4A8</span>
-                <h3>SmoothQuant + GPTQ on LLaMA 13B</h3>
-                <p>Naive INT4 collapses when activation outliers stretch quantization step sizes. Migrating channel difficulty into weights via SmoothQuant before GPTQ + L1/SVD pruning yielded ~70% less memory and 2.8× throughput.</p>
-                <pre class="note-code">s_j = max(|X_j|)^α / max(|W_j|)^(1−α)
+                <div class="note-media">
+                  <img src="media/work-llama-quant.webp" alt="3D architectural render of neural tensor quantization compressing from obsidian slabs to precision gold cubes" width="640" height="360" loading="lazy" decoding="async" />
+                  <span class="note-stat-badge">−70% MEM · 2.8×</span>
+                </div>
+                <div class="note-body">
+                  <span class="note-kicker">LLM COMPRESSION · W4A8</span>
+                  <h3>SmoothQuant + GPTQ on LLaMA 13B</h3>
+                  <p>Naive INT4 collapses when activation outliers stretch quantization step sizes. Migrating channel difficulty into weights via SmoothQuant before GPTQ + L1/SVD pruning yielded ~70% less memory and 2.8× throughput.</p>
+                  <pre class="note-code">s_j = max(|X_j|)^α / max(|W_j|)^(1−α)
 Y = (X · diag(s)⁻¹) · (diag(s) · W)  [W4A8 + FA2]</pre>
+                </div>
               </article>
             </div>
           </div>
@@ -685,6 +704,10 @@ Y = (X · diag(s)⁻¹) · (diag(s) · W)  [W4A8 + FA2]</pre>
 
               <div class="atlas-body" id="atlas-panel" role="tabpanel" data-problem="pnp">
                 <div class="atlas-main">
+                  <figure class="atlas-hero-figure">
+                    <img src="media/atlas-millennium.webp" alt="Museum-grade smoked glass and brushed brass Riemann complex manifold sculpture" width="720" height="405" loading="lazy" decoding="async" />
+                    <figcaption>CLAY MILLENNIUM PRIZE ATLAS · LIVE ARXIV / RESEARCH WIRE</figcaption>
+                  </figure>
                   <div class="atlas-meta-row">
                     <span class="atlas-idx" id="detail-index">Problem 01 / 07</span>
                     <span class="atlas-pill" id="detail-status">Open · $1M prize</span>
@@ -778,7 +801,27 @@ Y = (X · diag(s)⁻¹) · (diag(s) · W)  [W4A8 + FA2]</pre>
                 <span class="film-title">44 Milliseconds</span>
                 <span class="film-meta">2026 · 22 s</span>
               </div>
-              <button type="button" class="inline-action" id="bts-toggle" aria-expanded="false" aria-controls="bts-drawer">Behind the scenes</button>
+              <button type="button" class="inline-action" id="bts-toggle" aria-expanded="false" aria-controls="bts-drawer">Shot index &amp; notes</button>
+            </div>
+
+            <!-- Visible 4-Frame Clickable Cinema Contact Sheet -->
+            <div class="film-strip" role="group" aria-label="Jump to film scenes">
+              <button type="button" class="film-thumb shot-jump" data-seek="3.2">
+                <img src="media/bts-timefreeze.webp" alt="Suspended raindrops and highway light ribbons" width="320" height="160" loading="lazy" decoding="async" />
+                <span>0:03 · Suspended rain</span>
+              </button>
+              <button type="button" class="film-thumb shot-jump" data-seek="6.2">
+                <img src="media/bts-optics.webp" alt="Multi-element glass lens barrel and CMOS sensor" width="320" height="160" loading="lazy" decoding="async" />
+                <span>0:06 · Optical stack</span>
+              </button>
+              <button type="button" class="film-thumb shot-jump" data-seek="9.5">
+                <img src="media/bts-silicon.webp" alt="Silicon die with copper traces and cooling fins" width="320" height="160" loading="lazy" decoding="async" />
+                <span>0:10 · 62 ms graph</span>
+              </button>
+              <button type="button" class="film-thumb shot-jump" data-seek="13.8">
+                <img src="media/bts-pruning.webp" alt="Optimization wavefront pruning redundant compute paths" width="320" height="160" loading="lazy" decoding="async" />
+                <span>0:15 · Pruning pass</span>
+              </button>
             </div>
 
             <div class="bts-drawer" id="bts-drawer" hidden>
@@ -846,6 +889,11 @@ Y = (X · diag(s)⁻¹) · (diag(s) · W)  [W4A8 + FA2]</pre>
         <section class="section" id="experience" aria-labelledby="exp-heading">
           <div class="col">
             <h2 class="section-heading" id="exp-heading">Experience</h2>
+
+            <figure class="exp-banner">
+              <img src="media/exp-workbench.webp" alt="Nocturnal AI hardware engineer workbench with automotive SoC board, optical lens, and brass calipers" width="1120" height="480" loading="lazy" decoding="async" />
+              <figcaption>AUTOMOTIVE SILICON BENCH · QUALCOMM 8155 / 8255 / 8295 / 8775 · OPENCL &amp; QNN</figcaption>
+            </figure>
 
             <div class="exp-list">
               <article class="exp-item">

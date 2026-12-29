@@ -258,7 +258,7 @@
       }
     });
 
-    btsDrawer.querySelectorAll(".shot-jump").forEach((btn) => {
+    document.querySelectorAll(".shot-jump").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!video) return;
         const sec = Number(btn.dataset.seek) || 0;
