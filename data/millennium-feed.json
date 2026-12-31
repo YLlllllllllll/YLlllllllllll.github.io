@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-30T19:38:14Z",
+  "generated_at": "2026-12-31T06:35:09Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,36 +60,35 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Maximum Rectilinear and Pseudolinear Crossing Numbers: Complexity, Separation, and Coordinate Bounds",
-          "url": "https://arxiv.org/abs/2612.47140v1",
-          "published": "2026-12-29T18:38:39Z",
-          "summary": "The maximum rectilinear crossing number of a graph is the maximum number of edge crossings over all its straight-line drawings. We prove that the corresponding decision problem is $\\exists\\mathbb{R}$-complete, even on connected $2$-degenerate $N$-vertex graphs of girth at least $N^{1/2-\\varepsilon}$ for any fixed ratio",
+          "title": "An Optimal Memory Lower Bound for Learning Parity with Noise",
+          "url": "https://arxiv.org/abs/2612.49123v1",
+          "published": "2026-12-30T18:52:30Z",
+          "summary": "In the parity learning problem, an unknown vector $x\\in\\mathbb{F}_2^n$ is to be recovered from a stream of random linear equations in $x$. In a seminal paper, Raz (FOCS 2016) proved that every learner requires $Ω(n^2)$ bits of memory or $2^{Ω(n)}$ equations. Garg, Kothari, Liu, and Raz (RANDOM 2021) considered the fund",
           "authors": [
-            "Sammy Bald"
+            "Alexander A. Sherstov",
+            "Andrey A. Storozhenko"
           ],
           "tags": [
-            "math.CO",
             "cs.CC",
-            "cs.CG"
+            "cs.CR",
+            "cs.LG"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "An $n^{O(\\log\\log n)}$-Time Algorithm for Strongly Regular Graph Isomorphism",
-          "url": "https://arxiv.org/abs/2612.47054v1",
-          "published": "2026-12-29T17:55:46Z",
-          "summary": "We propose a deterministic algorithm that decides isomorphism of strongly regular graphs on $n$ vertices in time $n^{O(\\log\\log n)}$. For isomorphic inputs it returns an isomorphism and generators of the automorphism group within the same bound. This improves on the $n^{O(\\log n)}$ running time obtained in our resoluti",
+          "title": "Doubly Exponential Quantum Channel Discrimination with One Qubit of Memory",
+          "url": "https://arxiv.org/abs/2612.49008v1",
+          "published": "2026-12-30T18:02:41Z",
+          "summary": "Doubly exponential discrimination needs only one memory qubit. For any two distinct finite-dimensional memoryless channels, only $P_n=e^{-Lh^n+O(n)}$ lies between exponential decay and finite-shot certainty, while parallel tests, no matter how entangled, have error $\\ge e^{-O(n\\log n)}$. Even memories with zero quantum",
           "authors": [
-            "Rana Dbouk",
-            "Joe Germany",
-            "Amer E. Mouawad"
+            "Roi Vence-Nogueira"
           ],
           "tags": [
-            "cs.DS",
+            "quant-ph",
             "cs.CC",
-            "math.CO",
-            "math.GR"
+            "cs.IT",
+            "math-ph"
           ],
           "kind": "paper"
         }
@@ -106,6 +105,21 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Totient values in short intervals",
+          "url": "https://arxiv.org/abs/2612.48714v1",
+          "published": "2026-12-30T15:58:16Z",
+          "summary": "We show that there is a constant $C>0$ such that, for every large $X$, the interval $[X,X+X^{1/2}(\\log X)^C]$ contains a totient value (an integer that belongs to the image of the Euler totient function). This resolves a problem posed by Igor Shparlinski and gives a gap length as small as what is known under the Rieman",
+          "authors": [
+            "Alexia Ascott",
+            "Joni Teräväinen"
+          ],
+          "tags": [
+            "math.NT"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "On Goldbach numbers in short intervals",
           "url": "https://arxiv.org/abs/2612.46954v1",
           "published": "2026-12-29T17:03:03Z",
@@ -115,22 +129,6 @@
           ],
           "tags": [
             "math.NT"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "From Möbius Function Characterization of Riemann Hypothesis to Discrete-State-Space Time Series: A New Bayesian Nonparametrics Bridge on Gaussian Process Pillars",
-          "url": "https://arxiv.org/abs/2612.46442v1",
-          "published": "2026-12-29T11:45:15Z",
-          "summary": "We study a Bayesian nonparametric surrogate for the Möbius function $μ(t)\\in\\{-1,0,1\\}$ and develop a discrete-state nonparametric Gaussian-process state-space framework for discrete time series. The Riemann Hypothesis is equivalent to $M(n)=O(n^{1/2+\\varepsilon})$, where $M(n)=\\sum_{k\\le n}μ(k)$, motivating random-seq",
-          "authors": [
-            "Durba Bhattacharya",
-            "Sourabh Bhattacharya"
-          ],
-          "tags": [
-            "math.ST",
-            "math.PR"
           ],
           "kind": "paper"
         },
@@ -200,12 +198,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Global classical solution to the Cauchy problem of the two-dimensional Keller-Segel-Navier-Stokes system",
-          "url": "https://arxiv.org/abs/2612.46815v1",
-          "published": "2026-12-29T15:38:42Z",
-          "summary": "The Keller-Segel-Navier-Stokes system \\begin{align}\\label{abs-ksns} \\begin{cases} \\partial_t n+u\\cdot\\nabla n=Δn-\\nabla\\cdot(n\\nabla c), \\partial_t c+u\\cdot\\nabla c=Δc-c+n, \\partial_t u+(u\\cdot\\nabla)u=Δu-\\nabla p+n\\nablaφ, \\nabla\\cdot u=0, \\end{cases} \\tag{$\\star$} \\end{align} is considered in $\\mathbb{R}^2$ with $φ\\i",
+          "title": "Hausdorff gauge estimates for the singular set of the three-dimensional hyperdissipative Navier--Stokes equations",
+          "url": "https://arxiv.org/abs/2612.48318v1",
+          "published": "2026-12-30T12:05:44Z",
+          "summary": "Let $\\mathcal S$ be the interior spacetime singular set of a finite-energy suitable weak solution of the three-dimensional (3D) Navier--Stokes equations with fractional dissipation $(-Δ)^a$, $1 0$, let gauge $h(r)=r^{5-4a}m(r)$ with $m:(0,r_*]\\to[1,\\infty)$ nonincreasing, $h(r)$ nondecreasing, and $\\lim_{r\\downarrow 0}",
           "authors": [
-            "Yichen Zhang"
+            "Qiao Liu",
+            "Jiuyuan Peng"
           ],
           "tags": [
             "math.AP"
@@ -214,16 +213,15 @@
         },
         {
           "source": "arxiv",
-          "title": "Critical Concentration Wedges and Conditional Energy Closure in Axisymmetric Navier--Stokes Estimates",
-          "url": "https://arxiv.org/abs/2612.46340v1",
-          "published": "2026-12-29T10:21:02Z",
-          "summary": "We investigate how spatial concentration of the azimuthal velocity affects a priori energy estimates for the three-dimensional axisymmetric Navier-Stokes equations with swirl. We study a concentration regime, called the critical wedge, determined at each time by the inequalities $\\|v_\\varphi\\|_{L^s}>A$, $\\|v_\\varphi\\|_",
+          "title": "How dissipative can Oldroyd-B?",
+          "url": "https://arxiv.org/abs/2612.47524v1",
+          "published": "2026-12-30T00:46:35Z",
+          "summary": "A mathematical approach called the background method has been used to derive bounds on turbulent averages in a number of fluid models governed by the Navier-Stokes or Boussinesq equations. For the first time, Chen et al. (J. Fluid Mech. 1038:A26, 2026) have extended this approach to a viscoelastic model, where the conf",
           "authors": [
-            "Wiesław J. Grygierzec"
+            "David Goluskin"
           ],
           "tags": [
-            "math.AP",
-            "math.FA"
+            "physics.flu-dyn"
           ],
           "kind": "paper"
         },
