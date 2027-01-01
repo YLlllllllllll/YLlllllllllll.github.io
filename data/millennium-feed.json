@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-31T19:55:42Z",
+  "generated_at": "2027-01-01T07:03:20Z",
   "refresh_hours": 6,
   "sources": {
     "openai": {
@@ -60,35 +60,32 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "An Optimal Memory Lower Bound for Learning Parity with Noise",
-          "url": "https://arxiv.org/abs/2612.49123v1",
-          "published": "2026-12-30T18:52:30Z",
-          "summary": "In the parity learning problem, an unknown vector $x\\in\\mathbb{F}_2^n$ is to be recovered from a stream of random linear equations in $x$. In a seminal paper, Raz (FOCS 2016) proved that every learner requires $Ω(n^2)$ bits of memory or $2^{Ω(n)}$ equations. Garg, Kothari, Liu, and Raz (RANDOM 2021) considered the fund",
+          "title": "Counting Connected and Acyclic Sets in Subexponential Time via Ring CSPs",
+          "url": "https://arxiv.org/abs/2612.51118v1",
+          "published": "2026-12-31T18:41:29Z",
+          "summary": "We count the vertex sets of a graph with $n$ vertices that induce connected subgraphs, by size and by total cost for polynomially bounded integer vertex costs, in time $2^{O(n(\\log\\log n)^2/\\sqrt{\\log n})}$, independently of the number of edges. More generally, for a Ring CSP whose Boolean variables sit on the vertices",
           "authors": [
-            "Alexander A. Sherstov",
-            "Andrey A. Storozhenko"
+            "Serge Gaspers"
           ],
           "tags": [
+            "cs.DS",
             "cs.CC",
-            "cs.CR",
-            "cs.LG"
+            "math.CO"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "Doubly Exponential Quantum Channel Discrimination with One Qubit of Memory",
-          "url": "https://arxiv.org/abs/2612.49008v1",
-          "published": "2026-12-30T18:02:41Z",
-          "summary": "Doubly exponential discrimination needs only one memory qubit. For any two distinct finite-dimensional memoryless channels, only $P_n=e^{-Lh^n+O(n)}$ lies between exponential decay and finite-shot certainty, while parallel tests, no matter how entangled, have error $\\ge e^{-O(n\\log n)}$. Even memories with zero quantum",
+          "title": "The Exact Detour Formula for Hidden Permutations with Two Controls",
+          "url": "https://arxiv.org/abs/2612.51045v1",
+          "published": "2026-12-31T18:10:12Z",
+          "summary": "A hidden permutation tensor stores a permutation at its control sites and a word and its permuted copy at its two data sites. We compute the asymptotic logarithmic price over every field for every ordinary normalized tensor spectral point and fixed alphabet size $D\\ge 2$. After subtracting the price of the permutation",
           "authors": [
-            "Roi Vence-Nogueira"
+            "Zibo Diao"
           ],
           "tags": [
-            "quant-ph",
             "cs.CC",
-            "cs.IT",
-            "math-ph"
+            "math.CO"
           ],
           "kind": "paper"
         }
@@ -105,27 +102,28 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Totient values in short intervals",
-          "url": "https://arxiv.org/abs/2612.48714v1",
-          "published": "2026-12-30T15:58:16Z",
-          "summary": "We show that there is a constant $C>0$ such that, for every large $X$, the interval $[X,X+X^{1/2}(\\log X)^C]$ contains a totient value (an integer that belongs to the image of the Euler totient function). This resolves a problem posed by Igor Shparlinski and gives a gap length as small as what is known under the Rieman",
+          "title": "The XXX chain, Gaudin magnets and Riemann zeros",
+          "url": "https://arxiv.org/abs/2612.50344v1",
+          "published": "2026-12-31T12:12:04Z",
+          "summary": "We place a spin at each Riemann zero and ask what the resulting chain can tell us about the zeros themselves. Using the Riemann hypothesis as an external theorem, we take the real zero ordinates as the sites of an inhomogeneous XXX chain. The order of vanishing of the unnormalised spin-one transfer matrix recovers each",
           "authors": [
-            "Alexia Ascott",
-            "Joni Teräväinen"
+            "Murray T. Batchelor"
           ],
           "tags": [
-            "math.NT"
+            "math-ph",
+            "math.NT",
+            "nlin.SI"
           ],
           "kind": "paper"
         },
         {
           "source": "arxiv",
-          "title": "On Goldbach numbers in short intervals",
-          "url": "https://arxiv.org/abs/2612.46954v1",
-          "published": "2026-12-29T17:03:03Z",
-          "summary": "We show that the recent proof of the Riemann Hypothesis for the zeta function implies that for a sufficiently large $x$ and $C$ at least 2.8\\% of the even numbers are the sums of two primes in every interval of type $\\bigl[x, x + C \\log^2 x\\bigr]$.",
+          "title": "On the $k$-tuples conjecture for sums of two squares",
+          "url": "https://arxiv.org/abs/2612.49952v1",
+          "published": "2026-12-31T07:14:12Z",
+          "summary": "We study the $k$-tuples conjecture for sums of two squares: if a finite set $\\mathcal{H}$ of $k$ integers is admissible, meaning that no congruence prevents it, then for infinitely many integers $n$ every $n + h$ with $h \\in \\mathcal{H}$ is a sum of two squares. We show that admissibility is decided by a finite computa",
           "authors": [
-            "János Pintz"
+            "Tristan Freiberg"
           ],
           "tags": [
             "math.NT"
@@ -154,6 +152,22 @@
       "items": [
         {
           "source": "arxiv",
+          "title": "Toward a proof of the mass gap and confinement in quantum-deformed Yang-Mills theory on a fine $\\mathbb{Z}^3\\times\\mathbb{Z}_Γ$ lattice",
+          "url": "https://arxiv.org/abs/2612.49944v1",
+          "published": "2026-12-31T07:08:53Z",
+          "summary": "We ask whether Balaban's constructive approach to lattice Yang-Mills theory, which controls the ultraviolet in a finite volume, can be extended to the mass gap problem in a thermodynamic limit. In the thermal theory on $R^3\\times S^1_L$ it has to stop, because the coupling becomes strong before the gap appears. We ther",
+          "authors": [
+            "Mithat Ünsal"
+          ],
+          "tags": [
+            "hep-th",
+            "hep-lat",
+            "math-ph"
+          ],
+          "kind": "paper"
+        },
+        {
+          "source": "arxiv",
           "title": "Bootstrapping Lattice Yang-Mills Theory in Hamiltonian Formalism",
           "url": "https://arxiv.org/abs/2612.42170v1",
           "published": "2026-12-25T14:18:31Z",
@@ -166,22 +180,6 @@
           "tags": [
             "hep-th",
             "hep-lat"
-          ],
-          "kind": "paper"
-        },
-        {
-          "source": "arxiv",
-          "title": "Boundary-value clauses, integrability conventions, and the finite-mass condition in a formal statement of four-dimensional Yang-Mills theory",
-          "url": "https://arxiv.org/abs/2612.40437v1",
-          "published": "2026-12-24T06:50:28Z",
-          "summary": "In November 2026 a working group of physicists and mathematicians published a machine-checked (Lean 4) specification of the existence half of the Jaffe-Witten Yang-Mills problem, together with a submission that satisfies it. The mass-gap half of the problem asks, besides a positive gap, that the theory have a finite ma",
-          "authors": [
-            "Shigemi Ohta"
-          ],
-          "tags": [
-            "hep-lat",
-            "hep-th",
-            "math-ph"
           ],
           "kind": "paper"
         }
@@ -198,13 +196,13 @@
       "items": [
         {
           "source": "arxiv",
-          "title": "Hausdorff gauge estimates for the singular set of the three-dimensional hyperdissipative Navier--Stokes equations",
-          "url": "https://arxiv.org/abs/2612.48318v1",
-          "published": "2026-12-30T12:05:44Z",
-          "summary": "Let $\\mathcal S$ be the interior spacetime singular set of a finite-energy suitable weak solution of the three-dimensional (3D) Navier--Stokes equations with fractional dissipation $(-Δ)^a$, $1 0$, let gauge $h(r)=r^{5-4a}m(r)$ with $m:(0,r_*]\\to[1,\\infty)$ nonincreasing, $h(r)$ nondecreasing, and $\\lim_{r\\downarrow 0}",
+          "title": "Double-Exponential Quantitative Regularity for the Three-Dimensional Navier--Stokes Equations",
+          "url": "https://arxiv.org/abs/2612.50868v1",
+          "published": "2026-12-31T16:49:40Z",
+          "summary": "Let $T>0$ and let $u$ be a classical solution of the unforced incompressible Navier--Stokes equations on $[0,T]\\times\\mathbb R^3$ with unit viscosity. If $\\sup_{0\\le t\\le T}\\|u(t)\\|_3\\le A$ and $A\\ge2$, then \\[ \\sqrt T\\,\\|u(T)\\|_\\infty \\le \\exp\\!\\big(\\exp(CA^{805})\\big) \\] with an absolute constant $C$. The key estimat",
           "authors": [
             "Qiao Liu",
-            "Jiuyuan Peng"
+            "Chao Meng"
           ],
           "tags": [
             "math.AP"
@@ -213,15 +211,15 @@
         },
         {
           "source": "arxiv",
-          "title": "How dissipative can Oldroyd-B?",
-          "url": "https://arxiv.org/abs/2612.47524v1",
-          "published": "2026-12-30T00:46:35Z",
-          "summary": "A mathematical approach called the background method has been used to derive bounds on turbulent averages in a number of fluid models governed by the Navier-Stokes or Boussinesq equations. For the first time, Chen et al. (J. Fluid Mech. 1038:A26, 2026) have extended this approach to a viscoelastic model, where the conf",
+          "title": "Coupled Fast-Rotation and Vanishing-Regularization Limits for the Three-Dimensional Navier--Stokes-$α$ Equations",
+          "url": "https://arxiv.org/abs/2612.50535v1",
+          "published": "2026-12-31T14:04:24Z",
+          "summary": "We study a simultaneous singular limit for the three-dimensional rotating Navier--Stokes-$α$ equations on a periodic box, in which the Coriolis parameter $f$ tends to infinity while the Lagrangian averaging length $α$ tends to zero. The $α$-dependent Poincaré frequency is $ξ_{α,k}=\\frac{\\check{k}_3}{(1+α^2|\\check{k}|^2",
           "authors": [
-            "David Goluskin"
+            "Bong-Sik Kim"
           ],
           "tags": [
-            "physics.flu-dyn"
+            "math.AP"
           ],
           "kind": "paper"
         },
